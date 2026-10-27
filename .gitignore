@@ -1,0 +1,13 @@
+# Hemligheter, till exempel API-nycklar till LLM-tjänsten
+.env
+*.env.local
+
+# Byggresultat
+target/
+build/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.DS_Store
