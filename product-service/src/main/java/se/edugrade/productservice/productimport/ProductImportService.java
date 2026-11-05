@@ -1,4 +1,5 @@
 package se.edugrade.productservice.productimport;
+
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
@@ -7,6 +8,8 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 import se.edugrade.productservice.product.Product;
 import se.edugrade.productservice.product.ProductCategory;
+import se.edugrade.productservice.product.UnitType;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -83,11 +86,18 @@ public class ProductImportService {
 
                 try {
 
+                    /*
+                     * "Total nettomängd" anges alltid i kolumnen "Enhet":
+                     * 10 kg nötfärs, 10 L mjölk, 180 st ägg.
+                     */
                     Product product = new Product(
                             required(record, "Benämning"),
                             articleNumber,
                             ProductCategory.from(
                                     required(record, "Kategori")
+                            ),
+                            UnitType.from(
+                                    required(record, "Enhet")
                             ),
                             parseBigDecimal(
                                     required(record, "Total nettomängd")

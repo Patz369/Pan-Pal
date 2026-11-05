@@ -12,18 +12,21 @@ public class Product {
     private String articleNumber;
     @Enumerated(EnumType.STRING)
     private ProductCategory productCategory;
-    private BigDecimal bulkUnitKG;
+    private UnitType unitType;
+    private BigDecimal unitQuantity;
     private BigDecimal priceSEK;
 
     //reserved for JPA
     public Product() {}
 
     //All args
-    public Product(String articleName, String articleNumber, ProductCategory productCategory, BigDecimal bulkUnitKG, BigDecimal priceSEK) {
+
+    public Product(String articleName, String articleNumber, ProductCategory productCategory, UnitType unitType, BigDecimal unitQuantity, BigDecimal priceSEK) {
         this.articleName = articleName;
         this.articleNumber = articleNumber;
         this.productCategory = productCategory;
-        this.bulkUnitKG = bulkUnitKG;
+        this.unitType = unitType;
+        this.unitQuantity = unitQuantity;
         this.priceSEK = priceSEK;
     }
 
@@ -43,8 +46,12 @@ public class Product {
         return productCategory;
     }
 
-    public BigDecimal getBulkUnitKG() {
-        return bulkUnitKG;
+    public UnitType getUnitType() {
+        return unitType;
+    }
+
+    public BigDecimal getUnitQuantity() {
+        return unitQuantity;
     }
 
     public BigDecimal getPriceSEK() {

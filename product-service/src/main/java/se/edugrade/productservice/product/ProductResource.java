@@ -5,15 +5,17 @@ public record ProductResource(
         String articleName,
         String articleNumber,
         ProductCategory productCategory,
-        BigDecimal bulkUnitKG,
+        UnitType unitType,
+        BigDecimal unitQuantity,
         BigDecimal priceSEK
 ){
     public static ProductResource from (Product product) {
         return new ProductResource(
-                product.getArticleNumber(),
                 product.getArticleName(),
+                product.getArticleNumber(),
                 product.getProductCategory(),
-                product.getBulkUnitKG(),
+                product.getUnitType(),
+                product.getUnitQuantity(),
                 product.getPriceSEK()
         );
     }
