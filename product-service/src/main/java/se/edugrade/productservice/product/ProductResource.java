@@ -4,8 +4,8 @@ public record ProductResource(
         String articleName,
         String articleNumber,
         ProductCategory productCategory,
-        int bulkUnitKG,
-        int priceSEK
+        double bulkUnitKG,
+        double priceSEK
 ){
     public static ProductResource from (Product product) {
         return new ProductResource(

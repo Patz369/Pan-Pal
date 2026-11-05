@@ -4,11 +4,11 @@ public class Product {
     private String articleName;
     private String articleNumber;
     private ProductCategory productCategory;
-    private int bulkUnitKG;
-    private int priceSEK;
+    private double bulkUnitKG;
+    private double priceSEK;
 
     //All args
-    public Product(String articleName, String articleNumber, ProductCategory productCategory, int bulkUnitKG, int priceSEK) {
+    public Product(String articleName, String articleNumber, ProductCategory productCategory, double bulkUnitKG, double priceSEK) {
         this.articleName = articleName;
         this.articleNumber = articleNumber;
         this.productCategory = productCategory;
@@ -28,11 +28,11 @@ public class Product {
         return productCategory;
     }
 
-    public int getBulkUnitKG() {
+    public double getBulkUnitKG() {
         return bulkUnitKG;
     }
 
-    public int getPriceSEK() {
+    public double getPriceSEK() {
         return priceSEK;
     }
 }
