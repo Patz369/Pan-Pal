@@ -9,5 +9,5 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     List<Product> findByArticleNumberIn(List<String> articleNumbers);
 
-    List<Product> findByCategory(ProductCategory category);
+    List<Product> findByProductCategory(ProductCategory category);
 }
