@@ -12,6 +12,7 @@ public class Product {
     private String articleNumber;
     @Enumerated(EnumType.STRING)
     private ProductCategory productCategory;
+    @Enumerated(EnumType.STRING)
     private UnitType unitType;
     private BigDecimal unitQuantity;
     private BigDecimal priceSEK;
