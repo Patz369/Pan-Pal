@@ -1,0 +1,61 @@
+package se.edugrade.productservice.product;
+import jakarta.persistence.*;
+
+import java.math.BigDecimal;
+
+@Entity
+public class Product {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    private String articleName;
+    private String articleNumber;
+    @Enumerated(EnumType.STRING)
+    private ProductCategory productCategory;
+    @Enumerated(EnumType.STRING)
+    private UnitType unitType;
+    private BigDecimal unitQuantity;
+    private BigDecimal priceSEK;
+
+    //reserved for JPA
+    public Product() {}
+
+    //All args
+
+    public Product(String articleName, String articleNumber, ProductCategory productCategory, UnitType unitType, BigDecimal unitQuantity, BigDecimal priceSEK) {
+        this.articleName = articleName;
+        this.articleNumber = articleNumber;
+        this.productCategory = productCategory;
+        this.unitType = unitType;
+        this.unitQuantity = unitQuantity;
+        this.priceSEK = priceSEK;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getArticleName() {
+        return articleName;
+    }
+
+    public String getArticleNumber() {
+        return articleNumber;
+    }
+
+    public ProductCategory getProductCategory() {
+        return productCategory;
+    }
+
+    public UnitType getUnitType() {
+        return unitType;
+    }
+
+    public BigDecimal getUnitQuantity() {
+        return unitQuantity;
+    }
+
+    public BigDecimal getPriceSEK() {
+        return priceSEK;
+    }
+}
