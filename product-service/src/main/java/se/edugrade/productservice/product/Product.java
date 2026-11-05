@@ -1,14 +1,15 @@
 package se.edugrade.productservice.product;
+import java.math.BigDecimal;
 
 public class Product {
     private String articleName;
     private String articleNumber;
     private ProductCategory productCategory;
-    private double bulkUnitKG;
-    private double priceSEK;
+    private BigDecimal bulkUnitKG;
+    private BigDecimal priceSEK;
 
     //All args
-    public Product(String articleName, String articleNumber, ProductCategory productCategory, double bulkUnitKG, double priceSEK) {
+    public Product(String articleName, String articleNumber, ProductCategory productCategory, BigDecimal bulkUnitKG, BigDecimal priceSEK) {
         this.articleName = articleName;
         this.articleNumber = articleNumber;
         this.productCategory = productCategory;
@@ -28,11 +29,11 @@ public class Product {
         return productCategory;
     }
 
-    public double getBulkUnitKG() {
+    public BigDecimal getBulkUnitKG() {
         return bulkUnitKG;
     }
 
-    public double getPriceSEK() {
+    public BigDecimal getPriceSEK() {
         return priceSEK;
     }
 }

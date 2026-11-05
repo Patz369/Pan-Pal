@@ -1,11 +1,13 @@
 package se.edugrade.productservice.product;
 
+import java.math.BigDecimal;
+
 public record ProductResource(
         String articleName,
         String articleNumber,
         ProductCategory productCategory,
-        double bulkUnitKG,
-        double priceSEK
+        BigDecimal bulkUnitKG,
+        BigDecimal priceSEK
 ){
     public static ProductResource from (Product product) {
         return new ProductResource(
