@@ -1,5 +1,4 @@
 package se.edugrade.productservice.product;
-
 import java.math.BigDecimal;
 
 public record ProductResource(
