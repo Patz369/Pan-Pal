@@ -2,11 +2,13 @@ server:
   port: 8081
 
 spring:
+  config:
+    import: optional:file:.env[.properties]
   application:
     name: aiservice
   ai:
     openai:
-      api-key: ${OPENROUTER_API_KEY:REDACTED_OPENROUTER_KEY}
+      api-key: ${OPENROUTER_API_KEY}
       base-url: ${OPENROUTER_BASE_URL:https://openrouter.ai/api/v1}
       chat:
         options:
@@ -15,7 +17,7 @@ spring:
           max-tokens: 1024
 
 openrouter:
-  api-key: ${OPENROUTER_API_KEY:REDACTED_OPENROUTER_KEY}
+  api-key: ${OPENROUTER_API_KEY}
   base-url: ${OPENROUTER_BASE_URL:https://openrouter.ai/api/v1}
   model: ${OPENROUTER_MODEL:nvidia/nemotron-3.5-super-vl:free}
   referer: ${OPENROUTER_REFERER:http://localhost:5173}
