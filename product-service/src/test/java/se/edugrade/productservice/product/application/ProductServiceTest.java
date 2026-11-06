@@ -1,4 +1,4 @@
-package se.edugrade.productservice;
+package se.edugrade.productservice.product.application;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -6,7 +6,11 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import se.edugrade.productservice.product.*;
+import se.edugrade.productservice.product.domain.Product;
+import se.edugrade.productservice.product.domain.ProductCategory;
+import se.edugrade.productservice.product.domain.UnitType;
+import se.edugrade.productservice.product.persistence.ProductRepository;
+import se.edugrade.productservice.product.web.ProductResource;
 
 import java.math.BigDecimal;
 import java.util.List;

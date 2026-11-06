@@ -6,9 +6,9 @@ import org.apache.commons.csv.CSVRecord;
 import org.apache.commons.io.input.BOMInputStream;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
-import se.edugrade.productservice.product.Product;
-import se.edugrade.productservice.product.ProductCategory;
-import se.edugrade.productservice.product.UnitType;
+import se.edugrade.productservice.product.domain.Product;
+import se.edugrade.productservice.product.domain.ProductCategory;
+import se.edugrade.productservice.product.domain.UnitType;
 
 import java.io.IOException;
 import java.io.InputStream;

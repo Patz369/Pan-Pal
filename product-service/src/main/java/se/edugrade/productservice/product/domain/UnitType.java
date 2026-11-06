@@ -1,4 +1,4 @@
-package se.edugrade.productservice.product;
+package se.edugrade.productservice.product.domain;
 
 public enum UnitType {
     KILOGRAM("kg"),

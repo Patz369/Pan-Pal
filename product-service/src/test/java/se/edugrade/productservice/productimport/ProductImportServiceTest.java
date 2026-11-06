@@ -1,7 +1,7 @@
-package se.edugrade.productservice;
+package se.edugrade.productservice.productimport;
 import org.junit.jupiter.api.Test;
-import se.edugrade.productservice.product.Product;
-import se.edugrade.productservice.productimport.ProductImportService;
+import se.edugrade.productservice.product.domain.Product;
+
 import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 

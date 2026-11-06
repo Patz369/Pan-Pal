@@ -1,5 +1,8 @@
-package se.edugrade.productservice.product;
+package se.edugrade.productservice.product.persistence;
 import org.springframework.data.jpa.repository.JpaRepository;
+import se.edugrade.productservice.product.domain.Product;
+import se.edugrade.productservice.product.domain.ProductCategory;
+
 import java.util.List;
 import java.util.Optional;
 
