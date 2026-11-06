@@ -1,4 +1,4 @@
-package se.edugrade.productservice.product;
+package se.edugrade.productservice.product.domain;
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;

@@ -1,4 +1,4 @@
-package se.edugrade.productservice;
+package se.edugrade.productservice.product.web;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -6,7 +6,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import se.edugrade.productservice.product.*;
+import se.edugrade.productservice.product.application.ProductService;
+import se.edugrade.productservice.product.domain.ProductCategory;
+import se.edugrade.productservice.product.domain.UnitType;
 
 import java.math.BigDecimal;
 import java.util.List;

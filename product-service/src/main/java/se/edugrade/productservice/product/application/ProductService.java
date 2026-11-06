@@ -1,7 +1,9 @@
-package se.edugrade.productservice.product;
+package se.edugrade.productservice.product.application;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import se.edugrade.productservice.product.persistence.ProductRepository;
+import se.edugrade.productservice.product.web.ProductResource;
 
 import java.util.List;
 

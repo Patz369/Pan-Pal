@@ -1,4 +1,8 @@
-package se.edugrade.productservice.product;
+package se.edugrade.productservice.product.web;
+import se.edugrade.productservice.product.domain.Product;
+import se.edugrade.productservice.product.domain.ProductCategory;
+import se.edugrade.productservice.product.domain.UnitType;
+
 import java.math.BigDecimal;
 
 public record ProductResource(
