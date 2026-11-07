@@ -109,3 +109,22 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+
+.prompt-form {
+  display: flex;
+  flex-direction: column;   /* etikett, textruta och knapp under varandra */
+  gap: 0.5rem;
+  max-width: 40rem;
+  width: 100%;
+  margin: 0 auto;           /* centrerar formuläret under rubriken */
+  padding: 0 1rem;
+  box-sizing: border-box;
+}
+
+.prompt-form textarea {
+  text-align: left;         /* skriven text börjar till vänster */
+}
+
+.prompt-form button {
+  align-self: center;       /* knappen centreras under textrutan */
+}
