@@ -14,7 +14,13 @@ spring:
         options:
           model: ${OPENROUTER_MODEL:nvidia/nemotron-3.5-super-vl:free}
           temperature: 0.7
-          max-tokens: 1024
+          max-tokens: ${OPENROUTER_MAX_TOKENS:4500}
+
+ai:
+  behavior:
+    resource: classpath:ai-behavior.txt
+  max-history-messages: 10
+  max-message-length: 4000
 
 openrouter:
   api-key: ${OPENROUTER_API_KEY}
