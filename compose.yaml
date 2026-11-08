@@ -13,7 +13,25 @@ services:
     ports:
       - "127.0.0.1:3307:3306"
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+
+  meal-planning-db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: meal_planning_db
+      MYSQL_USER: meal_planning_user
+      MYSQL_PASSWORD: ${MEAL_PLANNING_DB_PASSWORD:?Set MEAL_PLANNING_DB_PASSWORD in .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
+    volumes:
+      - meal-planning-db-data:/var/lib/mysql
+    ports:
+      - "127.0.0.1:3308:3306"
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
       interval: 10s
       timeout: 5s
       retries: 15
@@ -52,8 +70,15 @@ services:
       dockerfile: ../docker/java.Dockerfile
     environment:
       SERVER_PORT: "8080"
+      SPRING_DATASOURCE_URL: jdbc:mysql://meal-planning-db:3306/meal_planning_db
+      SPRING_DATASOURCE_USERNAME: meal_planning_user
+      SPRING_DATASOURCE_PASSWORD: ${MEAL_PLANNING_DB_PASSWORD:?Set MEAL_PLANNING_DB_PASSWORD in .env}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
     ports:
       - "127.0.0.1:8081:8080"
+    depends_on:
+      meal-planning-db:
+        condition: service_healthy
 
   frontend:
     build:
@@ -63,3 +88,4 @@ services:
 
 volumes:
   product-db-data:
+  meal-planning-db-data:

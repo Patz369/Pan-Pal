@@ -1,20 +1,45 @@
 package se.edugrade.mealplanningservice.model;
 
-import lombok.Getter;
+import jakarta.persistence.*;
+import lombok.*;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Objects;
 
-@Getter
+@Entity
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class RecipeIngredient {
 
-    private final String articleNumber;
-    private final String articleName;
-    private final BigDecimal amount;
-    private final String unit;
-    private final BigDecimal packageSize;
-    private final BigDecimal packagePrice;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    @ManyToOne
+    @JoinColumn(name = "recipe_id")
+    private Recipe recipe;
+
+    @Column(nullable = false)
+    private String articleNumber;
+
+    @Column(nullable = false)
+    private String articleName;
+
+    @Column(nullable = false, precision = 10, scale = 3)
+    private BigDecimal amount;
+
+    @Column(nullable = false)
+    private String unit;
+
+    @Column(nullable = false, precision = 10, scale = 3)
+    private BigDecimal packageSize;
+
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal packagePrice;
 
     public RecipeIngredient(String articleNumber, String articleName, BigDecimal amount, String unit, BigDecimal packageSize, BigDecimal packagePrice) {
         this.articleNumber = Objects.requireNonNull(articleNumber, "Artikelnummer saknas");

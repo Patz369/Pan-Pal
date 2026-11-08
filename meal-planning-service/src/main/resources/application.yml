@@ -1,3 +1,10 @@
 spring:
   application:
     name: meal-planning-service
+  datasource:
+    url: jdbc:mysql://localhost:3308/meal_planning_db
+    username: meal_planning_user
+    password: meal_planning_password
+  jpa:
+    hibernate:
+      ddl-auto: update

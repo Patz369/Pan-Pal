@@ -1,27 +1,47 @@
 package se.edugrade.mealplanningservice.model;
 
-import lombok.Getter;
+import jakarta.persistence.*;
+import lombok.*;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-@Getter
+@Entity
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class Recipe {
 
-    private final String name;
-    private final int portions;
-    private final List<RecipeIngredient> ingredients;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false)
+    private String name;
+
+    @Column(nullable = false)
+    private int portions;
+
+    @OneToMany(mappedBy = "recipe", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<RecipeIngredient> ingredients = new ArrayList<>();
 
     public Recipe(String name, int portions, List<RecipeIngredient> ingredients) {
         this.name = Objects.requireNonNull(name, "Receptnamn saknas");
-        this.ingredients = List.copyOf(Objects.requireNonNull(ingredients, "Ingredienslistan saknas"));
+        Objects.requireNonNull(ingredients, "Ingredienslistan saknas");
 
         if (portions <= 0) {
             throw new IllegalArgumentException("Antal portioner måste vara större än 0");
         }
         this.portions = portions;
+        ingredients.forEach(this::addIngredient);
+    }
+
+    private void addIngredient(RecipeIngredient ingredient) {
+        ingredient.setRecipe(this);
+        this.ingredients.add(ingredient);
     }
 
     public BigDecimal totalCost() {
