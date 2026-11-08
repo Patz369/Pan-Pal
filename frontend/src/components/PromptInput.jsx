@@ -26,6 +26,7 @@ function PromptInput() {
         value={text}
         onChange={(event) => setText(event.target.value)}
         rows={4}
+        maxLength={4000}
       />
       <button type="submit">Skicka</button>
       {status && <p>{status}</p>}
