@@ -182,3 +182,18 @@ code {
 .prompt-form button {
   align-self: center;
 }
+
+.ai-reply {
+  max-width: 40rem;
+  width: 100%;
+  margin: 1.5rem auto 0;    /* under formuläret, centrerat som textrutan */
+  padding: 1rem;
+  box-sizing: border-box;
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.ai-reply p {
+  white-space: pre-wrap;    /* behåll radbrytningar från AI-svaret */
+}
