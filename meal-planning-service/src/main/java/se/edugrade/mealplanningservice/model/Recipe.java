@@ -25,6 +25,10 @@ public class Recipe {
     @Column(nullable = false)
     private int portions;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private RecipeStatus status = RecipeStatus.GENERATED;
+
     @OneToMany(mappedBy = "recipe", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<RecipeIngredient> ingredients = new ArrayList<>();
 
