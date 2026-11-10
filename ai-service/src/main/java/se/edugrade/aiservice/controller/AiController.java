@@ -1,12 +1,17 @@
 package se.edugrade.aiservice.controller;
 
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import se.edugrade.aiservice.client.ProductServiceClient;
+import se.edugrade.aiservice.client.ProductServiceException;
 import se.edugrade.aiservice.dto.ChatRequest;
 import se.edugrade.aiservice.dto.ChatResponse;
+import se.edugrade.aiservice.dto.ProductDto;
 import se.edugrade.aiservice.service.AiService;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -15,9 +20,11 @@ import java.util.Map;
 public class AiController {
 
     private final AiService aiService;
+    private final ProductServiceClient productServiceClient;
 
-    public AiController(AiService aiService) {
+    public AiController(AiService aiService, ProductServiceClient productServiceClient) {
         this.aiService = aiService;
+        this.productServiceClient = productServiceClient;
     }
 
     @PostMapping("/chat")
@@ -28,8 +35,24 @@ public class AiController {
         return ResponseEntity.ok(aiService.chat(request));
     }
 
+    /**
+     * Visar avtalslistan som ai-service har tagit emot från product-service.
+     * Bra för att demonstrera mikrotjänstkommunikationen.
+     */
+    @GetMapping("/contracts")
+    public ResponseEntity<List<ProductDto>> contracts() {
+        return ResponseEntity.ok(productServiceClient.fetchProducts());
+    }
+
     @GetMapping("/health")
     public ResponseEntity<Map<String, String>> health() {
         return ResponseEntity.ok(Map.of("status", "UP", "service", "aiservice"));
+    }
+
+    @ExceptionHandler(ProductServiceException.class)
+    public ResponseEntity<Map<String, String>> handleProductServiceException(
+            ProductServiceException exception) {
+        return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+                .body(Map.of("error", exception.getMessage()));
     }
 }

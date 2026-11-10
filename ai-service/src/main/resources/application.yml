@@ -22,6 +22,11 @@ ai:
   max-history-messages: 10
   max-message-length: 4000
 
+# product-service adress. Lokalt 8082, i Docker http://product-service:8080.
+product-service:
+  base-url: ${PRODUCT_SERVICE_URL:http://localhost:8082}
+  timeout-ms: ${PRODUCT_SERVICE_TIMEOUT_MS:3000}
+
 openrouter:
   api-key: ${OPENROUTER_API_KEY}
   base-url: ${OPENROUTER_BASE_URL:https://openrouter.ai/api/v1}

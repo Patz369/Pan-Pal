@@ -61,6 +61,7 @@ services:
     environment:
       SERVER_PORT: "8080"
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:?Set OPENROUTER_API_KEY in .env}
+      PRODUCT_SERVICE_URL: http://product-service:8080
     ports:
       - "127.0.0.1:8083:8080"
 
@@ -74,6 +75,7 @@ services:
       SPRING_DATASOURCE_USERNAME: meal_planning_user
       SPRING_DATASOURCE_PASSWORD: ${MEAL_PLANNING_DB_PASSWORD:?Set MEAL_PLANNING_DB_PASSWORD in .env}
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      AI_BASEURL: http://ai-service:8080
     ports:
       - "127.0.0.1:8081:8080"
     depends_on:
@@ -83,6 +85,8 @@ services:
   frontend:
     build:
       context: ./frontend
+    environment:
+      VITE_AI_SERVICE_URL: http://localhost:8083
     ports:
       - "127.0.0.1:5173:5173"
 
