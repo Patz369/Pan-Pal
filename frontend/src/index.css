@@ -82,6 +82,7 @@ h1 {
     margin: 20px 0;
   }
 }
+
 h2 {
   font-size: 24px;
   line-height: 118%;
@@ -91,6 +92,7 @@ h2 {
     font-size: 20px;
   }
 }
+
 p {
   margin: 0;
 }
@@ -108,4 +110,100 @@ code {
   line-height: 135%;
   padding: 4px 8px;
   background: var(--code-bg);
+}
+
+.products-section {
+  width: min(100% - 2rem, 70rem);
+  margin: 0 auto 2rem;
+  text-align: left;
+}
+
+.products-section h2 {
+  text-align: center;
+}
+
+.products-section button {
+  display: block;
+  margin: 1rem auto;
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--accent-border);
+  border-radius: 6px;
+  background: var(--accent);
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+
+.products-section button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.products-table-wrapper {
+  overflow-x: auto;
+}
+
+.products-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.products-table th,
+.products-table td {
+  padding: 0.6rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.products-table th {
+  color: var(--text-h);
+}
+
+.error-message {
+  color: #b42318;
+  text-align: center;
+}
+
+.prompt-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: 40rem;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 1rem;
+  box-sizing: border-box;
+}
+
+.prompt-form textarea {
+  text-align: left;
+}
+
+.prompt-form button {
+  align-self: center;
+}
+
+.ai-reply {
+  max-width: 40rem;
+  width: 100%;
+  margin: 1.5rem auto 0;    /* under formuläret, centrerat som textrutan */
+  padding: 1rem;
+  box-sizing: border-box;
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.ai-reply-text {
+  white-space: pre-wrap;    /* behåll radbrytningar när svaret inte är JSON */
+}
+
+.ai-reply ul,
+.ai-reply ol {
+  padding-left: 1.25rem;
+}
+
+.ai-reply small {
+  color: var(--text);
+  opacity: 0.7;
 }
