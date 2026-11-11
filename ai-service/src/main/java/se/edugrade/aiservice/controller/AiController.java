@@ -28,6 +28,14 @@ public class AiController {
         return ResponseEntity.ok(aiService.chat(request));
     }
 
+    @PostMapping("/recipes")
+    public ResponseEntity<ChatResponse> recipes(@Valid @RequestBody ChatRequest request) {
+        if (request.getMessage() == null || request.getMessage().isBlank()) {
+            return ResponseEntity.badRequest().body(new ChatResponse("Meddelandet får inte vara tomt", null));
+        }
+        return ResponseEntity.ok(aiService.generateRecipesChat(request));
+    }
+
     @GetMapping("/health")
     public ResponseEntity<Map<String, String>> health() {
         return ResponseEntity.ok(Map.of("status", "UP", "service", "aiservice"));

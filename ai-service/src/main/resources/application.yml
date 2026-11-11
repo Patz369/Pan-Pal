@@ -19,8 +19,13 @@ spring:
 ai:
   behavior:
     resource: classpath:ai-behavior.txt
-  max-history-messages: 10
+  recipe-behavior:
+    resource: classpath:ai-recipe-behavior.txt
   max-message-length: 4000
+
+# Livsmedelsverkets öppna API för näringsvärden.
+livsmedelsverket:
+  base-url: ${LIVSMEDELSVERKET_BASE_URL:https://dataportal.livsmedelsverket.se/livsmedel}
 
 openrouter:
   api-key: ${OPENROUTER_API_KEY}

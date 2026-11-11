@@ -1,8 +1,9 @@
 package se.edugrade.aiservice.service;
 
 import jakarta.annotation.PostConstruct;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.UserMessage;
@@ -12,20 +13,32 @@ import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 import se.edugrade.aiservice.dto.ChatRequest;
 import se.edugrade.aiservice.dto.ChatResponse;
+import se.edugrade.aiservice.dto.RecipeDto;
 
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 @Service
 public class AiService {
 
-    private static final String DEFAULT_SYSTEM_PROMPT = "Du är en hjälpsam AI-assistent. Svara på svenska.";
+    private static final Logger log = LoggerFactory.getLogger(AiService.class);
+
+    private static final String DEFAULT_SYSTEM_PROMPT =
+            "Du är en receptgenerator. Svara på svenska med ett recept i taget.";
+
+    private static final String DEFAULT_RECIPE_PROMPT =
+            "Svara endast med giltig JSON: en array med exakt ett recept (name, portions, "
+                    + "instructions, ingredients med articleNumber, articleName, amount och unit, "
+                    + "samt nutritionPerPortion med energyKcal, proteinGrams, carbohydrateGrams, "
+                    + "fatGrams och saltGrams).";
 
     private final ChatClient chatClient;
     private final ChatModel chatModel;
+    private final RecipeContentParser recipeContentParser;
+    private final RecipeFormatter recipeFormatter;
+    private final RecipeValidator recipeValidator;
 
     @Value("${spring.ai.openai.chat.options.model}")
     private String model;
@@ -33,30 +46,43 @@ public class AiService {
     @Value("${ai.behavior.resource:classpath:ai-behavior.txt}")
     private Resource behaviorResource;
 
-    @Value("${ai.max-history-messages:10}")
-    private int maxHistoryMessages;
+    @Value("${ai.recipe-behavior.resource:classpath:ai-recipe-behavior.txt}")
+    private Resource recipeBehaviorResource;
 
     @Value("${ai.max-message-length:4000}")
     private int maxMessageLength;
 
     private String behaviorPrompt = DEFAULT_SYSTEM_PROMPT;
 
-    public AiService(ChatModel chatModel) {
+    private String recipeBehaviorPrompt = DEFAULT_RECIPE_PROMPT;
+
+    public AiService(
+            ChatModel chatModel,
+            RecipeContentParser recipeContentParser,
+            RecipeFormatter recipeFormatter,
+            RecipeValidator recipeValidator) {
         this.chatModel = chatModel;
         this.chatClient = ChatClient.builder(chatModel).build();
+        this.recipeContentParser = recipeContentParser;
+        this.recipeFormatter = recipeFormatter;
+        this.recipeValidator = recipeValidator;
     }
 
     @PostConstruct
-    void loadBehaviorPrompt() {
-        if (behaviorResource == null || !behaviorResource.exists()) {
-            behaviorPrompt = DEFAULT_SYSTEM_PROMPT;
-            return;
+    void loadBehaviorPrompts() {
+        behaviorPrompt = loadPrompt(behaviorResource, DEFAULT_SYSTEM_PROMPT);
+        recipeBehaviorPrompt = loadPrompt(recipeBehaviorResource, DEFAULT_RECIPE_PROMPT);
+    }
+
+    private String loadPrompt(Resource resource, String fallback) {
+        if (resource == null || !resource.exists()) {
+            return fallback;
         }
-        try (InputStream in = behaviorResource.getInputStream()) {
+        try (InputStream in = resource.getInputStream()) {
             String text = new String(in.readAllBytes(), StandardCharsets.UTF_8).trim();
-            behaviorPrompt = text.isBlank() ? DEFAULT_SYSTEM_PROMPT : text;
+            return text.isBlank() ? fallback : text;
         } catch (Exception e) {
-            behaviorPrompt = DEFAULT_SYSTEM_PROMPT;
+            return fallback;
         }
     }
 
@@ -77,25 +103,7 @@ public class AiService {
             messages.add(new UserMessage("Underlag/kontext (använd bara detta som fakta om det anges):\n" + context));
         }
 
-        int historyLimit = maxHistoryMessages > 0 ? maxHistoryMessages : 10;
-        if (request.getHistory() != null) {
-            request.getHistory().stream()
-                    .filter(m -> m != null && m.get("content") != null && !m.get("content").toString().isBlank())
-                    .limit(historyLimit)
-                    .forEach(m -> {
-                        String role = m.get("role");
-                        String content = m.get("content").toString();
-                        if (maxMessageLength > 0 && content.length() > maxMessageLength) {
-                            content = content.substring(0, maxMessageLength);
-                        }
-                        if ("assistant".equals(role)) {
-                            messages.add(new AssistantMessage(content));
-                        } else {
-                            messages.add(new UserMessage(content));
-                        }
-                    });
-        }
-
+        // Tjänsten har inget chattminne: ingen historik läses, sparas eller skickas.
         messages.add(new UserMessage(userMessage));
 
         try {
@@ -110,6 +118,59 @@ public class AiService {
             return new ChatResponse(content, model);
         } catch (Exception e) {
             return new ChatResponse("Fel vid anslutning till AI: " + e.getMessage(), model);
+        }
+    }
+
+    /**
+     * Ber AI:n att svara med recept-JSON och mappar svaret till typade DTO:er.
+     */
+    public List<RecipeDto> generateRecipes(ChatRequest request) {
+        String userMessage = request.getMessage() == null ? "" : request.getMessage().trim();
+        String promptText = userMessage;
+
+        if (request.getContext() != null && !request.getContext().isBlank()) {
+            promptText = "Underlag (använd bara dessa produkter):\n"
+                    + request.getContext().trim()
+                    + "\n\nUppgift:\n"
+                    + userMessage;
+        }
+
+        String content = chatClient.prompt()
+                .system(recipeBehaviorPrompt)
+                .user(promptText)
+                .call()
+                .content();
+
+        List<RecipeDto> recipes = recipeContentParser.parse(content);
+
+        if (recipes.isEmpty()) {
+            throw new RecipeValidationException("AI returnerade inget recept");
+        }
+
+        // Affären ska visa ett recept per svar. Om modellen ändå returnerar flera
+        // används endast det första.
+        if (recipes.size() > 1) {
+            log.warn("AI returnerade {} recept; endast det första används.", recipes.size());
+            recipes = List.of(recipes.get(0));
+        }
+
+        RecipeDto recipe = recipes.get(0);
+        recipeValidator.validate(recipe);
+
+        return List.of(recipe);
+    }
+
+    /**
+     * Receptvarianten som frontend anropar. AI-svaret är JSON internt,
+     * men frontend får en läsbar text tillbaka.
+     */
+    public ChatResponse generateRecipesChat(ChatRequest request) {
+        try {
+            List<RecipeDto> recipes = generateRecipes(request);
+
+            return new ChatResponse(recipeFormatter.format(recipes), model);
+        } catch (Exception e) {
+            return new ChatResponse("Fel vid generering av recept: " + e.getMessage(), model);
         }
     }
 }
