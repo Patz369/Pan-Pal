@@ -13,6 +13,7 @@ import se.edugrade.aiservice.service.AiService;
 
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/ai")
@@ -29,10 +30,50 @@ public class AiController {
 
     @PostMapping("/chat")
     public ResponseEntity<ChatResponse> chat(@Valid @RequestBody ChatRequest request) {
-        if (request.getMessage() == null || request.getMessage().isBlank()) {
-            return ResponseEntity.badRequest().body(new ChatResponse("Meddelandet får inte vara tomt", null));
-        }
+        request.setContext(withProductList(request.getContext()));
         return ResponseEntity.ok(aiService.chat(request));
+    }
+
+    /*
+     * CLOUD CODE
+     * Lägger avtalslistan från product-service först i underlaget,
+     * följd av eventuellt underlag som skickats med i anropet.
+     */
+    private String withProductList(String requestContext) {
+        String productList = buildProductList();
+        if (productList.isBlank()) {
+            return requestContext;   // product-service svarade inte, modellen svarar då att listan saknas
+        }
+
+        String section = "Avtalslista (artikelnummer;namn;enhet). Använd endast dessa produkter:\n" + productList;
+        return (requestContext == null || requestContext.isBlank())
+                ? section
+                : section + "\n\n" + requestContext;
+    }
+
+    /*
+     * CLOUD CODE
+     * En rad per produkt: AVT-0001;Nötfärs 10 %, kyld;kg
+     * Korta enheter håller listan under AiServices gräns på 12 000 tecken.
+     */
+    private String buildProductList() {
+        try {
+            return productServiceClient.fetchProducts().stream()
+                    .map(p -> p.articleNumber() + ";" + p.articleName() + ";" + unitAbbreviation(p.unitType()))
+                    .collect(Collectors.joining("\n"));
+        } catch (ProductServiceException e) {
+            return "";
+        }
+    }
+
+    //Gör listan kortare då man sparar tecken per artikel
+    private String unitAbbreviation(String unitType) {
+        return switch (unitType) {
+            case "KILOGRAM" -> "kg";
+            case "LITER" -> "L";
+            case "STYCK" -> "st";
+            default -> unitType;
+        };
     }
 
     /**
