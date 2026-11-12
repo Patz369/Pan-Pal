@@ -1,6 +1,6 @@
 ﻿# Måltidsplaneraren
 
-Måltidsplaneraren består av en React-frontend och tre Spring Boot-tjänster för produkter, måltidsplanering och AI. Med Docker Compose kan du bygga och starta dem tillsammans med deras två MySQL-databaser. Den här guiden beskriver hur du kommer igång och löser vanliga problem vid lokal körning.
+Måltidsplaneraren består av en React-frontend och tre Spring Boot-tjänster för produkter, måltidsplanering och AI. Med Docker Compose kan du bygga och starta dem tillsammans med deras två MySQL-databaser och en lokal Keycloak-miljö. Den här guiden beskriver hur du kommer igång och löser vanliga problem vid lokal körning.
 
 ## Innan du börjar
 
@@ -29,8 +29,9 @@ Om `.env` redan finns, komplettera den i stället för att kopiera över den. Ö
 | `MEAL_PLANNING_DB_PASSWORD` | Lösenord för `meal_planning_user` i måltidsdatabasen |
 | `MYSQL_ROOT_PASSWORD` | Root-lösenord för båda MySQL-containrarna |
 | `OPENROUTER_API_KEY` | API-nyckel för riktiga anrop från AI-tjänsten |
+| `KEYCLOAK_ADMIN_PASSWORD` | Lokalt adminlösenord för Keycloak; standard `local-admin-password` om variabeln saknas |
 
-Rotens `.env.example` innehåller de fyra obligatoriska variablerna ovan. Övriga AI-inställningar, som modell och max antal svarstokens, använder standardvärden från `ai-service/src/main/resources/application.yml`. Frontendens AI-adress anges direkt i `compose.yaml`.
+Rotens `.env.example` innehåller de fyra obligatoriska variablerna och ett exempel på Keycloaks adminlösenord. Övriga AI-inställningar, som modell och max antal svarstokens, använder standardvärden från `ai-service/src/main/resources/application.yml`. Frontendens AI-adress anges direkt i `compose.yaml`.
 
 Compose skickar bara vidare de variabler som anges under respektive tjänsts `environment`. Rotens `.env` skickas alltså inte automatiskt till alla containrar. `.env` ignoreras av Git och ska inte committas; `.env.example` är en mall utan riktiga hemligheter. Lägg aldrig hemligheter i `VITE_`-variabler, eftersom de är tillgängliga i webbläsaren.
 
@@ -72,7 +73,7 @@ Kontrollera sedan statusen:
 docker compose ps -a
 ```
 
-De två databaserna ska visa `healthy` och de fyra applikationscontainrarna ska vara `Up`. Om en tjänst visar `Exited` har den stannat; läs dess loggar enligt felsökningsavsnittet. Texten `Started` från uppstarten betyder bara att containern startades, inte att applikationen fortsatte fungera.
+De två MySQL-databaserna ska visa `healthy` och de fyra applikationscontainrarna samt Keycloak ska vara `Up`. Vänta även på att Keycloaks discovery-endpoint svarar innan inloggning testas. Om en tjänst visar `Exited` har den stannat; läs dess loggar enligt felsökningsavsnittet. Texten `Started` från uppstarten betyder bara att containern startades, inte att applikationen fortsatte fungera.
 
 Öppna [Måltidsplaneraren](http://localhost:5173) i webbläsaren. Frontend körs redan i Docker, så du behöver inte samtidigt starta den med `npm run dev`.
 
@@ -84,10 +85,13 @@ De två databaserna ska visa `healthy` och de fyra applikationscontainrarna ska 
 | Produkt-API | [localhost:8082/api/products](http://localhost:8082/api/products) |
 | Meal-planning ping | [localhost:8081/api/alive/ping](http://localhost:8081/api/alive/ping) |
 | AI-hälsokontroll | [localhost:8083/api/ai/health](http://localhost:8083/api/ai/health) |
+| Keycloak admin | [localhost:8084/admin/](http://localhost:8084/admin/) |
 | Produktdatabas | `localhost:3307`, databas `product_db` |
 | Måltidsdatabas | `localhost:3308`, databas `meal_planning_db` |
 
 En tom produktlista (`[]`) är ett giltigt svar om inga produkter har sparats. AI-hälsokontrollen visar att tjänsten svarar, men kontrollerar inte API-nyckeln eller anslutningen till OpenRouter. Det kräver ett riktigt AI-anrop.
+
+Keycloak har ett förkonfigurerat realm och klienter. Se [Keycloak-guiden](keycloak/README.md) för testanvändare, verifiering och värden till frontend/backend. Inloggning i själva appen och tokenvalidering i backend implementeras separat.
 
 Databasportarna 3307 och 3308 används när du ansluter från exempelvis IntelliJs databasverktyg. Applikationerna i Docker ansluter direkt till respektive databascontainer på port 3306. En separat lokal MySQL-container på port 3306 behövs inte för Compose-körningen.
 
@@ -150,7 +154,7 @@ För att behålla data kan du återställa de ursprungliga lösenorden i `.env` 
 
 Om du kan kasta all lokal databasdata kan du i stället börja om med tomma databaser:
 
-**Följande raderar innehållet i både produktdatabasen och måltidsdatabasen för detta Compose-projekt.**
+**Följande raderar både produktdatabasen, måltidsdatabasen och alla lokala Keycloak-data, inklusive användare och inställningar.**
 
 ```powershell
 docker compose down -v
@@ -165,4 +169,4 @@ Kontrollera att `OPENROUTER_API_KEY` är giltig och att frontend använder port 
 
 ## Omfattning
 
-Guiden gäller lokal utveckling med Docker Compose. Körning av backend direkt från IntelliJ behöver egna lokala databasinställningar; Compose ändrar inte dem automatiskt. Keycloak och produktionsdriftsättning tillkommer i separata uppgifter.
+Guiden gäller lokal utveckling med Docker Compose. Körning av backend direkt från IntelliJ behöver egna lokala databasinställningar; Compose ändrar inte dem automatiskt. Keycloak-konfiguration finns, men integration med frontend/backend och produktionsdriftsättning tillkommer i separata uppgifter.
