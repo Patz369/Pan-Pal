@@ -1,6 +1,20 @@
 name: meal-planner
 
 services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_HOSTNAME: http://localhost:8084
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-local-admin-password}
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "127.0.0.1:8084:8080"
+    volumes:
+      - keycloak-data:/opt/keycloak/data
+      - ./keycloak/meal-planner-realm.json:/opt/keycloak/data/import/meal-planner-realm.json:ro
+
   product-db:
     image: mysql:8.4
     environment:
@@ -91,5 +105,6 @@ services:
       - "127.0.0.1:5173:5173"
 
 volumes:
+  keycloak-data:
   product-db-data:
   meal-planning-db-data:
