@@ -57,6 +57,8 @@ services:
       context: ./product-service
     environment:
       SERVER_PORT: "8080"
+      KEYCLOAK_ISSUER_URI: http://localhost:8084/realms/meal-planner
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/meal-planner/protocol/openid-connect/certs
       SPRING_PROFILES_ACTIVE: docker
       SPRING_DATASOURCE_URL: jdbc:mysql://product-db:3306/product_db
       SPRING_DATASOURCE_USERNAME: product_user
@@ -74,6 +76,8 @@ services:
       context: ./ai-service
     environment:
       SERVER_PORT: "8080"
+      KEYCLOAK_ISSUER_URI: http://localhost:8084/realms/meal-planner
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/meal-planner/protocol/openid-connect/certs
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:?Set OPENROUTER_API_KEY in .env}
       PRODUCT_SERVICE_URL: http://product-service:8080
     ports:
@@ -85,6 +89,8 @@ services:
       context: ./meal-planning-service
     environment:
       SERVER_PORT: "8080"
+      KEYCLOAK_ISSUER_URI: http://localhost:8084/realms/meal-planner
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/meal-planner/protocol/openid-connect/certs
       SPRING_DATASOURCE_URL: jdbc:mysql://meal-planning-db:3306/meal_planning_db
       SPRING_DATASOURCE_USERNAME: meal_planning_user
       SPRING_DATASOURCE_PASSWORD: ${MEAL_PLANNING_DB_PASSWORD:?Set MEAL_PLANNING_DB_PASSWORD in .env}
