@@ -2,12 +2,21 @@ server:
   port: ${PORT:8080}   # Railway sätter PORT, lokalt 8080 (Springs standard)
 
 spring:
+  config:
+    import: optional:file:../.env[.properties],optional:file:.env[.properties]
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8084/realms/meal-planner}
+          jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:http://localhost:8084/realms/meal-planner/protocol/openid-connect/certs}
+          audiences: meal-planning-service
   application:
     name: meal-planning-service
   datasource:
     url: jdbc:mysql://localhost:3308/meal_planning_db
     username: meal_planning_user
-    password: meal_planning_password
+    password: ${MEAL_PLANNING_DB_PASSWORD}
   jpa:
     hibernate:
       ddl-auto: update
