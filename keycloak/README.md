@@ -76,7 +76,17 @@ docker compose restart keycloak
 
 Det raderar realmets användare, sessioner och inställningar. Gör det bara om dessa lokala testdata kan kastas. Övriga tjänsters MySQL-data påverkas inte. Undvik `docker compose down -v` för detta ändamål eftersom det även raderar applikationernas databaser.
 
-## När backend kopplas in
+## Skyddade backend-API:er (SCRUM-83)
+
+Alla endpoints i de tre backendtjänsterna kräver nu `Authorization: Bearer <access-token>`, även health/ping. Spring Security verifierar RSA-signaturen via Keycloaks JWKS, tokenens giltighetstid, issuer och att `aud` innehåller tjänstens eget client-id. Saknad eller ogiltig token ger HTTP 401. CORS tillåter frontend på `http://localhost:5173`; preflight kräver ingen token. API:erna använder inga inloggningssessioner eller autentiseringscookies.
+
+Lokalt används issuer och JWKS på `localhost:8084`. Båda kan anges med `KEYCLOAK_ISSUER_URI` och `KEYCLOAK_JWK_SET_URI`. Compose anger den publika issuern och den interna JWKS-adressen nedan. Tjänsterna kan starta utan Keycloak men behöver nå JWKS när signeringsnycklar hämtas.
+
+Denna uppgift kräver autentisering. Rollregler och receptägarskap införs med respektive funktion; en giltig token ger inte i sig en färdig modell för dessa behörigheter. Vidarebefordran av token mellan tjänster hör till SCRUM-84. Fram till dess avvisas interna anrop utan token, och frontend behöver också skicka en access token för att nå API:erna.
+
+`SecurityConfigTest` i varje tjänst provar riktiga RSA-signerade tokens mot en lokal JWKS-server: giltig token, saknad token, fel signatur, fel issuer, fel audience, utgången token samt CORS. Testerna behöver ingen körande Keycloak. Kör `./mvnw.cmd test` i product-service och meal-planning-service; ai-service kan testas från roten med `./product-service/mvnw.cmd -f ai-service/pom.xml test`.
+
+### Adresser i Docker
 
 Issuer måste motsvara tokenens publika issuer även inne i Docker. Containrarna kan hämta signeringsnycklar via den interna adressen:
 
@@ -84,6 +94,8 @@ Issuer måste motsvara tokenens publika issuer även inne i Docker. Containrarna
 http://keycloak:8080/realms/meal-planner/protocol/openid-connect/certs
 ```
 
-Backenduppgiften behöver konfigurera både issuer-validering och lämplig `jwk-set-uri`, verifiera respektive API-audience och hantera token i interna anrop. Frontend får aldrig skicka Keycloak-token till OpenRouter.
+Issuer-validering, `jwk-set-uri` och respektive API-audience är konfigurerade i SCRUM-83. Hantering av token i interna anrop återstår i SCRUM-84. Frontend får aldrig skicka Keycloak-token till OpenRouter.
+
+Referens för backend: [Spring Security JWT Resource Server](https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/jwt.html).
 
 Referenser: [Keycloak i container](https://www.keycloak.org/server/containers), [realm-import](https://www.keycloak.org/server/importExport), [JavaScript-adapter och PKCE](https://www.keycloak.org/securing-apps/javascript-adapter).
