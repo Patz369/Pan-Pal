@@ -1,6 +1,10 @@
 server:
   port: ${PORT:8080}   # Railway sätter PORT, lokalt 8080 (Springs standard)
 
+product-service:
+  base-url: ${PRODUCT_SERVICE_URL:http://localhost:8082}
+  timeout-ms: ${PRODUCT_SERVICE_TIMEOUT_MS:3000}
+
 spring:
   application:
     name: meal-planning-service
