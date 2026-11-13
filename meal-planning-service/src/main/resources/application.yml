@@ -1,4 +1,6 @@
 spring:
+  config:
+    import: optional:file:../.env[.properties],optional:file:.env[.properties]
   security:
     oauth2:
       resourceserver:
@@ -11,7 +13,7 @@ spring:
   datasource:
     url: jdbc:mysql://localhost:3308/meal_planning_db
     username: meal_planning_user
-    password: meal_planning_password
+    password: ${MEAL_PLANNING_DB_PASSWORD}
   jpa:
     hibernate:
       ddl-auto: update
