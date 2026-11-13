@@ -2,6 +2,13 @@ package se.edugrade.mealplanningservice.client;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.AfterEach;
+import org.springframework.http.HttpHeaders;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
+import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
@@ -16,6 +23,22 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 
 public class AiServiceClientTest {
 
+    @BeforeEach
+    void authenticate() {
+        setToken("user-access-token");
+    }
+
+    private void setToken(String value) {
+        var jwt = Jwt.withTokenValue(value).header("alg", "RS256").subject("test-user").build();
+        SecurityContextHolder.getContext().setAuthentication(new JwtAuthenticationToken(jwt, java.util.List.of()));
+    }
+
+    @AfterEach
+    void clearAuthentication() {
+        SecurityContextHolder.clearContext();
+    }
+
+
     private static final String BASE_URL = "http://ai-service";
 
     @Test
@@ -26,6 +49,7 @@ public class AiServiceClientTest {
         var client = new AiServiceClient(builder, BASE_URL);
 
         server.expect(requestTo(BASE_URL + "/api/ai/recipe"))
+                .andExpect(header(HttpHeaders.AUTHORIZATION, "Bearer user-access-token"))
                 .andExpect(method(HttpMethod.POST))
                 .andExpect(jsonPath("$.preferences").value("köttfärssås"))
                 .andExpect(jsonPath("$.portions").value(8))
@@ -46,6 +70,36 @@ public class AiServiceClientTest {
         assertThat(result.ingredients()).hasSize(1);
         assertThat(result.ingredients().getFirst().articleNumber()).isEqualTo("AVT-0001");
         assertThat(result.ingredients().getFirst().amount()).isEqualByComparingTo("2.5");
+        server.verify();
+    }
+
+    @Test
+    void generateRecipe_usesCurrentTokenForEachRequest() {
+        var builder = RestClient.builder();
+        var server = MockRestServiceServer.bindTo(builder).build();
+        var client = new AiServiceClient(builder, BASE_URL);
+        for (String token : java.util.List.of("first-user", "second-user")) {
+            server.expect(requestTo(BASE_URL + "/api/ai/recipe"))
+                    .andExpect(header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                    .andRespond(withSuccess("""
+                            {"name":"Test recipe","portions":2,"ingredients":[]}
+                            """, MediaType.APPLICATION_JSON));
+        }
+        setToken("first-user");
+        client.generateRecipe("test", 2);
+        setToken("second-user");
+        client.generateRecipe("test", 2);
+        server.verify();
+    }
+
+    @Test
+    void generateRecipe_withoutJwtDoesNotSendRequest() {
+        var builder = RestClient.builder();
+        var server = MockRestServiceServer.bindTo(builder).build();
+        var client = new AiServiceClient(builder, BASE_URL);
+        SecurityContextHolder.clearContext();
+        assertThatThrownBy(() -> client.generateRecipe("test", 2))
+                .isInstanceOf(AuthenticationCredentialsNotFoundException.class);
         server.verify();
     }
 
