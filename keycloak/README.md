@@ -1,6 +1,8 @@
 # Keycloak – lokal konfiguration (SCRUM-36)
 
-Realm-filen ger gruppen samma grund för kommande inloggning och tokenvalidering. Den innehåller inga användarlösenord eller klienthemligheter. React-inloggning, skyddade backend-endpoints och autentisering mellan tjänster implementeras i separata uppgifter.
+Realm-filen ger gruppen samma grund för inloggning och tokenvalidering. Den innehåller inga användarlösenord eller klienthemligheter. Backendens JWT-skydd finns i SCRUM-83 och tokenöverföring mellan tjänster i SCRUM-84. React-inloggning implementeras separat.
+
+Se [säkerhetstester och körinstruktioner](TESTING.md) för CI, lokala tester och manuell verifiering (SCRUM-85).
 
 ## Starta
 
