@@ -3,6 +3,7 @@ package se.edugrade.mealplanningservice.model;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.io.ObjectStreamClass;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
@@ -25,6 +26,9 @@ public class Recipe {
     @Column(nullable = false)
     private int portions;
 
+    @Column(nullable = false, length = 5000)
+    private String instructions;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private RecipeStatus status = RecipeStatus.GENERATED;
@@ -32,8 +36,9 @@ public class Recipe {
     @OneToMany(mappedBy = "recipe", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<RecipeIngredient> ingredients = new ArrayList<>();
 
-    public Recipe(String name, int portions, List<RecipeIngredient> ingredients) {
+    public Recipe(String name, int portions, String instructions, List<RecipeIngredient> ingredients) {
         this.name = Objects.requireNonNull(name, "Receptnamn saknas");
+        this.instructions = Objects.requireNonNull(instructions, "Tillagningsinstruktioner saknas");
         Objects.requireNonNull(ingredients, "Ingredienslistan saknas");
 
         if (portions <= 0) {
