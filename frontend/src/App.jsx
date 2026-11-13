@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import PromptInput from './components/PromptInput';
+import ThemeToggle from './components/ThemeToggle';
 import { fetchProducts } from './services/productService';
 
 function App() {
@@ -27,6 +28,7 @@ function App() {
 
   return (
     <main>
+      <ThemeToggle />
       <h1>Måltidsplanerare</h1>
       <PromptInput />
 
