@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import PromptInput from './components/PromptInput';
+import { fetchProducts } from './services/productService';
 
 function App() {
   const [products, setProducts] = useState([]);
@@ -11,12 +12,7 @@ function App() {
     setError('');
 
     try {
-      const response = await fetch('http://localhost:8082/api/products');
-      if (!response.ok) {
-        throw new Error(`Servern svarade med status ${response.status}.`);
-      }
-
-      const data = await response.json();
+      const data = await fetchProducts();
       if (!Array.isArray(data)) {
         throw new Error('API:t returnerade ett svar i ett oväntat format.');
       }
