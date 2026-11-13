@@ -31,7 +31,7 @@ Om `.env` redan finns, komplettera den i stället för att kopiera över den. Ö
 | `OPENROUTER_API_KEY` | API-nyckel för riktiga anrop från AI-tjänsten |
 | `KEYCLOAK_ADMIN_PASSWORD` | Lokalt adminlösenord för Keycloak; standard `local-admin-password` om variabeln saknas |
 
-Rotens `.env.example` innehåller de fyra obligatoriska variablerna och ett exempel på Keycloaks adminlösenord. Övriga AI-inställningar, som modell och max antal svarstokens, använder standardvärden från `ai-service/src/main/resources/application.yml`. Frontendens AI-adress anges direkt i `compose.yaml`.
+Rotens `.env.example` innehåller de fyra obligatoriska variablerna och ett exempel på Keycloaks adminlösenord. Övriga AI-inställningar, som modell och max antal svarstokens, använder standardvärden från `ai-service/src/main/resources/application.yml`. Frontendens backend-adresser anges direkt i `compose.yaml`.
 
 Compose skickar bara vidare de variabler som anges under respektive tjänsts `environment`. Rotens `.env` skickas alltså inte automatiskt till alla containrar. `.env` ignoreras av Git och ska inte committas; `.env.example` är en mall utan riktiga hemligheter. Lägg aldrig hemligheter i `VITE_`-variabler, eftersom de är tillgängliga i webbläsaren.
 
@@ -45,16 +45,21 @@ OPENROUTER_API_KEY=local-placeholder
 
 Med platshållaren startar AI-tjänsten, men riktiga AI-anrop fungerar inte.
 
-### Frontendens anslutning till AI
+### Frontendens anslutning till backend
 
-I Compose ligger AI-tjänsten på port **8083**. Frontend får rätt adress genom följande inställning, som redan finns under `frontend` i `compose.yaml`:
+I Compose ligger AI-tjänsten på port **8083** och produkttjänsten på **8082**. Frontend får adresserna som build-argument, som redan finns under `frontend` i `compose.yaml`:
 
 ```yaml
-    environment:
-      VITE_AI_SERVICE_URL: http://localhost:8083
+    build:
+      context: ./frontend
+      args:
+        VITE_AI_SERVICE_URL: http://localhost:8083
+        VITE_PRODUCT_SERVICE_URL: http://localhost:8082
 ```
 
-Adressen använder `localhost` eftersom anropet görs av webbläsaren på din dator. Backendtjänster som anropar varandra inne i Docker använder i stället tjänstenamn och intern port, exempelvis `http://product-service:8080`.
+Adresserna bakas in när frontend byggs, eftersom den serveras som färdiga filer av nginx. Ändras en adress måste frontend byggas om med `docker compose up --build -d frontend`.
+
+Adresserna använder `localhost` eftersom anropet görs av webbläsaren på din dator. Backendtjänster som anropar varandra inne i Docker använder i stället tjänstenamn och intern port, exempelvis `http://product-service:8080`.
 
 ## Bygg och starta systemet
 
@@ -83,8 +88,9 @@ De två MySQL-databaserna ska visa `healthy` och de fyra applikationscontainrarn
 | --- | --- |
 | Frontend | [localhost:5173](http://localhost:5173) |
 | Produkt-API | [localhost:8082/api/products](http://localhost:8082/api/products) |
-| Meal-planning ping | [localhost:8081/api/alive/ping](http://localhost:8081/api/alive/ping) |
-| AI-hälsokontroll | [localhost:8083/api/ai/health](http://localhost:8083/api/ai/health) |
+| Produkt-hälsokontroll | [localhost:8082/api/health](http://localhost:8082/api/health) |
+| Meal-planning-hälsokontroll | [localhost:8081/api/health](http://localhost:8081/api/health) |
+| AI-hälsokontroll | [localhost:8083/api/health](http://localhost:8083/api/health) |
 | Keycloak admin | [localhost:8084/admin/](http://localhost:8084/admin/) |
 | Produktdatabas | `localhost:3307`, databas `product_db` |
 | Måltidsdatabas | `localhost:3308`, databas `meal_planning_db` |
@@ -95,6 +101,126 @@ Keycloak har ett förkonfigurerat realm och klienter. Se [Keycloak-guiden](keycl
 
 Databasportarna 3307 och 3308 används när du ansluter från exempelvis IntelliJs databasverktyg. Applikationerna i Docker ansluter direkt till respektive databascontainer på port 3306. En separat lokal MySQL-container på port 3306 behövs inte för Compose-körningen.
 
+## Driftsättning på Railway
+
+Systemet driftsätts som ett Railway-projekt där varje del är en egen tjänst. Alla kodtjänster kopplas till **samma GitHub-repo** och pekar på sin egen mapp med inställningen **Root Directory**. Railway bygger då varje tjänst med `Dockerfile` i tjänstens mapp.
+
+### Det som redan är förberett i repot
+
+| Förberedelse | Varför |
+| --- | --- |
+| `Dockerfile` i varje tjänsts mapp | Railway hittar och bygger den automatiskt utifrån Root Directory |
+| `server.port: ${PORT:…}` i alla tre Spring Boot-tjänster | Tjänsterna lyssnar på den port Railway anger |
+| `GET /api/health` i alla tre Spring Boot-tjänster | Railway använder den för att avgöra när en ny version är redo |
+| Frontend byggs med `npm run build` och serveras med nginx | Produktionsbygge i stället för Vites utvecklingsserver |
+| Backend-adresser i frontend via `VITE_AI_SERVICE_URL` och `VITE_PRODUCT_SERVICE_URL` | Inga hårdkodade `localhost`-adresser i produktion |
+
+### Tjänster i Railway-projektet
+
+| Tjänst | Källa | Root Directory | Watch Paths | Publik domän | Healthcheck Path |
+| --- | --- | --- | --- | --- | --- |
+| `product-db` | MySQL-mall | – | – | Nej | – |
+| `meal-planning-db` | MySQL-mall | – | – | Nej | – |
+| `product-service` | GitHub-repot | `/product-service` | `/product-service/**` | Ja | `/api/health` |
+| `ai-service` | GitHub-repot | `/ai-service` | `/ai-service/**` | Ja | `/api/health` |
+| `meal-planning-service` | GitHub-repot | `/meal-planning-service` | `/meal-planning-service/**` | Nej, tills frontend anropar den | `/api/health` |
+| `frontend` | GitHub-repot | `/frontend` | `/frontend/**` | Ja | `/` |
+
+Ge tjänsterna exakt de namn som står i tabellen. Referensvariablerna nedan använder namnen, till exempel `${{product-db.MYSQLHOST}}`.
+
+**Watch Paths** gör att en ändring i en mapp bara bygger om den tjänsten. Utan dem byggs alla tjänster om vid varje push.
+
+**Publik domän** behövs bara för det som webbläsaren anropar direkt. Övriga tjänster nås via Railways privata nätverk och ska inte exponeras mot internet.
+
+### Steg för steg
+
+1. Skapa ett nytt projekt i Railway.
+2. Lägg till två databaser via **New → Database → MySQL** och döp dem till `product-db` och `meal-planning-db`.
+3. Lägg till varje kodtjänst via **New → GitHub Repo** och välj repot. Öppna tjänsten, döp om den enligt tabellen och ange **Root Directory** och **Watch Paths** under **Settings**.
+4. Fyll i miljövariablerna enligt nästa avsnitt under respektive tjänsts **Variables**.
+5. Skapa publika domäner under **Settings → Networking → Generate Domain** för de tjänster som ska vara publika.
+6. Ange **Healthcheck Path** under **Settings** för varje kodtjänst.
+7. Driftsätt i ordningen `product-service` → `ai-service` → `meal-planning-service` → `frontend`. Frontend sist, eftersom den behöver de publika adresserna när den byggs.
+
+### Miljövariabler per tjänst
+
+Railway-syntaxen `${{tjänst.VARIABEL}}` hämtar värdet från en annan tjänst i projektet. Kontrollera variabelnamnen för MySQL under databastjänstens **Variables** när den har skapats. Namnen nedan är Railways standard.
+
+**product-service**
+
+| Variabel | Värde |
+| --- | --- |
+| `PORT` | `8080` |
+| `SPRING_PROFILES_ACTIVE` | `prod` |
+| `SPRING_DATASOURCE_URL` | `jdbc:mysql://${{product-db.MYSQLHOST}}:${{product-db.MYSQLPORT}}/${{product-db.MYSQLDATABASE}}` |
+| `SPRING_DATASOURCE_USERNAME` | `${{product-db.MYSQLUSER}}` |
+| `SPRING_DATASOURCE_PASSWORD` | `${{product-db.MYSQLPASSWORD}}` |
+| `SPRING_JPA_HIBERNATE_DDL_AUTO` | `update` |
+
+`SPRING_PROFILES_ACTIVE=prod` gör att profilen `local`, med datasource mot `localhost`, inte aktiveras.
+
+**ai-service**
+
+| Variabel | Värde |
+| --- | --- |
+| `PORT` | `8080` |
+| `OPENROUTER_API_KEY` | Gruppens produktionsnyckel. Skriv in den direkt i Railway och dela den aldrig på annat sätt. |
+| `PRODUCT_SERVICE_URL` | `http://${{product-service.RAILWAY_PRIVATE_DOMAIN}}:8080` |
+| `OPENROUTER_REFERER` | `https://${{frontend.RAILWAY_PUBLIC_DOMAIN}}` |
+
+Övriga AI-inställningar har standardvärden i `ai-service/src/main/resources/application.yml`.
+
+**meal-planning-service**
+
+| Variabel | Värde |
+| --- | --- |
+| `PORT` | `8080` |
+| `SPRING_DATASOURCE_URL` | `jdbc:mysql://${{meal-planning-db.MYSQLHOST}}:${{meal-planning-db.MYSQLPORT}}/${{meal-planning-db.MYSQLDATABASE}}` |
+| `SPRING_DATASOURCE_USERNAME` | `${{meal-planning-db.MYSQLUSER}}` |
+| `SPRING_DATASOURCE_PASSWORD` | `${{meal-planning-db.MYSQLPASSWORD}}` |
+| `SPRING_JPA_HIBERNATE_DDL_AUTO` | `update` |
+| `AI_BASEURL` | `http://${{ai-service.RAILWAY_PRIVATE_DOMAIN}}:8080` |
+
+**frontend**
+
+| Variabel | Värde |
+| --- | --- |
+| `PORT` | `80` |
+| `VITE_AI_SERVICE_URL` | `https://${{ai-service.RAILWAY_PUBLIC_DOMAIN}}` |
+| `VITE_PRODUCT_SERVICE_URL` | `https://${{product-service.RAILWAY_PUBLIC_DOMAIN}}` |
+
+`PORT` är `80` för frontend eftersom nginx lyssnar på port 80 i containern.
+
+### Viktigt att veta
+
+- **Frontendens adresser bakas in när den byggs.** `VITE_`-variablerna läses vid `npm run build` och skickas in via `ARG` i `frontend/Dockerfile`. Ändras en adress måste frontend **driftsättas om**. En omstart räcker inte. Lägg aldrig hemligheter i `VITE_`-variabler, eftersom de hamnar i webbläsaren.
+- **Privat nätverk bara mellan tjänster.** `…railway.internal`-adresserna fungerar mellan tjänsterna i projektet men inte från webbläsaren. Internt anropas tjänsterna på port 8080 och med `http`. Publikt nås de med `https` utan portnummer.
+- **CORS är öppet tills säkerheten är på plats.** ai-service tillåter i dag alla ursprung (`@CrossOrigin(origins = "*")`). Det ska begränsas till frontendens publika domän i samband med säkerhetsuppgiften, eftersom varje anrop till ai-service förbrukar OpenRouter-krediter.
+- **Keycloak driftsätts separat.** Den lokala konfigurationen kör `start-dev` med H2 och HTTP och är inte avsedd för produktion. Se [Keycloak-guiden](keycloak/README.md). Vid driftsättning ändras issuer till Keycloaks publika adress, och frontendens redirect-adresser och web origins måste uppdateras till frontendens publika domän.
+- **Kostnad.** Railway debiterar efter hur länge tjänsterna körs. Stäng av tjänsterna när de inte används.
+- **Omstart vid fel.** Sätt **Restart Policy** till *On Failure* under **Settings**, motsvarande `restart: on-failure` i `compose.yaml`.
+
+### Kontrollera driftsättningen
+
+```powershell
+curl.exe https://<product-service-domän>/api/health
+curl.exe https://<product-service-domän>/api/products
+curl.exe https://<ai-service-domän>/api/health
+```
+
+Öppna sedan frontendens publika domän, klicka på **Visa avtalsprodukter** och skicka ett meddelande i textrutan.
+
+### Vanliga fel vid driftsättning
+
+| Symptom | Trolig orsak |
+| --- | --- |
+| Bygget hittar ingen `Dockerfile` | Root Directory saknas eller är fel |
+| *Application failed to respond* eller 502 | `PORT` stämmer inte med porten tjänsten lyssnar på |
+| Frontend anropar `localhost` | `VITE_`-variablerna saknades när frontend byggdes. Fyll i dem och driftsätt om frontend. |
+| `Communications link failure` i loggen | Datasource-variablerna pekar fel, eller databasen var inte redo. Kontrollera variablerna och starta om. |
+| AI:n svarar att avtalslistan saknas | `PRODUCT_SERVICE_URL` i ai-service pekar fel, eller product-service körs inte |
+| CORS-fel i webbläsarens konsol | Tjänsten tillåter inte frontendens publika domän |
+
 ## När du arbetar vidare
 
 Efter ändringar i koden eller Docker-konfigurationen bygger och startar du om med:
@@ -103,7 +229,7 @@ Efter ändringar i koden eller Docker-konfigurationen bygger och startar du om m
 docker compose up --build -d
 ```
 
-Koden kopieras in vid imagebygget. Ändringar på datorn syns därför inte automatiskt i containrarna, även om frontend använder Vites utvecklingsserver.
+Koden kopieras in vid imagebygget. Ändringar på datorn syns därför inte automatiskt i containrarna. Det gäller även frontend, som byggs och serveras av nginx.
 
 För att stoppa och ta bort containrarna:
 
@@ -169,4 +295,4 @@ Kontrollera att `OPENROUTER_API_KEY` är giltig och att frontend använder port 
 
 ## Omfattning
 
-Guiden gäller lokal utveckling med Docker Compose. Körning av backend direkt från IntelliJ behöver egna lokala databasinställningar; Compose ändrar inte dem automatiskt. Keycloak-konfiguration finns, men integration med frontend/backend och produktionsdriftsättning tillkommer i separata uppgifter.
+Guiden gäller lokal utveckling med Docker Compose. Körning av backend direkt från IntelliJ behöver egna lokala databasinställningar; Compose ändrar inte dem automatiskt. Keycloak-konfiguration finns, men integration med frontend/backend tillkommer i separata uppgifter. Driftsättning av applikationstjänsterna beskrivs under [Driftsättning på Railway](#driftsättning-på-railway); driftsättning av Keycloak tillkommer separat.

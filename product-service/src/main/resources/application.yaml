@@ -12,4 +12,4 @@ spring:
     default: local
 
 server:
-  port: 8082
+  port: ${PORT:8082}   # Railway sätter PORT, lokalt 8082

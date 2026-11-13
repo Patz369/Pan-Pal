@@ -52,9 +52,9 @@ services:
       start_period: 30s
 
   product-service:
+    restart: on-failure
     build:
       context: ./product-service
-      dockerfile: ../docker/java.Dockerfile
     environment:
       SERVER_PORT: "8080"
       KEYCLOAK_ISSUER_URI: http://localhost:8084/realms/meal-planner
@@ -71,9 +71,9 @@ services:
         condition: service_healthy
 
   ai-service:
+    restart: on-failure
     build:
       context: ./ai-service
-      dockerfile: ../docker/java.Dockerfile
     environment:
       SERVER_PORT: "8080"
       KEYCLOAK_ISSUER_URI: http://localhost:8084/realms/meal-planner
@@ -84,9 +84,9 @@ services:
       - "127.0.0.1:8083:8080"
 
   meal-planning-service:
+    restart: on-failure
     build:
       context: ./meal-planning-service
-      dockerfile: ../docker/java.Dockerfile
     environment:
       SERVER_PORT: "8080"
       KEYCLOAK_ISSUER_URI: http://localhost:8084/realms/meal-planner
@@ -105,10 +105,11 @@ services:
   frontend:
     build:
       context: ./frontend
-    environment:
-      VITE_AI_SERVICE_URL: http://localhost:8083
+      args:
+        VITE_AI_SERVICE_URL: http://localhost:8083
+        VITE_PRODUCT_SERVICE_URL: http://localhost:8082
     ports:
-      - "127.0.0.1:5173:5173"
+      - "127.0.0.1:5173:80"
 
 volumes:
   keycloak-data:
