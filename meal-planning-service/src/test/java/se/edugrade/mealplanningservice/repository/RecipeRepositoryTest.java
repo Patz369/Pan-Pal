@@ -7,6 +7,7 @@ import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 import se.edugrade.mealplanningservice.model.Recipe;
 import se.edugrade.mealplanningservice.model.RecipeIngredient;
+import se.edugrade.mealplanningservice.model.RecipeStatus;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -53,6 +54,34 @@ class RecipeRepositoryTest {
                 .createQuery("SELECT COUNT(i) FROM RecipeIngredient i", Long.class)
                 .getSingleResult();
         assertThat(ingredientCount).isZero();
+    }
+
+    @Test
+    @DisplayName("Bara sparade recept hämtas")
+    void findByStatus_returnsOnlySavedRecipes() {
+        var saved = new Recipe("Köttfärssås", 8, "Bryn färsen och låt såsen puttra.", List.of(createNotfars()));
+        saved.setStatus(RecipeStatus.SAVED);
+        entityManager.persist(saved);
+        entityManager.persist(new Recipe("Kycklinggryta", 4, "Stek kycklingen.", List.of(createKyckling())));
+        entityManager.flush();
+        entityManager.clear();
+
+        var found = recipeRepository.findByStatus(RecipeStatus.SAVED);
+
+        assertThat(found).hasSize(1);
+        assertThat(found.getFirst().getName()).isEqualTo("Köttfärssås");
+    }
+
+    @Test
+    @DisplayName("Tom lista när inga recept är sparade")
+    void findByStatus_noSavedRecipes_returnsEmptyList() {
+        entityManager.persist(new Recipe("Kycklinggryta", 4, "Stek kycklingen.", List.of(createKyckling())));
+        entityManager.flush();
+        entityManager.clear();
+
+        var found = recipeRepository.findByStatus(RecipeStatus.SAVED);
+
+        assertThat(found).isEmpty();
     }
 
     private RecipeIngredient createNotfars() {
