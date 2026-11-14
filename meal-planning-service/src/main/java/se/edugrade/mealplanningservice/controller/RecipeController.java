@@ -1,0 +1,47 @@
+package se.edugrade.mealplanningservice.controller;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import se.edugrade.mealplanningservice.dto.SaveRecipeRequest;
+import se.edugrade.mealplanningservice.service.RecipeService;
+import se.edugrade.mealplanningservice.service.RecipeSaveException;
+import jakarta.validation.Valid;
+import org.springframework.http.ProblemDetail;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+
+@RestController
+@RequestMapping("/api/recipes")
+public class RecipeController {
+
+    private final RecipeService recipeService;
+
+    public RecipeController(RecipeService recipeService) {
+        this.recipeService = recipeService;
+    }
+
+    @PostMapping
+    @CrossOrigin(
+            origins = "http://localhost:5173",
+            methods = {RequestMethod.POST, RequestMethod.OPTIONS},
+            allowedHeaders = "Content-Type"
+    )
+    @ResponseStatus(HttpStatus.CREATED)
+    public void saveRecipe(@Valid @RequestBody SaveRecipeRequest request) {
+        recipeService.saveRecipe(request);
+    }
+
+    @ExceptionHandler(RecipeSaveException.class)
+    public ProblemDetail handleSaveError(RecipeSaveException exception) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(exception.getStatus(), exception.getMessage());
+        problem.setProperty("code", exception.getCode());
+        return problem;
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ProblemDetail handleValidationError(MethodArgumentNotValidException exception) {
+        String fields = exception.getBindingResult().getFieldErrors().stream()
+                .map(error -> error.getField()).distinct().sorted().collect(java.util.stream.Collectors.joining(", "));
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
+                "Receptet innehåller saknade eller ogiltiga uppgifter: " + fields + ". Receptet har inte sparats.");
+    }
+}

@@ -25,7 +25,7 @@ class RecipeRepositoryTest {
     @Test
     @DisplayName("Ett sparat recept kan hämtas med sina ingredienser")
     void save_andFindById_returnsRecipeWithIngredients() {
-        var recipe = new Recipe("Köttfärssås", 8, List.of(createNotfars(), createKyckling()));
+        var recipe = new Recipe("Köttfärssås", 8, "Bryn färsen och låt såsen puttra.", List.of(createNotfars(), createKyckling()));
         var savedId = recipeRepository.save(recipe).getId();
         entityManager.flush();
         entityManager.clear();
@@ -42,7 +42,7 @@ class RecipeRepositoryTest {
     @DisplayName("Ingredienserna tas bort när receptet tas bort")
     void delete_removesIngriedients() {
         var savedId = recipeRepository.save(
-                new Recipe("Köttfärssås", 8, List.of(createNotfars()))).getId();
+                new Recipe("Köttfärssås", 8, "Bryn färsen och låt såsen puttra.", List.of(createNotfars()))).getId();
         entityManager.flush();
         entityManager.clear();
 
