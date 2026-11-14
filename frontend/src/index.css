@@ -7,6 +7,11 @@
   --accent: #aa3bff;
   --accent-bg: rgba(170, 59, 255, 0.1);
   --accent-border: rgba(170, 59, 255, 0.5);
+  --title-color: #4f8a3c;   /* rubrikens färg, ljust läge */
+  --title-depth: #2f5524;   /* rubrikens 3D-djup, ljust läge */
+  --green-button-bg: linear-gradient(135deg, #47803a, #2f5524);
+  --green-button-text: #fff;
+  --pattern-color: rgba(79, 138, 60, 0.16);   /* bakgrundsmönstret, ljust läge */
   --social-bg: rgba(244, 243, 236, 0.5);
   --shadow:
     rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
@@ -41,6 +46,11 @@
   --accent: #c084fc;
   --accent-bg: rgba(192, 132, 252, 0.15);
   --accent-border: rgba(192, 132, 252, 0.5);
+  --title-color: #8fca7a;   /* rubrikens färg, mörkt läge */
+  --title-depth: #2a4422;   /* rubrikens 3D-djup, mörkt läge */
+  --green-button-bg: linear-gradient(135deg, #8fca7a, #6aa84f);
+  --green-button-text: #10210c;
+  --pattern-color: rgba(143, 202, 122, 0.10);   /* bakgrundsmönstret, mörkt läge */
   --social-bg: rgba(47, 48, 58, 0.5);
   --shadow:
     rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
@@ -62,6 +72,11 @@
     --accent: #c084fc;
     --accent-bg: rgba(192, 132, 252, 0.15);
     --accent-border: rgba(192, 132, 252, 0.5);
+    --title-color: #8fca7a;
+    --title-depth: #2a4422;
+    --green-button-bg: linear-gradient(135deg, #8fca7a, #6aa84f);
+    --green-button-text: #10210c;
+    --pattern-color: rgba(143, 202, 122, 0.10);
     --social-bg: rgba(47, 48, 58, 0.5);
     --shadow:
       rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
@@ -72,7 +87,22 @@ body {
   margin: 0;
 }
 
+/* Diskret örtmönster i sidornas tomma ytor. Färgen följer temat via --pattern-color. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--pattern-color);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cpath d='M18 44c6-16 22-24 38-22-2 16-16 28-34 28-2 0-3-3-4-6z'/%3E%3Cpath d='M22 46c10-6 20-12 30-20' fill='none' stroke='black' stroke-width='1.5'/%3E%3Cpath d='M78 96c4-12 16-18 28-16-1 12-12 21-25 21-2 0-2-2-3-5z'/%3E%3Ccircle cx='92' cy='28' r='3'/%3E%3Ccircle cx='100' cy='36' r='2'/%3E%3Ccircle cx='34' cy='92' r='2.5'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cpath d='M18 44c6-16 22-24 38-22-2 16-16 28-34 28-2 0-3-3-4-6z'/%3E%3Cpath d='M22 46c10-6 20-12 30-20' fill='none' stroke='black' stroke-width='1.5'/%3E%3Cpath d='M78 96c4-12 16-18 28-16-1 12-12 21-25 21-2 0-2-2-3-5z'/%3E%3Ccircle cx='92' cy='28' r='3'/%3E%3Ccircle cx='100' cy='36' r='2'/%3E%3Ccircle cx='34' cy='92' r='2.5'/%3E%3C/svg%3E");
+  -webkit-mask-size: 120px 120px;
+  mask-size: 120px 120px;
+}
+
 #root {
+  background: var(--bg);   /* innehållet ligger på slät bakgrund ovanpå mönstret */
   width: 1126px;
   max-width: 100%;
   margin: 0 auto;
@@ -92,9 +122,19 @@ h2 {
 }
 
 h1 {
+  font-family: 'Bree Serif', var(--heading);
+  font-weight: 400;
   font-size: 56px;
-  letter-spacing: -1.68px;
+  letter-spacing: 0.5px;
   margin: 32px 0;
+  color: var(--title-color);
+  /* 3D-effekt: flera skuggor förskjutna en pixel i taget, plus en mjuk skugga under */
+  text-shadow:
+    1px 1px 0 var(--title-depth),
+    2px 2px 0 var(--title-depth),
+    3px 3px 0 var(--title-depth),
+    4px 4px 0 var(--title-depth),
+    6px 8px 12px rgba(0, 0, 0, 0.25);
   @media (max-width: 1024px) {
     font-size: 36px;
     margin: 20px 0;
@@ -132,7 +172,7 @@ code {
 
 .products-section {
   width: min(100% - 2rem, 70rem);
-  margin: 0 auto 2rem;
+  margin: 2rem auto;
   text-align: left;
 }
 
@@ -143,18 +183,59 @@ code {
 .products-section button {
   display: block;
   margin: 1rem auto;
-  padding: 0.65rem 1rem;
-  border: 1px solid var(--accent-border);
+  padding: 0.65rem 1.25rem;
+  border: 1px solid var(--title-depth);
   border-radius: 6px;
-  background: var(--accent);
-  color: white;
+  background: var(--green-button-bg);   /* grön gradient i samma färgskala som rubriken */
+  color: var(--green-button-text);
   font: inherit;
   cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.products-section button:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.products-section button:focus-visible {
+  outline: 2px solid var(--title-color);
+  outline-offset: 2px;
 }
 
 .products-section button:disabled {
   cursor: wait;
   opacity: 0.7;
+}
+
+.category-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 1rem;
+  margin: 1rem 0;
+}
+
+.category-filter select {
+  min-width: 14rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--title-depth);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text-h);
+  font: inherit;
+  cursor: pointer;
+}
+
+.category-filter select:focus-visible {
+  outline: 2px solid var(--title-color);
+  outline-offset: 2px;
+}
+
+.category-filter span {
+  font-size: 0.9em;
 }
 
 .products-table-wrapper {
@@ -185,7 +266,7 @@ code {
 .prompt-form {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 1rem;
   max-width: 40rem;
   width: 100%;
   margin: 0 auto;
@@ -201,10 +282,45 @@ code {
   align-self: center;
 }
 
+.diet-preferences {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1.25rem;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.diet-preferences legend {
+  padding: 0 0.25rem;
+}
+
+.diet-preferences label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+}
+
+.portions-field {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.portions-field input {
+  width: 6rem;
+  padding: 0.3rem 0.5rem;
+  font: inherit;
+}
+
 .ai-reply {
   max-width: 40rem;
   width: 100%;
-  margin: 1.5rem auto 0;    /* under formuläret, centrerat som textrutan */
+  margin: 2rem auto;        /* luft mot formuläret och avtalsprodukterna */
   padding: 1rem;
   box-sizing: border-box;
   text-align: left;

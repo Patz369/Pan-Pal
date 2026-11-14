@@ -2,63 +2,75 @@ package se.edugrade.productservice.product.domain;
 
 public enum ProductCategory {
 
-    NOTKOTT,
-    LAMM,
-    KYCKLING,
-    FLASKKOTT,
+    NOTKOTT("Nötkött"),
+    LAMM("Lamm"),
+    KYCKLING("Kyckling"),
+    FLASKKOTT("Fläskkött"),
 
-    CHARK_OCH_FARDIG_PRODUKT,
-    FARDIG_VEGETARISK_PRODUKT,
+    CHARK_OCH_FARDIG_PRODUKT("Chark och färdig produkt"),
+    FARDIG_VEGETARISK_PRODUKT("Färdig vegetarisk produkt"),
 
-    FISK_OCH_SKALDJUR,
-    VEGETARISKT_PROTEIN,
-    BALJVAXTER,
+    FISK_OCH_SKALDJUR("Fisk och skaldjur"),
+    VEGETARISKT_PROTEIN("Vegetariskt protein"),
+    BALJVAXTER("Baljväxter"),
 
-    MEJERI,
-    MEJERI_STORHUSHALL,
-    MEJERI_OCH_OST,
-    MEJERI_OCH_ALTERNATIV,
+    MEJERI("Mejeri"),
+    MEJERI_STORHUSHALL("Mejeri storhushåll"),
+    MEJERI_OCH_OST("Mejeri och ost"),
+    MEJERI_OCH_ALTERNATIV("Mejeri och alternativ"),
 
-    AGG,
+    AGG("Ägg"),
 
-    FARSKA_GRONSAKER,
-    FARSKA_ORTER,
+    FARSKA_GRONSAKER("Färska grönsaker"),
+    FARSKA_ORTER("Färska örter"),
 
-    FRYSTA_GRONSAKER,
-    FRYSTA_ORTER,
+    FRYSTA_GRONSAKER("Frysta grönsaker"),
+    FRYSTA_ORTER("Frysta örter"),
 
-    FARSK_FRUKT_OCH_BAR,
-    FRYST_FRUKT_OCH_BAR,
+    FARSK_FRUKT_OCH_BAR("Färsk frukt och bär"),
+    FRYST_FRUKT_OCH_BAR("Fryst frukt och bär"),
 
-    PASTA_GRYN_OCH_TORRVAROR,
-    KONSERVER_OCH_BURKAR,
-    KONSERVER_FRUKT_OCH_TILLBEHOR,
+    PASTA_GRYN_OCH_TORRVAROR("Pasta, gryn och torrvaror"),
+    KONSERVER_OCH_BURKAR("Konserver och burkar"),
+    KONSERVER_FRUKT_OCH_TILLBEHOR("Konserver, frukt och tillbehör"),
 
-    BULJONG_OCH_FOND,
+    BULJONG_OCH_FOND("Buljong och fond"),
 
-    SASER_OCH_SMAKSATTARE,
+    SASER_OCH_SMAKSATTARE("Såser och smaksättare"),
+    SAS_OCH_TILLBEHOR("Sås och tillbehör"),
 
-    OLJOR,
+    OLJOR("Oljor"),
 
-    VINAGER_OCH_SMAKSATTARE,
+    VINAGER_OCH_SMAKSATTARE("Vinäger och smaksättare"),
 
-    SYLT_OCH_TILLBEHOR,
+    SYLT_OCH_TILLBEHOR("Sylt och tillbehör"),
 
-    KRYDDOR_OCH_TORKADE_ORTER,
-    KRYDDOR_OCH_TILLBEHOR,
+    KRYDDOR_OCH_TORKADE_ORTER("Kryddor och torkade örter"),
+    KRYDDOR_OCH_TILLBEHOR("Kryddor och tillbehör"),
 
-    BAKNING_OCH_DRYCK,
+    BAKNING_OCH_DRYCK("Bakning och dryck"),
 
-    DRYCK,
+    DRYCK("Dryck"),
 
-    FORBRUKNINGSVAROR,
+    FORBRUKNINGSVAROR("Förbrukningsvaror"),
 
-    BROD_OCH_TILLBEHOR,
-    BROD_OCH_BAKEOFF,
+    BROD_OCH_TILLBEHOR("Bröd och tillbehör"),
+    BROD_OCH_BAKEOFF("Bröd och bakeoff"),
 
-    VILTKOTT,
+    VILTKOTT("Viltkött"),
 
-    OVRIGT;
+    OVRIGT("Övrigt");
+
+    // Svenskt namn: samma text som i avtalslistans kolumn "Kategori"
+    private final String displayName;
+
+    ProductCategory(String displayName) {
+        this.displayName = displayName;
+    }
+
+    public String getDisplayName() {
+        return displayName;
+    }
 
     public static ProductCategory from(String category) {
 
@@ -66,67 +78,15 @@ public enum ProductCategory {
             return OVRIGT;
         }
 
-        return switch (category.trim()) {
+        String trimmed = category.trim();
 
-            case "Nötkött" -> NOTKOTT;
-            case "Lamm" -> LAMM;
-            case "Kyckling" -> KYCKLING;
-            case "Fläskkött" -> FLASKKOTT;
+        for (ProductCategory value : values()) {
+            if (value.displayName.equals(trimmed)) {
+                return value;
+            }
+        }
 
-            case "Chark och färdig produkt" -> CHARK_OCH_FARDIG_PRODUKT;
-            case "Färdig vegetarisk produkt" -> FARDIG_VEGETARISK_PRODUKT;
-
-            case "Fisk och skaldjur" -> FISK_OCH_SKALDJUR;
-            case "Vegetariskt protein" -> VEGETARISKT_PROTEIN;
-            case "Baljväxter" -> BALJVAXTER;
-
-            case "Mejeri" -> MEJERI;
-            case "Mejeri storhushåll" -> MEJERI_STORHUSHALL;
-            case "Mejeri och ost" -> MEJERI_OCH_OST;
-            case "Mejeri och alternativ" -> MEJERI_OCH_ALTERNATIV;
-
-            case "Ägg" -> AGG;
-
-            case "Färska grönsaker" -> FARSKA_GRONSAKER;
-            case "Färska örter" -> FARSKA_ORTER;
-
-            case "Frysta grönsaker" -> FRYSTA_GRONSAKER;
-            case "Frysta örter" -> FRYSTA_ORTER;
-
-            case "Färsk frukt och bär" -> FARSK_FRUKT_OCH_BAR;
-            case "Fryst frukt och bär" -> FRYST_FRUKT_OCH_BAR;
-
-            case "Pasta, gryn och torrvaror" -> PASTA_GRYN_OCH_TORRVAROR;
-
-            case "Konserver och burkar" -> KONSERVER_OCH_BURKAR;
-            case "Konserver, frukt och tillbehör" -> KONSERVER_FRUKT_OCH_TILLBEHOR;
-
-            case "Buljong och fond" -> BULJONG_OCH_FOND;
-
-            case "Såser och smaksättare" -> SASER_OCH_SMAKSATTARE;
-
-            case "Oljor" -> OLJOR;
-
-            case "Vinäger och smaksättare" -> VINAGER_OCH_SMAKSATTARE;
-
-            case "Sylt och tillbehör" -> SYLT_OCH_TILLBEHOR;
-
-            case "Kryddor och torkade örter" -> KRYDDOR_OCH_TORKADE_ORTER;
-            case "Kryddor och tillbehör" -> KRYDDOR_OCH_TILLBEHOR;
-
-            case "Bakning och dryck" -> BAKNING_OCH_DRYCK;
-
-            case "Dryck" -> DRYCK;
-
-            case "Förbrukningsvaror" -> FORBRUKNINGSVAROR;
-
-            case "Bröd och tillbehör" -> BROD_OCH_TILLBEHOR;
-            case "Bröd och bakeoff" -> BROD_OCH_BAKEOFF;
-
-            case "Viltkött" -> VILTKOTT;
-
-            //fallback case
-            default -> OVRIGT;
-        };
+        //fallback case
+        return OVRIGT;
     }
 }

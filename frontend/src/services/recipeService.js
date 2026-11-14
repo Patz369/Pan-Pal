@@ -1,3 +1,5 @@
+import { authHeader } from '../auth/keycloak';
+
 const RECIPE_URL = 'http://localhost:8081/api/recipes';
 const hasText = (value) => typeof value === 'string' && value.trim().length > 0;
 const nonNegative = (value) => typeof value === 'number' && Number.isFinite(value) && value >= 0;
@@ -22,7 +24,7 @@ export async function saveRecipe(recipe) {
 
   const response = await fetch(RECIPE_URL, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...(await authHeader()) },
     body: JSON.stringify({ name: recipe.name, portions: recipe.portions, instructions: recipe.instructions, ingredients }),
   });
   if (!response.ok) {

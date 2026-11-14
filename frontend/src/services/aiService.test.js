@@ -1,6 +1,11 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { sendPrompt } from './aiService';
 
+// Keycloak finns inte i testerna: ersätt inloggningen med en fast testtoken
+vi.mock('../auth/keycloak', () => ({
+  authHeader: vi.fn(async () => ({ Authorization: 'Bearer test-token' })),
+}));
+
 afterEach(() => {
   vi.restoreAllMocks();
 });
@@ -18,7 +23,7 @@ describe('sendPrompt', () => {
       expect.stringMatching(/\/api\/ai\/chat$/),
       expect.objectContaining({
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer test-token' },
         body: JSON.stringify({ message: 'Vad kan jag laga med kyckling?' }),
       })
     );
