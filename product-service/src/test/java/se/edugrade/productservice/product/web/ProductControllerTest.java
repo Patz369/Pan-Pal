@@ -36,7 +36,7 @@ public class ProductControllerTest {
     void getAll_return200WithProducts() throws Exception {
         ProductResource resource = new ProductResource(
                 "Nötfärs 10 %, kyld", "AVT-0001",
-                ProductCategory.NOTKOTT, UnitType.KILOGRAM,
+                ProductCategory.NOTKOTT.getDisplayName(), UnitType.KILOGRAM,
                 new BigDecimal("10"), new BigDecimal("1040.00"));
         when(productService.findAll()).thenReturn(List.of(resource));
 
@@ -45,7 +45,7 @@ public class ProductControllerTest {
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].articleName").value("Nötfärs 10 %, kyld"))
                 .andExpect(jsonPath("$[0].articleNumber").value("AVT-0001"))
-                .andExpect(jsonPath("$[0].productCategory").value("NOTKOTT"))
+                .andExpect(jsonPath("$[0].productCategory").value("Nötkött"))
                 .andExpect(jsonPath("$[0].unitType").value("KILOGRAM"));
     }
 

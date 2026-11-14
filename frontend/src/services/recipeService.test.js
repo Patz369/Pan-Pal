@@ -1,6 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { saveRecipe } from './recipeService';
 
+// Keycloak finns inte i testerna: ersätt inloggningen med en fast testtoken
+vi.mock('../auth/keycloak', () => ({
+  authHeader: vi.fn(async () => ({ Authorization: 'Bearer test-token' })),
+}));
+
 const recipe = {
   name: 'Soppa', portions: 4, instructions: '1. Koka.',
   ingredients: [{ articleNumber: 'AVT-1', articleName: 'Mjölk', amount: 0.5, unit: 'L' }],
@@ -14,7 +19,7 @@ describe('saveRecipe', () => {
     await saveRecipe(input);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock).toHaveBeenCalledWith('http://localhost:8081/api/recipes', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(recipe),
+      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer test-token' }, body: JSON.stringify(recipe),
     });
     expect(input.ingredients[0].packagePrice).toBe(120);
   });

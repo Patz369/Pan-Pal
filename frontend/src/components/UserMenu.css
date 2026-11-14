@@ -1,0 +1,37 @@
+/* Uppe till vänster, i samma stil som temaknappen uppe till höger */
+.user-menu {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.3rem 0.35rem 0.3rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--text-h);
+  box-shadow: var(--shadow);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.user-menu__logout {
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--title-depth);
+  border-radius: 999px;
+  background: var(--green-button-bg);
+  color: var(--green-button-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.user-menu__logout:hover {
+  filter: brightness(1.08);
+}
+
+.user-menu__logout:focus-visible {
+  outline: 2px solid var(--title-color);
+  outline-offset: 2px;
+}
