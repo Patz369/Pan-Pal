@@ -9,7 +9,9 @@ import se.edugrade.aiservice.client.ProductServiceException;
 import se.edugrade.aiservice.dto.ChatRequest;
 import se.edugrade.aiservice.dto.ChatResponse;
 import se.edugrade.aiservice.dto.ProductDto;
+import se.edugrade.aiservice.dto.RecipeDto;
 import se.edugrade.aiservice.service.AiService;
+import se.edugrade.aiservice.service.RecipeValidationException;
 
 import java.util.List;
 import java.util.Map;
@@ -33,6 +35,16 @@ public class AiController {
         return ResponseEntity.ok(aiService.chat(request));
     }
 
+    @PostMapping("/recipes")
+    public ResponseEntity<List<RecipeDto>> recipes(@Valid @RequestBody ChatRequest request) {
+        if (request.getMessage() == null || request.getMessage().isBlank()) {
+            return ResponseEntity.badRequest().build();
+        }
+
+        request.setContext(withProductList(request.getContext()));
+
+        return ResponseEntity.ok(aiService.generateRecipes(request));
+    }
     /*
      * CLOUD CODE
      * Lägger avtalslistan från product-service först i underlaget,
@@ -87,6 +99,13 @@ public class AiController {
     @GetMapping("/health")
     public ResponseEntity<Map<String, String>> health() {
         return ResponseEntity.ok(Map.of("status", "UP", "service", "aiservice"));
+    }
+
+    @ExceptionHandler(RecipeValidationException.class)
+    public ResponseEntity<Map<String, String>> handleRecipeValidationException(
+            RecipeValidationException exception) {
+        return ResponseEntity.badRequest()
+                .body(Map.of("error", exception.getMessage()));
     }
 
     @ExceptionHandler(ProductServiceException.class)

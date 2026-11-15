@@ -1,6 +1,8 @@
 package se.edugrade.aiservice.service;
 
 import jakarta.annotation.PostConstruct;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.Message;
@@ -12,6 +14,7 @@ import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 import se.edugrade.aiservice.dto.ChatRequest;
 import se.edugrade.aiservice.dto.ChatResponse;
+import se.edugrade.aiservice.dto.RecipeDto;
 
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -22,10 +25,17 @@ import java.util.Map;
 @Service
 public class AiService {
 
-    private static final String DEFAULT_SYSTEM_PROMPT = "Du är en hjälpsam AI-assistent. Svara på svenska.";
+    private static final Logger log = LoggerFactory.getLogger(AiService.class);
+
+    private static final String DEFAULT_SYSTEM_PROMPT =
+            "Du är en receptassistent. Svara endast med ett JSON-objekt med name, portions, "
+                    + "instructions och ingredients (articleNumber, articleName, amount, unit), "
+                    + "eller { \"error\": \"förklaring\" }.";
 
     private final ChatClient chatClient;
     private final ChatModel chatModel;
+    private final RecipeContentParser recipeContentParser;
+    private final RecipeValidator recipeValidator;
 
     @Value("${spring.ai.openai.chat.options.model}")
     private String model;
@@ -41,22 +51,30 @@ public class AiService {
 
     private String behaviorPrompt = DEFAULT_SYSTEM_PROMPT;
 
-    public AiService(ChatModel chatModel) {
+    public AiService(
+            ChatModel chatModel,
+            RecipeContentParser recipeContentParser,
+            RecipeValidator recipeValidator) {
         this.chatModel = chatModel;
         this.chatClient = ChatClient.builder(chatModel).build();
+        this.recipeContentParser = recipeContentParser;
+        this.recipeValidator = recipeValidator;
     }
 
     @PostConstruct
     void loadBehaviorPrompt() {
-        if (behaviorResource == null || !behaviorResource.exists()) {
-            behaviorPrompt = DEFAULT_SYSTEM_PROMPT;
-            return;
+        behaviorPrompt = loadPrompt(behaviorResource, DEFAULT_SYSTEM_PROMPT);
+    }
+
+    private String loadPrompt(Resource resource, String fallback) {
+        if (resource == null || !resource.exists()) {
+            return fallback;
         }
-        try (InputStream in = behaviorResource.getInputStream()) {
+        try (InputStream in = resource.getInputStream()) {
             String text = new String(in.readAllBytes(), StandardCharsets.UTF_8).trim();
-            behaviorPrompt = text.isBlank() ? DEFAULT_SYSTEM_PROMPT : text;
+            return text.isBlank() ? fallback : text;
         } catch (Exception e) {
-            behaviorPrompt = DEFAULT_SYSTEM_PROMPT;
+            return fallback;
         }
     }
 
@@ -111,5 +129,49 @@ public class AiService {
         } catch (Exception e) {
             return new ChatResponse("Fel vid anslutning till AI: " + e.getMessage(), model);
         }
+    }
+
+    /**
+     * Ber AI:n att svara med recept-JSON och mappar svaret till typade DTO:er.
+     */
+    public List<RecipeDto> generateRecipes(ChatRequest request) {
+        String userMessage = request.getMessage() == null ? "" : request.getMessage().trim();
+        String promptText = userMessage;
+
+        if (request.getContext() != null && !request.getContext().isBlank()) {
+            promptText = "Underlag (använd bara dessa produkter):\n"
+                    + request.getContext().trim()
+                    + "\n\nUppgift:\n"
+                    + userMessage;
+        }
+
+        String content = chatClient.prompt()
+                .system(behaviorPrompt)
+                .user(promptText)
+                .call()
+                .content();
+
+        List<RecipeDto> recipes;
+        try {
+            recipes = recipeContentParser.parse(content);
+        } catch (IllegalArgumentException exception) {
+            throw new RecipeValidationException(exception.getMessage());
+        }
+
+        if (recipes.isEmpty()) {
+            throw new RecipeValidationException("AI returnerade inget recept");
+        }
+
+        // Affären ska visa ett recept per svar. Om modellen ändå returnerar flera
+        // används endast det första.
+        if (recipes.size() > 1) {
+            log.warn("AI returnerade {} recept; endast det första används.", recipes.size());
+            recipes = List.of(recipes.get(0));
+        }
+
+        RecipeDto recipe = recipes.get(0);
+        recipeValidator.validate(recipe);
+
+        return List.of(recipe);
     }
 }
