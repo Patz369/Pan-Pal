@@ -7,6 +7,7 @@ import se.edugrade.mealplanningservice.client.ProductServiceClient;
 import se.edugrade.mealplanningservice.dto.ProductDto;
 import se.edugrade.mealplanningservice.dto.SaveRecipeRequest;
 import se.edugrade.mealplanningservice.model.Recipe;
+import se.edugrade.mealplanningservice.model.RecipeIngredient;
 import se.edugrade.mealplanningservice.model.RecipeStatus;
 import se.edugrade.mealplanningservice.repository.RecipeRepository;
 
@@ -112,9 +113,10 @@ class RecipeServiceTest {
     }
 
     @Test
-    @DisplayName("Hämtar sparade recept från databasen")
+    @DisplayName("Hämtar sparade recept med kostnad")
     void getSavedRecipes_returnsRecipesWithStatusSaved() {
-        var recipe = new Recipe("Gryta", 4, "Bryn färsen.", List.of());
+        var ingredient = new RecipeIngredient("AVT-0001", "Nötfärs", new BigDecimal("0.5"), "kg", new BigDecimal("10"), new BigDecimal("1040.00"));
+        var recipe = new Recipe("Gryta", 4, "Bryn färsen.", List.of(ingredient));
         recipe.setStatus(RecipeStatus.SAVED);
         when(repository.findByStatus(RecipeStatus.SAVED)).thenReturn(List.of(recipe));
 
@@ -122,5 +124,7 @@ class RecipeServiceTest {
 
         assertThat(result).hasSize(1);
         assertThat(result.getFirst().getName()).isEqualTo("Gryta");
+        assertThat(result.getFirst().getTotalCost()).isEqualByComparingTo("52.00"); // 1040 kr per 10 kg × 0,5 kg = 52,00 kr
+        assertThat(result.getFirst().getIngredients()).hasSize(1);
     }
 }

@@ -2,6 +2,8 @@ package se.edugrade.mealplanningservice.service;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import se.edugrade.mealplanningservice.dto.RecipeIngredientResponse;
+import se.edugrade.mealplanningservice.dto.RecipeResponse;
 import se.edugrade.mealplanningservice.model.Recipe;
 import se.edugrade.mealplanningservice.model.RecipeStatus;
 import se.edugrade.mealplanningservice.repository.RecipeRepository;
@@ -67,8 +69,9 @@ public class RecipeService {
         return recipeRepository.save(recipe);
     }
 
-    public List<Recipe> getSavedRecipes() {
-        return recipeRepository.findByStatus(RecipeStatus.SAVED);
+    public List<RecipeResponse> getSavedRecipes() {
+        return recipeRepository.findByStatus(RecipeStatus.SAVED).stream()
+                .map(this::toRecipeResponse).toList();
     }
 
     private static boolean fitsDecimal(BigDecimal value, int integerDigits, int fractionDigits) {
@@ -80,5 +83,27 @@ public class RecipeService {
     private static RecipeSaveException invalidProduct(String detail) {
         return new RecipeSaveException(HttpStatus.BAD_GATEWAY, "INVALID_PRODUCT_DATA",
                 detail + " Receptet har inte sparats.");
+    }
+
+    private RecipeResponse toRecipeResponse(Recipe recipe) {
+        return new RecipeResponse(
+                recipe.getId(),
+                recipe.getName(),
+                recipe.getPortions(),
+                recipe.getInstructions(),
+                recipe.totalCost(),
+                recipe.costPerPortion(),
+                recipe.getIngredients().stream().map(this::toIngredientResponse).toList()
+        );
+    }
+
+    private RecipeIngredientResponse toIngredientResponse(RecipeIngredient ingredient) {
+        return new RecipeIngredientResponse(
+                ingredient.getArticleNumber(),
+                ingredient.getArticleName(),
+                ingredient.getAmount(),
+                ingredient.getUnit(),
+                ingredient.cost()
+        );
     }
 }
