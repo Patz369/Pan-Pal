@@ -1,0 +1,142 @@
+.recipe-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.recipe-save {
+  margin-left: auto;
+  max-width: 100%;
+  text-align: right;
+}
+
+.recipe-save button {
+  padding: 0.65rem 1.25rem;
+  border: 1px solid var(--title-depth);
+  border-radius: 6px;
+  background: var(--green-button-bg);   /* samma gröna gradient som knappen i produktlistan */
+  color: var(--green-button-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.recipe-save button:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+.recipe-save button:disabled { cursor: default; opacity: 0.7; }
+.recipe-save button:focus-visible { outline: 2px solid var(--title-color); outline-offset: 2px; }
+.recipe-save .error-message { max-width: 24rem; margin-top: 0.5rem; text-align: left; color: var(--text-h); }
+.save-progress, .save-confirmation { margin-top: 0.5rem; }
+.save-confirmation { color: var(--text-h); font-weight: 600; animation: saved-ta-da 3s ease-out both; }
+
+/* Samma fasta yta som tidigare: rörelserna påverkar inte kortets layout. */
+.save-celebration { position: relative; width: 190px; height: 150px; margin-left: auto; }
+.save-celebration svg { display: block; width: 100%; height: 100%; overflow: hidden; }
+.save-celebration svg * { transform-box: view-box; }
+.save-celebration path { stroke-linecap: round; stroke-linejoin: round; }
+.bowl-shadow { fill: #583c78; opacity: 0.16; transform-origin: 95px 142px; animation: bowl-shadow 3s ease-in-out both; }
+.bowl-bounce { transform-origin: 95px 140px; animation: bowl-bounce 3s ease-in-out both; }
+.bowl-inside { fill: #755393; stroke: #583c78; stroke-width: 3; }
+.bowl-body { fill: #c4a1e3; stroke: #583c78; stroke-width: 3; }
+.bowl-shade { fill: #a57dc7; }
+.bowl-rim { fill: none; stroke: #e8d5f8; stroke-width: 5; }
+.bowl-highlight { fill: none; stroke: #f4e6ff; stroke-width: 4; }
+.cream-pool { fill: #fff5d9; transform-origin: 70px 101px; animation: cream-pool 3s ease-out both; }
+.cream-stream { fill: none; stroke: #fff5d9; stroke-width: 7; stroke-dasharray: 64; stroke-dashoffset: 0; animation: cream-stream 3s linear both; }
+.cream-jug { transform-origin: 57px 21px; animation: cream-pour 3s ease-in-out both; }
+.jug-body { fill: #f1e7fc; stroke: #583c78; stroke-width: 2.5; }
+.jug-handle { fill: none; stroke: #583c78; stroke-width: 4; }
+.jug-highlight { fill: none; stroke: #fff; stroke-width: 4; }
+.whipped-cream { transform-origin: 95px 104px; animation: cream-fluff 3s ease-in-out both; }
+.cream-layer { fill: #fff9e9; stroke: #dbc69b; stroke-width: 1.5; }
+.cream-fold { fill: none; stroke: #ead8b4; stroke-width: 2.5; }
+.cream-base { transform-origin: 95px 104px; animation: cream-base 3s ease-out both; }
+.cream-middle { transform-origin: 95px 87px; animation: cream-middle 3s ease-out both; }
+.cream-top { transform-origin: 95px 76px; animation: cream-top 3s ease-out both; }
+.balloon-whisk { transform-origin: 104px 43px; animation: cream-whisk 3s ease-in-out both; }
+.whisk-handle { stroke: #a36b48; stroke-width: 9; }
+.whisk-wire { fill: none; stroke: #647483; stroke-width: 2; }
+.whisk-collar { stroke: #c1ced6; stroke-width: 6; }
+.cherry { transform-origin: 97px 48px; animation: cherry-drop 3s ease-in-out both; }
+.cherry-fruit { fill: #ec3653; stroke: #a91f3b; stroke-width: 1.8; }
+.cherry-stem { fill: none; stroke: #52783c; stroke-width: 2.5; }
+.cherry-highlight { fill: none; stroke: #ffb3bd; stroke-width: 3; }
+.ta-da { fill: none; stroke: var(--accent); stroke-width: 3; transform-origin: 95px 92px; animation: bowl-sparkle 3s ease-out both; }
+.sparkle-star { fill: #f5cb69; stroke: #b5862b; stroke-width: 1; }
+
+@keyframes bowl-bounce {
+  0%, 28%, 44%, 81%, 94%, 100% { transform: translateY(0) scale(1); }
+  32% { transform: translateY(1px) scale(1.04, 0.95); }
+  37% { transform: translateY(-4px) scale(0.98, 1.02); }
+  84% { transform: translateY(1px) scale(1.02, 0.98); }
+  89% { transform: translateY(-2px) scale(1); }
+}
+@keyframes bowl-shadow {
+  0%, 28%, 44%, 100% { transform: scaleX(1); opacity: 0.16; }
+  37% { transform: scaleX(0.9); opacity: 0.1; }
+}
+@keyframes cream-pour {
+  0% { opacity: 0; transform: translate(-5px, -8px) rotate(0); }
+  8%, 24% { opacity: 1; transform: translateY(17px) rotate(35deg); }
+  33%, 100% { opacity: 0; transform: translate(-8px, -10px) rotate(-10deg); }
+}
+@keyframes cream-stream {
+  0%, 8% { opacity: 0; stroke-dashoffset: 64; }
+  14%, 25% { opacity: 1; stroke-dashoffset: 0; }
+  30%, 100% { opacity: 0; stroke-dashoffset: -64; }
+}
+@keyframes cream-pool {
+  0%, 13% { transform: scale(0); }
+  29%, 100% { transform: scale(1); }
+}
+@keyframes cream-base {
+  0%, 28% { opacity: 0; transform: scale(0.65, 0.1); }
+  43%, 100% { opacity: 1; transform: scale(1); }
+}
+@keyframes cream-middle {
+  0%, 38% { opacity: 0; transform: translateY(9px) scale(0.65, 0.1); }
+  55%, 100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes cream-top {
+  0%, 49% { opacity: 0; transform: translateY(8px) scale(0.5, 0.1); }
+  65%, 100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes cream-fluff {
+  0%, 35%, 65%, 81%, 95%, 100% { transform: scale(1); }
+  42%, 54% { transform: scale(1.03, 0.96); }
+  48%, 60% { transform: scale(0.98, 1.02); }
+  84% { transform: scale(1.04, 0.94); }
+  89% { transform: scale(0.98, 1.02); }
+}
+@keyframes cream-whisk {
+  0%, 24% { opacity: 0; transform: translate(14px, -20px) rotate(15deg); }
+  30%, 42%, 54% { opacity: 1; transform: translateX(-15px) rotate(18deg); }
+  36%, 48%, 60% { opacity: 1; transform: translateX(15px) rotate(-18deg); }
+  64% { opacity: 1; transform: translate(9px, -10px) rotate(-10deg); }
+  72%, 100% { opacity: 0; transform: translate(20px, -45px) rotate(15deg); }
+}
+@keyframes cherry-drop {
+  0%, 69% { opacity: 0; transform: translateY(-47px) rotate(-18deg); }
+  72% { opacity: 1; transform: translateY(-47px) rotate(-18deg); animation-timing-function: ease-in; }
+  82% { opacity: 1; transform: translateY(0) scale(1.12, 0.88); animation-timing-function: ease-out; }
+  87% { transform: translateY(-9px) rotate(8deg) scale(0.96, 1.04); animation-timing-function: ease-in; }
+  92% { transform: translateY(0) scale(1.05, 0.95); }
+  96%, 100% { opacity: 1; transform: translateY(0) rotate(0) scale(1); }
+}
+@keyframes bowl-sparkle {
+  0%, 81% { opacity: 0; transform: scale(0.7); }
+  85%, 89% { opacity: 1; transform: scale(1); }
+  99%, 100% { opacity: 0; transform: scale(1.12); }
+}
+@keyframes saved-ta-da {
+  0%, 90% { transform: scale(1); }
+  95% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .save-celebration { display: none; }
+  .save-celebration *, .save-confirmation { animation: none; }
+}

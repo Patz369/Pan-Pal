@@ -18,7 +18,7 @@ class RecipeTest {
     @Test
     @DisplayName("Totalkostnad med en ingrediens")
     void totalCost_oneIngredient() {
-        Recipe recipe = new Recipe("Köttfärssås", 8, List.of(createNotfars()));
+        Recipe recipe = new Recipe("Köttfärssås", 8, "Bryn färsen och låt såsen puttra.", List.of(createNotfars()));
 
         assertThat(recipe.totalCost()).isEqualByComparingTo("260.00");
     }
@@ -26,7 +26,7 @@ class RecipeTest {
     @Test
     @DisplayName("Totalkostnad är summan av alla ingredienser")
     void totalCost_severalIngriedients() {
-        Recipe recipe = new Recipe("Kött och kyckling", 8, List.of(createNotfars(), createKyckling()));
+        Recipe recipe = new Recipe("Kött och kyckling", 8, "Tillaga köttet och kycklingen ordentligt.", List.of(createNotfars(), createKyckling()));
 
         assertThat(recipe.totalCost()).isEqualByComparingTo("370.40");
     }
@@ -34,7 +34,7 @@ class RecipeTest {
     @Test
     @DisplayName("Kostnad per portion är totalkostnad delat med antal portioner")
     void costPerPortion() {
-        Recipe recipe = new Recipe("Köttfärssås", 8, List.of(createNotfars()));
+        Recipe recipe = new Recipe("Köttfärssås", 8, "Bryn färsen och låt såsen puttra.", List.of(createNotfars()));
 
         assertThat(recipe.costPerPortion()).isEqualByComparingTo("32.50");
     }
@@ -44,7 +44,7 @@ class RecipeTest {
     void costPerPortion_isRounded() {
         RecipeIngredient item = new RecipeIngredient("AVT-9999", "Testvara",
                 BigDecimal.ONE, "st", BigDecimal.ONE, new BigDecimal("100.00"));
-        Recipe recipe = new Recipe("Test", 3, List.of(item));
+        Recipe recipe = new Recipe("Test", 3, "Tillaga rätten enligt receptet.", List.of(item));
 
         assertThat(recipe.costPerPortion()).isEqualByComparingTo("33.33");
     }
@@ -52,7 +52,7 @@ class RecipeTest {
     @Test
     @DisplayName("Recept utan ingredienser kostar 0")
     void totalCost_noIngredients() {
-        Recipe recipe = new Recipe("Tomt recept", 4, List.of());
+        Recipe recipe = new Recipe("Tomt recept", 4, "Inga ingredienser behövs.", List.of());
 
         assertThat(recipe.totalCost()).isEqualByComparingTo("0.00");
     }
@@ -60,7 +60,7 @@ class RecipeTest {
     @Test
     @DisplayName("0 portioner ger ett fel")
     void zeroPortions_throws() {
-        assertThatThrownBy(() -> new Recipe("Köttfärssås", 0, List.of(createNotfars())))
+        assertThatThrownBy(() -> new Recipe("Köttfärssås", 0, "Bryn färsen och låt såsen puttra.", List.of(createNotfars())))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Antal portioner måste vara större än 0");
     }

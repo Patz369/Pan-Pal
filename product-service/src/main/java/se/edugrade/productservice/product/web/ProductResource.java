@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 public record ProductResource(
         String articleName,
         String articleNumber,
-        ProductCategory productCategory,
+        String productCategory,
         UnitType unitType,
         BigDecimal unitQuantity,
         BigDecimal priceSEK
@@ -17,7 +17,7 @@ public record ProductResource(
         return new ProductResource(
                 product.getArticleName(),
                 product.getArticleNumber(),
-                product.getProductCategory(),
+                product.getProductCategory().getDisplayName(),
                 product.getUnitType(),
                 product.getUnitQuantity(),
                 product.getPriceSEK()

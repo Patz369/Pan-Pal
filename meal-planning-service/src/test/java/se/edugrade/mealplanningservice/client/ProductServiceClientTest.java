@@ -1,0 +1,78 @@
+package se.edugrade.mealplanningservice.client;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.client.MockRestServiceServer;
+import org.springframework.test.web.client.ResponseCreator;
+import org.springframework.web.client.RestClient;
+import se.edugrade.mealplanningservice.service.RecipeSaveException;
+import java.io.IOException;
+import java.net.http.HttpTimeoutException;
+import static org.assertj.core.api.Assertions.*;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.*;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.*;
+
+class ProductServiceClientTest {
+    private final RestClient.Builder builder = RestClient.builder().baseUrl("http://products");
+    private final MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+    private final ProductServiceClient client = new ProductServiceClient(builder.build());
+
+    @Test
+    void fetchesCatalogWithDecimalPriceAndPackageSize() {
+        server.expect(requestTo("http://products/api/products")).andExpect(method(HttpMethod.GET))
+                .andRespond(withSuccess("""
+                        [{"articleNumber":"AVT-1","articleName":"Mjölk","unitType":"LITER",
+                          "unitQuantity":10,"priceSEK":120.50,"productCategory":"MEJERI"}]
+                        """, MediaType.APPLICATION_JSON));
+        var products = client.fetchProducts();
+        assertThat(products).hasSize(1);
+        assertThat(products.getFirst().unitType()).isEqualTo("LITER");
+        assertThat(products.getFirst().unitQuantity()).isEqualByComparingTo("10");
+        assertThat(products.getFirst().priceSEK()).isEqualByComparingTo("120.50");
+        server.verify();
+    }
+
+    @Test
+    void emptyCatalogIsAValidResponse() {
+        server.expect(requestTo("http://products/api/products"))
+                .andRespond(withSuccess("[]", MediaType.APPLICATION_JSON));
+        assertThat(client.fetchProducts()).isEmpty();
+        server.verify();
+    }
+
+    @Test
+    void httpErrorBecomesBadGateway() {
+        assertFailure(withServerError(), HttpStatus.BAD_GATEWAY);
+    }
+
+    @Test
+    void connectionFailureBecomesServiceUnavailable() {
+        assertFailure(request -> { throw new IOException("Connection refused"); }, HttpStatus.SERVICE_UNAVAILABLE);
+    }
+
+    @Test
+    void timeoutBecomesGatewayTimeout() {
+        assertFailure(request -> { throw new HttpTimeoutException("Timeout"); }, HttpStatus.GATEWAY_TIMEOUT);
+    }
+
+    @Test
+    void absentBodyIsNotTreatedAsAnEmptyCatalog() {
+        assertFailure(withNoContent(), HttpStatus.BAD_GATEWAY);
+    }
+
+    @Test
+    void malformedBodyBecomesBadGateway() {
+        assertFailure(withSuccess("not json", MediaType.APPLICATION_JSON), HttpStatus.BAD_GATEWAY);
+    }
+
+    private void assertFailure(ResponseCreator response, HttpStatus status) {
+        server.expect(requestTo("http://products/api/products")).andRespond(response);
+        assertThatThrownBy(client::fetchProducts).isInstanceOfSatisfying(RecipeSaveException.class, error -> {
+            assertThat(error.getStatus()).isEqualTo(status);
+            assertThat(error.getMessage()).contains("Receptet har inte sparats");
+        });
+        server.verify();
+    }
+}

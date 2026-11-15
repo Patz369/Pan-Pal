@@ -1,0 +1,123 @@
+/* Knapp uppe till höger: ett reglage med solen/månen och texten för aktuellt läge */
+.theme-toggle {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 0.85rem 0.35rem 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--text-h);
+  box-shadow: var(--shadow);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.theme-toggle__text {
+  transition: color 0.2s ease;
+}
+
+/* Liten markering vid hovring: knappen lyfts lite och kanten får accentfärgen */
+.theme-toggle:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow), 0 0 0 4px var(--accent-bg), 0 0 14px var(--accent-border);
+}
+
+.theme-toggle:hover .theme-toggle__thumb {
+  scale: 1.12;
+}
+
+.theme-toggle:hover .theme-toggle__text {
+  color: var(--accent);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Själva reglaget */
+.theme-toggle__track {
+  position: relative;
+  flex-shrink: 0;
+  width: 3.25rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  background: #e9e7f0;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.15);
+  transition: background 0.3s ease;
+}
+
+/* Den runda knoppen som glider åt sidan */
+.theme-toggle__thumb {
+  position: absolute;
+  top: 0.2rem;
+  left: 0.2rem;
+  width: 1.35rem;
+  height: 1.35rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #f59e0b;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition:
+    transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    scale 0.2s ease,
+    background 0.3s ease,
+    color 0.3s ease;
+}
+
+.theme-toggle.is-dark .theme-toggle__track {
+  background: #2a2b35;
+}
+
+.theme-toggle.is-dark .theme-toggle__thumb {
+  transform: translateX(1.5rem);
+  background: #4a4c5c;
+  color: #e9d5ff;
+}
+
+/* Text som bara skärmläsare läser upp */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Mindre på mobil så att den inte krockar med rubriken */
+@media (max-width: 600px) {
+  .theme-toggle {
+    top: 0.5rem;
+    right: 0.5rem;
+    padding-right: 0.6rem;
+    font-size: 0.75rem;
+  }
+}
+
+/* Ingen animation för den som har stängt av rörelser i datorn */
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle,
+  .theme-toggle__thumb,
+  .theme-toggle__track {
+    transition: none;
+  }
+
+  .theme-toggle:hover {
+    transform: none;
+  }
+}

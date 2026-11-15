@@ -1,0 +1,55 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { saveRecipe } from './recipeService';
+
+// Keycloak finns inte i testerna: ersätt inloggningen med en fast testtoken
+vi.mock('../auth/keycloak', () => ({
+  authHeader: vi.fn(async () => ({ Authorization: 'Bearer test-token' })),
+}));
+
+const recipe = {
+  name: 'Soppa', portions: 4, instructions: '1. Koka.',
+  ingredients: [{ articleNumber: 'AVT-1', articleName: 'Mjölk', amount: 0.5, unit: 'L' }],
+};
+afterEach(() => vi.restoreAllMocks());
+
+describe('saveRecipe', () => {
+  it('skickar bara receptets grundfält i ett POST-anrop och accepterar tomt 201-svar', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 201 }));
+    const input = { ...recipe, extra: 'utelämnas', ingredients: [{ ...recipe.ingredients[0], packageSize: 10, packagePrice: 120 }] };
+    await saveRecipe(input);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledWith('http://localhost:8081/api/recipes', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer test-token' }, body: JSON.stringify(recipe),
+    });
+    expect(input.ingredients[0].packagePrice).toBe(120);
+  });
+
+  it('avvisar saknade obligatoriska fält utan nätverksanrop', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch');
+    await expect(saveRecipe({ ...recipe, portions: undefined })).rejects.toThrow('Receptet saknar');
+    await expect(saveRecipe({ ...recipe, ingredients: [{ ...recipe.ingredients[0], amount: null }] })).rejects.toThrow('En ingrediens');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [422, 'Artikel AVT-1 saknas i avtalslistan.'],
+    [422, 'Artikel AVT-1 kräver enheten kg.'],
+    [503, 'Kunde inte nå product-service.'],
+  ])('visar backendens begripliga fel (%s)', async (status, detail) => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ detail }), { status }));
+    await expect(saveRecipe(recipe)).rejects.toThrow(detail);
+  });
+
+  it('hanterar fel utan JSON och tillåter nytt försök', async () => {
+    vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(new Response('Bad gateway', { status: 502 }))
+      .mockResolvedValueOnce(new Response(null, { status: 201 }));
+    await expect(saveRecipe(recipe)).rejects.toThrow('502');
+    await expect(saveRecipe(recipe)).resolves.toBeUndefined();
+  });
+
+  it('rapporterar nätverksfel', async () => {
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('Failed to fetch'));
+    await expect(saveRecipe(recipe)).rejects.toThrow('Failed to fetch');
+  });
+});

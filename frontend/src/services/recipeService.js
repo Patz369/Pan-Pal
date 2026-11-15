@@ -1,0 +1,41 @@
+import { authHeader } from '../auth/keycloak';
+
+const RECIPE_URL = 'http://localhost:8081/api/recipes';
+const hasText = (value) => typeof value === 'string' && value.trim().length > 0;
+const nonNegative = (value) => typeof value === 'number' && Number.isFinite(value) && value >= 0;
+
+export async function saveRecipe(recipe) {
+  if (!hasText(recipe.name) || !Number.isInteger(recipe.portions) || recipe.portions <= 0
+    || !hasText(recipe.instructions) || !Array.isArray(recipe.ingredients)) {
+    throw new Error('Receptet saknar giltigt namn, antal portioner, instruktioner eller ingredienslista.');
+  }
+
+  for (const ingredient of recipe.ingredients) {
+    if (!ingredient || !hasText(ingredient.articleNumber) || !hasText(ingredient.articleName)
+      || !hasText(ingredient.unit) || !nonNegative(ingredient.amount)) {
+      throw new Error('En ingrediens saknar giltigt artikelnummer, namn, mängd eller enhet.');
+    }
+  }
+
+  // Backend hämtar och verifierar produktuppgifterna från avtalslistan.
+  const ingredients = recipe.ingredients.map(({ articleNumber, articleName, amount, unit }) => ({
+    articleNumber, articleName, amount, unit,
+  }));
+
+  const response = await fetch(RECIPE_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...(await authHeader()) },
+    body: JSON.stringify({ name: recipe.name, portions: recipe.portions, instructions: recipe.instructions, ingredients }),
+  });
+  if (!response.ok) {
+    let detail;
+    try {
+      const problem = await response.json();
+      if (hasText(problem?.detail)) detail = problem.detail;
+    } catch {
+      // Exempelvis en proxy kan svara utan JSON. Behåll ett användbart fel.
+    }
+    throw new Error(detail ?? `Recepttjänsten svarade med status ${response.status}.`);
+  }
+  // Endpointen svarar 201 utan body.
+}

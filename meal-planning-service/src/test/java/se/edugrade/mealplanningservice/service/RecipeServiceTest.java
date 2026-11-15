@@ -1,0 +1,110 @@
+package se.edugrade.mealplanningservice.service;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
+import se.edugrade.mealplanningservice.client.ProductServiceClient;
+import se.edugrade.mealplanningservice.dto.ProductDto;
+import se.edugrade.mealplanningservice.dto.SaveRecipeRequest;
+import se.edugrade.mealplanningservice.model.Recipe;
+import se.edugrade.mealplanningservice.model.RecipeStatus;
+import se.edugrade.mealplanningservice.repository.RecipeRepository;
+import java.math.BigDecimal;
+import java.util.List;
+import static org.assertj.core.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+class RecipeServiceTest {
+    private final RecipeRepository repository = mock(RecipeRepository.class);
+    private final ProductServiceClient client = mock(ProductServiceClient.class);
+    private final RecipeService service = new RecipeService(repository, client);
+    private final ProductDto product = new ProductDto("AVT-0001", "Katalogens namn", "KILOGRAM",
+            new BigDecimal("10"), new BigDecimal("1040.00"));
+
+    private SaveRecipeRequest request(String articleNumber, String unit) {
+        var ingredient = new SaveRecipeRequest.IngredientRequest();
+        ingredient.setArticleNumber(articleNumber);
+        ingredient.setArticleName("AI-namn som inte ska sparas");
+        ingredient.setAmount(new BigDecimal("0.5"));
+        ingredient.setUnit(unit);
+        var request = new SaveRecipeRequest();
+        request.setName("Gryta");
+        request.setPortions(4);
+        request.setInstructions("Bryn färsen.");
+        request.setIngredients(List.of(ingredient));
+        return request;
+    }
+
+    @Test
+    void savesCatalogSnapshotAndStatusWithOneLookupForMultipleIngredients() {
+        when(client.fetchProducts()).thenReturn(List.of(product));
+        when(repository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        var request = request("AVT-0001", "kg");
+        request.setIngredients(List.of(request.getIngredients().getFirst(), request.getIngredients().getFirst()));
+        Recipe saved = service.saveRecipe(request);
+        assertThat(saved.getStatus()).isEqualTo(RecipeStatus.SAVED);
+        assertThat(saved.getName()).isEqualTo(request.getName());
+        assertThat(saved.getInstructions()).isEqualTo(request.getInstructions());
+        assertThat(saved.getPortions()).isEqualTo(4);
+        assertThat(saved.getIngredients()).hasSize(2).allSatisfy(ingredient -> {
+            assertThat(ingredient.getArticleName()).isEqualTo("Katalogens namn");
+            assertThat(ingredient.getArticleNumber()).isEqualTo("AVT-0001");
+            assertThat(ingredient.getAmount()).isEqualByComparingTo("0.5");
+            assertThat(ingredient.getUnit()).isEqualTo("kg");
+            assertThat(ingredient.getPackageSize()).isEqualByComparingTo("10");
+            assertThat(ingredient.getPackagePrice()).isEqualByComparingTo("1040");
+            assertThat(ingredient.getRecipe()).isSameAs(saved);
+        });
+        assertThat(saved.totalCost()).isEqualByComparingTo("104.00");
+        verify(client, times(1)).fetchProducts();
+        verify(repository).save(saved);
+    }
+
+    @Test
+    void unknownSecondArticleRejectsWholeRecipe() {
+        when(client.fetchProducts()).thenReturn(List.of(product));
+        var request = request("AVT-0001", "kg");
+        request.setIngredients(List.of(request.getIngredients().getFirst(), request("UNKNOWN", "kg").getIngredients().getFirst()));
+        assertThatThrownBy(() -> service.saveRecipe(request)).isInstanceOfSatisfying(RecipeSaveException.class,
+                error -> assertThat(error.getCode()).isEqualTo("UNKNOWN_ARTICLE"));
+        verifyNoInteractions(repository);
+    }
+
+    @Test
+    void mismatchedUnitRejectsWholeRecipe() {
+        when(client.fetchProducts()).thenReturn(List.of(product));
+        assertThatThrownBy(() -> service.saveRecipe(request("AVT-0001", "L")))
+                .isInstanceOfSatisfying(RecipeSaveException.class,
+                        error -> assertThat(error.getCode()).isEqualTo("UNIT_MISMATCH"));
+        verifyNoInteractions(repository);
+    }
+
+    @Test
+    void unavailableProductServiceDoesNotSave() {
+        var failure = new RecipeSaveException(HttpStatus.SERVICE_UNAVAILABLE, "PRODUCT_SERVICE_UNAVAILABLE", "Kunde inte nå product-service.");
+        when(client.fetchProducts()).thenThrow(failure);
+        assertThatThrownBy(() -> service.saveRecipe(request("AVT-0001", "kg"))).isSameAs(failure);
+        verifyNoInteractions(repository);
+    }
+
+    @Test
+    void duplicateCatalogArticlesAreRejected() {
+        when(client.fetchProducts()).thenReturn(List.of(product, product));
+        assertThatThrownBy(() -> service.saveRecipe(request("AVT-0001", "kg")))
+                .isInstanceOfSatisfying(RecipeSaveException.class,
+                        error -> assertThat(error.getCode()).isEqualTo("INVALID_PRODUCT_DATA"));
+        verifyNoInteractions(repository);
+    }
+
+    @Test
+    void missingPriceAndInvalidPackageSizeAreRejected() {
+        for (ProductDto invalid : List.of(
+                new ProductDto("AVT-0001", "Namn", "KILOGRAM", BigDecimal.TEN, null),
+                new ProductDto("AVT-0001", "Namn", "KILOGRAM", BigDecimal.ZERO, BigDecimal.TEN))) {
+            when(client.fetchProducts()).thenReturn(List.of(invalid));
+            assertThatThrownBy(() -> service.saveRecipe(request("AVT-0001", "kg")))
+                    .isInstanceOfSatisfying(RecipeSaveException.class,
+                            error -> assertThat(error.getCode()).isEqualTo("INVALID_PRODUCT_DATA"));
+        }
+        verifyNoInteractions(repository);
+    }
+}

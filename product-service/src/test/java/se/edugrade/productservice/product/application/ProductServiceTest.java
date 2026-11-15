@@ -28,7 +28,7 @@ public class ProductServiceTest {
     private ProductService productService;
 
     @Test
-    @DisplayName("findAll maps every Product toa ProductResource")
+    @DisplayName("findAll maps every Product to a ProductResource")
     void findAll_returnMappedProducts() {
         Product product = new Product(
                 "Nötfärs 10 %, kyld", "AVT-0001",
@@ -42,7 +42,7 @@ public class ProductServiceTest {
         ProductResource resource = result.get(0);
         assertThat(resource.articleName()).isEqualTo("Nötfärs 10 %, kyld");
         assertThat(resource.articleNumber()).isEqualTo("AVT-0001");
-        assertThat(resource.productCategory()).isEqualTo(ProductCategory.NOTKOTT);
+        assertThat(resource.productCategory()).isEqualTo("Nötkött");
         assertThat(resource.unitType()).isEqualTo(UnitType.KILOGRAM);
         assertThat(resource.priceSEK()).isEqualByComparingTo("1040.00");
     }

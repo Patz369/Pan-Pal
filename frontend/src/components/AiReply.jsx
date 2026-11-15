@@ -1,3 +1,5 @@
+import SaveRecipe from './SaveRecipe';
+
 // Tar bort eventuella ```json-block runt svaret och tolkar JSON:en
 function parseRecipe(text) {
   try {
@@ -39,8 +41,13 @@ function AiReply({ text }) {
 
   return (
     <section className="ai-reply">
-      <h2>{recipe.name}</h2>
-      <p>{recipe.portions} portioner</p>
+      <div className="recipe-card-header">
+        <div>
+          <h2>{recipe.name}</h2>
+          <p>{recipe.portions} portioner</p>
+        </div>
+        {recipe.name && <SaveRecipe key={text} recipe={recipe} />}
+      </div>
 
       <h3>Ingredienser</h3>
       <ul>
