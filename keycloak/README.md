@@ -1,6 +1,8 @@
 # Keycloak – lokal konfiguration (SCRUM-36)
 
-Realm-filen ger gruppen samma grund för kommande inloggning och tokenvalidering. Den innehåller inga användarlösenord eller klienthemligheter. React-inloggning, skyddade backend-endpoints och autentisering mellan tjänster implementeras i separata uppgifter.
+Realm-filen ger gruppen samma grund för inloggning och tokenvalidering. Den innehåller inga användarlösenord eller klienthemligheter. Backendens JWT-skydd finns i SCRUM-83 och tokenöverföring mellan tjänster i SCRUM-84. React-inloggning implementeras separat.
+
+Se [säkerhetstester och körinstruktioner](TESTING.md) för CI, lokala tester och manuell verifiering (SCRUM-85).
 
 ## Starta
 
@@ -82,7 +84,7 @@ Alla endpoints i de tre backendtjänsterna kräver nu `Authorization: Bearer <ac
 
 Lokalt används issuer och JWKS på `localhost:8084`. Båda kan anges med `KEYCLOAK_ISSUER_URI` och `KEYCLOAK_JWK_SET_URI`. Compose anger den publika issuern och den interna JWKS-adressen nedan. Tjänsterna kan starta utan Keycloak men behöver nå JWKS när signeringsnycklar hämtas.
 
-Denna uppgift kräver autentisering. Rollregler och receptägarskap införs med respektive funktion; en giltig token ger inte i sig en färdig modell för dessa behörigheter. Vidarebefordran av token mellan tjänster hör till SCRUM-84. Fram till dess avvisas interna anrop utan token, och frontend behöver också skicka en access token för att nå API:erna.
+Denna uppgift kräver autentisering. Rollregler och receptägarskap införs med respektive funktion; en giltig token ger inte i sig en färdig modell för dessa behörigheter. Frontend behöver skicka en access token för att nå API:erna.
 
 `SecurityConfigTest` i varje tjänst provar riktiga RSA-signerade tokens mot en lokal JWKS-server: giltig token, saknad token, fel signatur, fel issuer, fel audience, utgången token samt CORS. Testerna behöver ingen körande Keycloak. Kör `./mvnw.cmd test` i product-service och meal-planning-service; ai-service kan testas från roten med `./product-service/mvnw.cmd -f ai-service/pom.xml test`.
 
@@ -94,7 +96,48 @@ Issuer måste motsvara tokenens publika issuer även inne i Docker. Containrarna
 http://keycloak:8080/realms/meal-planner/protocol/openid-connect/certs
 ```
 
-Issuer-validering, `jwk-set-uri` och respektive API-audience är konfigurerade i SCRUM-83. Hantering av token i interna anrop återstår i SCRUM-84. Frontend får aldrig skicka Keycloak-token till OpenRouter.
+Issuer-validering, `jwk-set-uri` och respektive API-audience är konfigurerade i SCRUM-83.
+
+## Token mellan tjänster (SCRUM-84)
+
+De interna klienterna vidarebefordrar användarens access token i kedjan
+`meal-planning → AI → product`. Varje mottagare validerar tokenen själv enligt
+SCRUM-83. Frontendklientens audience-mappers ger tokenen alla tre API-audiences;
+inga klienthemligheter eller nya servicekonton behövs.
+
+`AiServiceClient` och `ProductServiceClient` hämtar tokenen från Spring Securitys
+aktuella `JwtAuthenticationToken` och sätter `Authorization: Bearer <token>` på
+varje internt anrop. Saknas en autentiserad JWT stoppas anropet lokalt.
+Tokenen sparas inte i klienten och förnyas inte av backend. Flödet förutsätter
+synkrona anrop på den autentiserade anropstråden; framtida bakgrundsjobb behöver
+separat autentisering.
+
+Tokenöverföringen gäller endast dessa interna klienter. OpenRouter använder
+fortsatt sin egen API-nyckel; användarens Keycloak-token skickas aldrig dit.
+
+### Prova lokalt
+
+Bygg om tjänsterna med `docker compose up -d --build`. Hämta en access token
+via frontendklientens Authorization Code-flöde med PKCE och spara den lokalt
+i PowerShell-variabeln `$accessToken`. Kör sedan:
+
+```powershell
+curl.exe -i -H "Authorization: Bearer $accessToken" http://localhost:8083/api/ai/contracts
+curl.exe -i http://localhost:8083/api/ai/contracts
+```
+
+Första anropet ska ge 200 med produktlistan från product-service (som kan vara
+tom). Det andra ska ge 401. En token utan product-service i audience avvisas
+av product-service; AI-klientens befintliga felhantering ger då 502 till anroparen.
+
+Meal-planning-klientens tokenöverföring testas med en simulerad AI-server.
+Den anropar `POST /api/ai/recipe`, men denna endpoint och ett publikt
+meal-planning-flöde för receptgenerering finns ännu inte. Hela receptkedjan
+kan därför inte provas manuellt förrän dessa funktioner implementerats.
+
+Klienttesterna kontrollerar Authorization-headern, byte av användartoken mellan
+anrop och att ingen begäran skickas utan autentiserad JWT. Ett separat test
+kontrollerar att OpenRouter-klienten endast skickar sin egen API-nyckel.
 
 Referens för backend: [Spring Security JWT Resource Server](https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/jwt.html).
 
