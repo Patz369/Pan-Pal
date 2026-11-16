@@ -1,8 +1,7 @@
 package se.edugrade.aiservice.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Service;
 import se.edugrade.aiservice.dto.RecipeDto;
 
@@ -48,7 +47,7 @@ public class RecipeContentParser {
         }
     }
 
-    private List<RecipeDto> parseRoot(JsonNode root) throws JsonProcessingException {
+    private List<RecipeDto> parseRoot(JsonNode root) {
         if (root == null || root.isNull()) {
             return List.of();
         }
