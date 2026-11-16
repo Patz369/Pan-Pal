@@ -1,13 +1,17 @@
 package se.edugrade.mealplanningservice.controller;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import se.edugrade.mealplanningservice.dto.RecipeResponse;
 import se.edugrade.mealplanningservice.dto.SaveRecipeRequest;
 import se.edugrade.mealplanningservice.service.RecipeService;
 import se.edugrade.mealplanningservice.service.RecipeSaveException;
 import jakarta.validation.Valid;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/recipes")
@@ -28,6 +32,11 @@ public class RecipeController {
     @ResponseStatus(HttpStatus.CREATED)
     public void saveRecipe(@Valid @RequestBody SaveRecipeRequest request) {
         recipeService.saveRecipe(request);
+    }
+
+    @GetMapping
+    public ResponseEntity<List<RecipeResponse>> getSavedRecipes() {
+        return ResponseEntity.ok(recipeService.getSavedRecipes());
     }
 
     @ExceptionHandler(RecipeSaveException.class)

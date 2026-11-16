@@ -1,4 +1,5 @@
 package se.edugrade.mealplanningservice.controller;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -7,16 +8,18 @@ import org.springframework.http.HttpStatus;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import se.edugrade.mealplanningservice.config.SecurityConfig;
+import se.edugrade.mealplanningservice.dto.RecipeResponse;
 import se.edugrade.mealplanningservice.service.RecipeSaveException;
 import se.edugrade.mealplanningservice.service.RecipeService;
+
+import java.math.BigDecimal;
+import java.util.List;
+
 import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -167,5 +170,28 @@ class RecipeControllerTest {
                     .andExpect(jsonPath("$.detail").value("Produktuppgifterna kunde inte verifieras. Receptet har inte sparats."))
                     .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:5173"));
         }
+    }
+
+    @Test
+    @DisplayName("GET /api/recipes returnerar 200 med sparade recept")
+    void getSavedRecipes_returns200() throws Exception {
+        var response = new RecipeResponse(1L, "Gryta", 4, "Bryn färsen.",
+                new BigDecimal("52.00"), new BigDecimal("13.00"), List.of());
+        when(recipeService.getSavedRecipes()).thenReturn(List.of(response));
+
+        mockMvc.perform(get("/api/recipes").with(jwt()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].name").value("Gryta"))
+                .andExpect(jsonPath("$[0].totalCost").value(52.00));
+    }
+
+
+    @Test
+    @DisplayName("GET /api/recipes utan inloggning returnerar 401")
+    void getSavedRecipes_withoutToken_returns401() throws Exception {
+        mockMvc.perform(get("/api/recipes"))
+                .andExpect(status().isUnauthorized());
+
+        verifyNoInteractions(recipeService);
     }
 }
