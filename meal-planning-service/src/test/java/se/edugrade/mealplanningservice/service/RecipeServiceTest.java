@@ -1,5 +1,6 @@
 package se.edugrade.mealplanningservice.service;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import se.edugrade.mealplanningservice.client.ProductServiceClient;
@@ -8,8 +9,10 @@ import se.edugrade.mealplanningservice.dto.SaveRecipeRequest;
 import se.edugrade.mealplanningservice.model.Recipe;
 import se.edugrade.mealplanningservice.model.RecipeStatus;
 import se.edugrade.mealplanningservice.repository.RecipeRepository;
+
 import java.math.BigDecimal;
 import java.util.List;
+
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -106,5 +109,18 @@ class RecipeServiceTest {
                             error -> assertThat(error.getCode()).isEqualTo("INVALID_PRODUCT_DATA"));
         }
         verifyNoInteractions(repository);
+    }
+
+    @Test
+    @DisplayName("Hämtar sparade recept från databasen")
+    void getSavedRecipes_returnsRecipesWithStatusSaved() {
+        var recipe = new Recipe("Gryta", 4, "Bryn färsen.", List.of());
+        recipe.setStatus(RecipeStatus.SAVED);
+        when(repository.findByStatus(RecipeStatus.SAVED)).thenReturn(List.of(recipe));
+
+        var result = service.getSavedRecipes();
+
+        assertThat(result).hasSize(1);
+        assertThat(result.getFirst().getName()).isEqualTo("Gryta");
     }
 }

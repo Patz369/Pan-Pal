@@ -10,6 +10,7 @@ import se.edugrade.mealplanningservice.dto.ProductDto;
 import se.edugrade.mealplanningservice.dto.SaveRecipeRequest;
 import se.edugrade.mealplanningservice.model.RecipeIngredient;
 import org.springframework.http.HttpStatus;
+
 import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
@@ -64,6 +65,10 @@ public class RecipeService {
         Recipe recipe = new Recipe(request.getName(), request.getPortions(), request.getInstructions(), ingredients);
         recipe.setStatus(RecipeStatus.SAVED);
         return recipeRepository.save(recipe);
+    }
+
+    public List<Recipe> getSavedRecipes() {
+        return recipeRepository.findByStatus(RecipeStatus.SAVED);
     }
 
     private static boolean fitsDecimal(BigDecimal value, int integerDigits, int fractionDigits) {
