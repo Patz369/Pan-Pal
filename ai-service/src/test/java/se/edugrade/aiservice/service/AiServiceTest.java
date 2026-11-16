@@ -1,6 +1,6 @@
 package se.edugrade.aiservice.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -123,7 +123,7 @@ class AiServiceTest {
 
         AiService aiService = new AiService(
                 chatModel,
-                new RecipeContentParser(new ObjectMapper()),
+                new RecipeContentParser(JsonMapper.builder().build()),
                 new RecipeValidator()
         );
 
@@ -154,7 +154,7 @@ class AiServiceTest {
 
         AiService aiService = new AiService(
                 chatModel,
-                new RecipeContentParser(new ObjectMapper()),
+                new RecipeContentParser(JsonMapper.builder().build()),
                 new RecipeValidator()
         );
 
