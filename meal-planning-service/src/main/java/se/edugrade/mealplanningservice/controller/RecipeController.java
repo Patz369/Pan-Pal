@@ -24,11 +24,6 @@ public class RecipeController {
     }
 
     @PostMapping
-    @CrossOrigin(
-            origins = "http://localhost:5173",
-            methods = {RequestMethod.POST, RequestMethod.OPTIONS},
-            allowedHeaders = "Content-Type"
-    )
     @ResponseStatus(HttpStatus.CREATED)
     public void saveRecipe(@Valid @RequestBody SaveRecipeRequest request) {
         recipeService.saveRecipe(request);
