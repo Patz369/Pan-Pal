@@ -40,3 +40,16 @@ export async function saveRecipe(recipe) {
   }
   // Endpointen svarar 201 utan body.
 }
+
+export async function fetchSavedRecipes() {
+  const response = await fetch(RECIPE_URL, {
+    method: 'GET',
+    headers: { ...(await authHeader()) },
+  });
+
+  if (!response.ok) {
+    throw new Error(`Kunde inte hämta sparade recept (status ${response.status}).`);
+  }
+
+  return response.json();
+}

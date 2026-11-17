@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import PromptInput from './components/PromptInput';
+import SavedRecipes from './components/SavedRecipes';
 import ThemeToggle from './components/ThemeToggle';
 import UserMenu from './components/UserMenu';
 import { fetchProducts } from './services/productService';
@@ -67,6 +68,7 @@ function App() {
       <UserMenu />
       <h1>Måltidsplanerare</h1>
       <PromptInput />
+      <SavedRecipes />
 
       <section className="products-section" aria-labelledby="products-heading">
         <h2 id="products-heading">Tillgängliga produkter</h2>

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { saveRecipe } from './recipeService';
+import { fetchSavedRecipes, saveRecipe } from './recipeService';
 
 // Keycloak finns inte i testerna: ersätt inloggningen med en fast testtoken
 vi.mock('../auth/keycloak', () => ({
@@ -51,5 +51,26 @@ describe('saveRecipe', () => {
   it('rapporterar nätverksfel', async () => {
     vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('Failed to fetch'));
     await expect(saveRecipe(recipe)).rejects.toThrow('Failed to fetch');
+  });
+});
+
+describe('fetchSavedRecipes', () => {
+  it('hämtar sparade recept med Authorization-header', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify([{ id: 1, name: 'Köttfärssås' }]), { status: 200 })
+    );
+
+    const recipes = await fetchSavedRecipes();
+
+    expect(fetchMock).toHaveBeenCalledWith('http://localhost:8081/api/recipes', {
+      method: 'GET',
+      headers: { Authorization: 'Bearer test-token' },
+    });
+    expect(recipes).toHaveLength(1);
+  });
+
+  it('kastar fel vid felstatus', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('', { status: 500 }));
+    await expect(fetchSavedRecipes()).rejects.toThrow('500');
   });
 });

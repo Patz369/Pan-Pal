@@ -1,0 +1,22 @@
+.saved-recipes {
+  margin-top: 2rem;
+}
+
+.saved-recipes-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+
+.saved-recipe-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.25rem;
+  background: var(--code-bg);
+}
+
+.saved-recipe-card h3,
+.saved-recipe-card h4 {
+  color: var(--text-h);
+}
