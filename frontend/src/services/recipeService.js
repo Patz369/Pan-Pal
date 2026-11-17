@@ -1,6 +1,7 @@
 import { authHeader } from '../auth/keycloak';
 
-const RECIPE_URL = 'http://localhost:8081/api/recipes';
+const MEAL_PLANNING_URL = import.meta.env.VITE_MEAL_PLANNING_SERVICE_URL ?? 'http://localhost:8081';
+const RECIPE_URL = `${MEAL_PLANNING_URL}/api/recipes`;
 const hasText = (value) => typeof value === 'string' && value.trim().length > 0;
 const nonNegative = (value) => typeof value === 'number' && Number.isFinite(value) && value >= 0;
 

@@ -32,6 +32,24 @@
       "roles": ["user", "admin"]
     }
   ],
+  "users": [
+    {
+      "username": "demo",
+      "enabled": true,
+      "email": "demo@example.com",
+      "emailVerified": true,
+      "firstName": "Demo",
+      "lastName": "Användare",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DEMO_USER_PASSWORD:demo}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["user"]
+    }
+  ],
   "clients": [
     {
       "clientId": "meal-planner-frontend",
@@ -46,11 +64,11 @@
       "fullScopeAllowed": false,
       "rootUrl": "http://localhost:5173",
       "baseUrl": "http://localhost:5173/",
-      "redirectUris": ["http://localhost:5173/*"],
-      "webOrigins": ["http://localhost:5173"],
+      "redirectUris": ["http://localhost:5173/*", "${FRONTEND_URL:http://localhost:5173}/*"],
+      "webOrigins": ["http://localhost:5173", "${FRONTEND_URL:http://localhost:5173}"],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "http://localhost:5173/*"
+        "post.logout.redirect.uris": "http://localhost:5173/*##${FRONTEND_URL:http://localhost:5173}/*"
       },
       "defaultClientScopes": ["web-origins", "acr", "profile", "email"],
       "protocolMappers": [
