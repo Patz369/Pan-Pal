@@ -4,6 +4,7 @@ import SavedRecipes from './components/SavedRecipes';
 import ThemeToggle from './components/ThemeToggle';
 import UserMenu from './components/UserMenu';
 import { fetchProducts } from './services/productService';
+import { nextSort, sortProducts } from './services/sortProducts';
 
 const ALL = 'ALLA';
 
@@ -15,11 +16,27 @@ function formatCategory(value) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+// Klickbar kolumnrubrik med pil som visar sorteringsriktningen
+function SortableHeader({ label, sortKey, sort, onSort }) {
+  const active = sort.key === sortKey;
+  const arrow = active ? (sort.direction === 'asc' ? '▲' : '▼') : '↕';
+  return (
+    // aria-sort talar om för skärmläsare hur kolumnen är sorterad
+    <th aria-sort={active ? (sort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}>
+      <button type="button" className="sort-button" onClick={() => onSort(sortKey)}>
+        {label}
+        <span className="sort-arrow" aria-hidden="true">{arrow}</span>
+      </button>
+    </th>
+  );
+}
+
 function App() {
   const [products, setProducts] = useState([]);
   const [status, setStatus] = useState('loading');
   const [error, setError] = useState('');
   const [category, setCategory] = useState(ALL);
+  const [sort, setSort] = useState({ key: null, direction: 'asc' });
   const [reloadKey, setReloadKey] = useState(0);
 
   // Hämta produkterna när sidan laddas, och igen vid "Försök igen"
@@ -58,9 +75,14 @@ function App() {
     [products]
   );
 
-  const visibleProducts = category === ALL
+  const filteredProducts = category === ALL
     ? products
     : products.filter((product) => product.productCategory === category);
+  const visibleProducts = sortProducts(filteredProducts, sort);
+
+  function handleSort(key) {
+    setSort((current) => nextSort(current, key));
+  }
 
   return (
     <main>
@@ -99,12 +121,12 @@ function App() {
               <table className="products-table">
                 <thead>
                   <tr>
-                    <th>Artikelnummer</th>
-                    <th>Produkt</th>
+                    <SortableHeader label="Artikelnummer" sortKey="articleNumber" sort={sort} onSort={handleSort} />
+                    <SortableHeader label="Produkt" sortKey="articleName" sort={sort} onSort={handleSort} />
                     <th>Kategori</th>
                     <th>Enhet</th>
                     <th>Mängd</th>
-                    <th>Pris (SEK)</th>
+                    <SortableHeader label="Pris (SEK)" sortKey="priceSEK" sort={sort} onSort={handleSort} />
                   </tr>
                 </thead>
                 <tbody>
