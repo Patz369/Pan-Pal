@@ -58,30 +58,56 @@ class RecipeRepositoryTest {
 
     @Test
     @DisplayName("Bara sparade recept hämtas")
-    void findByStatus_returnsOnlySavedRecipes() {
+    void findByStatusAndCreatedBy_returnsOnlySavedRecipes() {
         var saved = new Recipe("Köttfärssås", 8, "Bryn färsen och låt såsen puttra.", List.of(createNotfars()));
         saved.setStatus(RecipeStatus.SAVED);
+        saved.setCreatedBy("Anna");
+        var generated = new Recipe("Kycklinggryta", 4, "Stek kycklingen.", List.of(createKyckling()));
+        generated.setCreatedBy("Anna");
         entityManager.persist(saved);
-        entityManager.persist(new Recipe("Kycklinggryta", 4, "Stek kycklingen.", List.of(createKyckling())));
+        entityManager.persist(generated);
         entityManager.flush();
         entityManager.clear();
 
-        var found = recipeRepository.findByStatus(RecipeStatus.SAVED);
+        var found = recipeRepository.findByStatusAndCreatedBy(RecipeStatus.SAVED, "Anna");
 
         assertThat(found).hasSize(1);
         assertThat(found.getFirst().getName()).isEqualTo("Köttfärssås");
     }
 
     @Test
-    @DisplayName("Tom lista när inga recept är sparade")
-    void findByStatus_noSavedRecipes_returnsEmptyList() {
-        entityManager.persist(new Recipe("Kycklinggryta", 4, "Stek kycklingen.", List.of(createKyckling())));
+    @DisplayName("Tom lista när användaren inte har sparat några recept")
+    void findByStatusAndCreatedBy_noSavedRecipes_returnsEmptyList() {
+        var ericRecipe = new Recipe("Kycklinggryta", 4, "Stek kycklingen.", List.of(createKyckling()));
+        ericRecipe.setStatus(RecipeStatus.SAVED);
+        ericRecipe.setCreatedBy("Eric");
+        entityManager.persist(ericRecipe);
         entityManager.flush();
         entityManager.clear();
 
-        var found = recipeRepository.findByStatus(RecipeStatus.SAVED);
+        var found = recipeRepository.findByStatusAndCreatedBy(RecipeStatus.SAVED, "Anna");
 
         assertThat(found).isEmpty();
+    }
+
+    @Test
+    @DisplayName("Användaren ser inte andras sparade recept")
+    void findByStatusAndCreatedBy_doesNotReturnOtherUsersRecipes() {
+        var annasRecipe = new Recipe("Köttfärssås", 8, "Bryn färsen och låt såsen puttra.", List.of(createNotfars()));
+        annasRecipe.setStatus(RecipeStatus.SAVED);
+        annasRecipe.setCreatedBy("Anna");
+        var ericRecipe = new Recipe("Kycklinggryta", 4, "Stek kycklingen.", List.of(createKyckling()));
+        ericRecipe.setStatus(RecipeStatus.SAVED);
+        ericRecipe.setCreatedBy("Eric");
+        entityManager.persist(annasRecipe);
+        entityManager.persist(ericRecipe);
+        entityManager.flush();
+        entityManager.clear();
+
+        var found = recipeRepository.findByStatusAndCreatedBy(RecipeStatus.SAVED, "Anna");
+
+        assertThat(found).hasSize(1);
+        assertThat(found.getFirst().getName()).isEqualTo("Köttfärssås");
     }
 
     private RecipeIngredient createNotfars() {
@@ -94,3 +120,4 @@ class RecipeRepositoryTest {
                 new BigDecimal("1.2"), "kg", new BigDecimal("10"), new BigDecimal("920"));
     }
 }
+

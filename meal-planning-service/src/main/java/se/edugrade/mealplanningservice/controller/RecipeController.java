@@ -11,6 +11,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 
+import java.security.Principal;
 import java.util.List;
 
 @RestController
@@ -25,13 +26,13 @@ public class RecipeController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public void saveRecipe(@Valid @RequestBody SaveRecipeRequest request) {
-        recipeService.saveRecipe(request);
+    public void saveRecipe(@Valid @RequestBody SaveRecipeRequest request, Principal principal) {
+        recipeService.saveRecipe(request, principal.getName());
     }
 
     @GetMapping
-    public ResponseEntity<List<RecipeResponse>> getSavedRecipes() {
-        return ResponseEntity.ok(recipeService.getSavedRecipes());
+    public ResponseEntity<List<RecipeResponse>> getSavedRecipes(Principal principal) {
+        return ResponseEntity.ok(recipeService.getSavedRecipes(principal.getName()));
     }
 
     @ExceptionHandler(RecipeSaveException.class)

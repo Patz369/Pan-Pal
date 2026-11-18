@@ -33,6 +33,8 @@ public class Recipe {
     @Column(nullable = false)
     private RecipeStatus status = RecipeStatus.GENERATED;
 
+    private String createdBy;
+
     @OneToMany(mappedBy = "recipe", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<RecipeIngredient> ingredients = new ArrayList<>();
 

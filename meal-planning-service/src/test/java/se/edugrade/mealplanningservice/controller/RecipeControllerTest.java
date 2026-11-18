@@ -53,14 +53,14 @@ class RecipeControllerTest {
     @Test
     void saveRecipe_returnsCreatedAndCallsService() throws Exception {
         mockMvc.perform(post("/api/recipes")
-                        .with(jwt())
+                        .with(jwt().jwt(token -> token.subject("Anna")))
                         .header("Origin", "http://localhost:5173")
                         .contentType("application/json")
                         .content(VALID_RECIPE))
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:5173"));
 
-        verify(recipeService).saveRecipe(any());
+        verify(recipeService).saveRecipe(any(), eq("Anna"));
     }
 
     @Test
@@ -155,7 +155,7 @@ class RecipeControllerTest {
         for (HttpStatus errorStatus : new HttpStatus[]{HttpStatus.UNPROCESSABLE_ENTITY, HttpStatus.SERVICE_UNAVAILABLE}) {
             doThrow(new RecipeSaveException(errorStatus,
                     "PRODUCT_ERROR", "Produktuppgifterna kunde inte verifieras. Receptet har inte sparats."))
-                    .when(recipeService).saveRecipe(any());
+                    .when(recipeService).saveRecipe(any(), any());
 
             mockMvc.perform(post("/api/recipes")
                             .with(jwt())
@@ -177,14 +177,22 @@ class RecipeControllerTest {
     void getSavedRecipes_returns200() throws Exception {
         var response = new RecipeResponse(1L, "Gryta", 4, "Bryn färsen.",
                 new BigDecimal("52.00"), new BigDecimal("13.00"), List.of());
-        when(recipeService.getSavedRecipes()).thenReturn(List.of(response));
+        when(recipeService.getSavedRecipes("Anna")).thenReturn(List.of(response));
 
-        mockMvc.perform(get("/api/recipes").with(jwt()))
+        mockMvc.perform(get("/api/recipes").with(jwt().jwt(token -> token.subject("Anna"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].name").value("Gryta"))
                 .andExpect(jsonPath("$[0].totalCost").value(52.00));
     }
 
+    @Test
+    @DisplayName("GET /api/recipes hämtar bara den inloggade användarens recept")
+    void getSavedRecipes_usesUserFromToken() throws Exception {
+        mockMvc.perform(get("/api/recipes").with(jwt().jwt(token -> token.subject("Eric"))))
+                .andExpect(status().isOk());
+
+        verify(recipeService).getSavedRecipes("Eric");
+    }
 
     @Test
     @DisplayName("GET /api/recipes utan inloggning returnerar 401")
