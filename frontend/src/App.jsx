@@ -117,7 +117,10 @@ function App() {
                 id="product-search"
                 type="search"
                 value={search}
-                onChange={(event) => setSearch(event.target.value)}
+                onChange={(event) => {
+                  setSearch(event.target.value);
+                  setCategory(ALL);
+                }}
                 placeholder="Namn eller artikelnummer"
               />
               <label htmlFor="category">Kategori</label>
