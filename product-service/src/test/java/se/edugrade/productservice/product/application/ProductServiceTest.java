@@ -14,6 +14,7 @@ import se.edugrade.productservice.product.web.ProductResource;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
@@ -53,5 +54,69 @@ public class ProductServiceTest {
         when(productRepository.findAll()).thenReturn(List.of());
 
         assertThat(productService.findAll()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("search returns a product on an exact article number")
+    void search_exactArticleNumber_returnsMatch() {
+        Product product = createProduct("Nötfärs 10 %, kyld", "AVT-0001");
+        when(productRepository.findByArticleNumberIgnoreCase("AVT-0001"))
+                .thenReturn(Optional.of(product));
+
+        List<ProductResource> result = productService.search(" AVT-0001 ");
+
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).articleNumber()).isEqualTo("AVT-0001");
+    }
+
+    @Test
+    @DisplayName("search returns products when the name contains the term")
+    void search_nameContains_returnsMatches() {
+        Product product = createProduct("Nötfärs 10 %, kyld", "AVT-0001");
+        when(productRepository.findByArticleNumberIgnoreCase("nöt")).thenReturn(Optional.empty());
+        when(productRepository.findByArticleNameContainingIgnoreCase("nöt"))
+                .thenReturn(List.of(product));
+
+        List<ProductResource> result = productService.search(" nöt ");
+
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).articleName()).isEqualTo("Nötfärs 10 %, kyld");
+    }
+
+    @Test
+    @DisplayName("search does not match a partial article number")
+    void search_partialArticleNumber_returnsEmptyList() {
+        when(productRepository.findByArticleNumberIgnoreCase("0001")).thenReturn(Optional.empty());
+        when(productRepository.findByArticleNameContainingIgnoreCase("0001")).thenReturn(List.of());
+
+        assertThat(productService.search("0001")).isEmpty();
+    }
+
+    @Test
+    @DisplayName("search with a blank term returns all products")
+    void search_blank_returnsAllProducts() {
+        Product product = createProduct("Nötfärs 10 %, kyld", "AVT-0001");
+        when(productRepository.findAll()).thenReturn(List.of(product));
+
+        List<ProductResource> result = productService.search("   ");
+
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).articleNumber()).isEqualTo("AVT-0001");
+    }
+
+    @Test
+    @DisplayName("search returns an empty list when nothing matches")
+    void search_noMatches_returnsEmptyList() {
+        when(productRepository.findByArticleNumberIgnoreCase("xyz")).thenReturn(Optional.empty());
+        when(productRepository.findByArticleNameContainingIgnoreCase("xyz")).thenReturn(List.of());
+
+        assertThat(productService.search("xyz")).isEmpty();
+    }
+
+    private Product createProduct(String articleName, String articleNumber) {
+        return new Product(
+                articleName, articleNumber,
+                ProductCategory.NOTKOTT, UnitType.KILOGRAM,
+                new BigDecimal("10"), new BigDecimal("1040.00"));
     }
 }

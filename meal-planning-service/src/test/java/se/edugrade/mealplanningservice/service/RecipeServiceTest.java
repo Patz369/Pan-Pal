@@ -44,8 +44,9 @@ class RecipeServiceTest {
         when(repository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
         var request = request("AVT-0001", "kg");
         request.setIngredients(List.of(request.getIngredients().getFirst(), request.getIngredients().getFirst()));
-        Recipe saved = service.saveRecipe(request);
+        Recipe saved = service.saveRecipe(request, "Anna");
         assertThat(saved.getStatus()).isEqualTo(RecipeStatus.SAVED);
+        assertThat(saved.getCreatedBy()).isEqualTo("Anna");
         assertThat(saved.getName()).isEqualTo(request.getName());
         assertThat(saved.getInstructions()).isEqualTo(request.getInstructions());
         assertThat(saved.getPortions()).isEqualTo(4);
@@ -68,7 +69,7 @@ class RecipeServiceTest {
         when(client.fetchProducts()).thenReturn(List.of(product));
         var request = request("AVT-0001", "kg");
         request.setIngredients(List.of(request.getIngredients().getFirst(), request("UNKNOWN", "kg").getIngredients().getFirst()));
-        assertThatThrownBy(() -> service.saveRecipe(request)).isInstanceOfSatisfying(RecipeSaveException.class,
+        assertThatThrownBy(() -> service.saveRecipe(request, "Anna")).isInstanceOfSatisfying(RecipeSaveException.class,
                 error -> assertThat(error.getCode()).isEqualTo("UNKNOWN_ARTICLE"));
         verifyNoInteractions(repository);
     }
@@ -76,7 +77,7 @@ class RecipeServiceTest {
     @Test
     void mismatchedUnitRejectsWholeRecipe() {
         when(client.fetchProducts()).thenReturn(List.of(product));
-        assertThatThrownBy(() -> service.saveRecipe(request("AVT-0001", "L")))
+        assertThatThrownBy(() -> service.saveRecipe(request("AVT-0001", "L"), "Anna"))
                 .isInstanceOfSatisfying(RecipeSaveException.class,
                         error -> assertThat(error.getCode()).isEqualTo("UNIT_MISMATCH"));
         verifyNoInteractions(repository);
@@ -86,14 +87,14 @@ class RecipeServiceTest {
     void unavailableProductServiceDoesNotSave() {
         var failure = new RecipeSaveException(HttpStatus.SERVICE_UNAVAILABLE, "PRODUCT_SERVICE_UNAVAILABLE", "Kunde inte nå product-service.");
         when(client.fetchProducts()).thenThrow(failure);
-        assertThatThrownBy(() -> service.saveRecipe(request("AVT-0001", "kg"))).isSameAs(failure);
+        assertThatThrownBy(() -> service.saveRecipe(request("AVT-0001", "kg"), "Anna")).isSameAs(failure);
         verifyNoInteractions(repository);
     }
 
     @Test
     void duplicateCatalogArticlesAreRejected() {
         when(client.fetchProducts()).thenReturn(List.of(product, product));
-        assertThatThrownBy(() -> service.saveRecipe(request("AVT-0001", "kg")))
+        assertThatThrownBy(() -> service.saveRecipe(request("AVT-0001", "kg"), "Anna"))
                 .isInstanceOfSatisfying(RecipeSaveException.class,
                         error -> assertThat(error.getCode()).isEqualTo("INVALID_PRODUCT_DATA"));
         verifyNoInteractions(repository);
@@ -105,7 +106,7 @@ class RecipeServiceTest {
                 new ProductDto("AVT-0001", "Namn", "KILOGRAM", BigDecimal.TEN, null),
                 new ProductDto("AVT-0001", "Namn", "KILOGRAM", BigDecimal.ZERO, BigDecimal.TEN))) {
             when(client.fetchProducts()).thenReturn(List.of(invalid));
-            assertThatThrownBy(() -> service.saveRecipe(request("AVT-0001", "kg")))
+            assertThatThrownBy(() -> service.saveRecipe(request("AVT-0001", "kg"), "Anna"))
                     .isInstanceOfSatisfying(RecipeSaveException.class,
                             error -> assertThat(error.getCode()).isEqualTo("INVALID_PRODUCT_DATA"));
         }
@@ -118,9 +119,9 @@ class RecipeServiceTest {
         var ingredient = new RecipeIngredient("AVT-0001", "Nötfärs", new BigDecimal("0.5"), "kg", new BigDecimal("10"), new BigDecimal("1040.00"));
         var recipe = new Recipe("Gryta", 4, "Bryn färsen.", List.of(ingredient));
         recipe.setStatus(RecipeStatus.SAVED);
-        when(repository.findByStatus(RecipeStatus.SAVED)).thenReturn(List.of(recipe));
+        when(repository.findByStatusAndCreatedBy(RecipeStatus.SAVED, "Anna")).thenReturn(List.of(recipe));
 
-        var result = service.getSavedRecipes();
+        var result = service.getSavedRecipes("Anna");
 
         assertThat(result).hasSize(1);
         assertThat(result.getFirst().getName()).isEqualTo("Gryta");
