@@ -30,7 +30,7 @@ public class RecipeService {
     }
 
     @Transactional
-    public Recipe saveRecipe(SaveRecipeRequest request) {
+    public Recipe saveRecipe(SaveRecipeRequest request, String createdBy) {
         Map<String, ProductDto> products = new HashMap<>();
         for (ProductDto product : productServiceClient.fetchProducts()) {
             if (product == null || product.articleNumber() == null || product.articleNumber().isBlank()
@@ -66,11 +66,12 @@ public class RecipeService {
         }).toList();
         Recipe recipe = new Recipe(request.getName(), request.getPortions(), request.getInstructions(), ingredients);
         recipe.setStatus(RecipeStatus.SAVED);
+        recipe.setCreatedBy(createdBy);
         return recipeRepository.save(recipe);
     }
 
-    public List<RecipeResponse> getSavedRecipes() {
-        return recipeRepository.findByStatus(RecipeStatus.SAVED).stream()
+    public List<RecipeResponse> getSavedRecipes(String createdBy) {
+        return recipeRepository.findByStatusAndCreatedBy(RecipeStatus.SAVED, createdBy).stream()
                 .map(this::toRecipeResponse).toList();
     }
 

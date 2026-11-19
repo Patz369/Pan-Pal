@@ -8,6 +8,5 @@ import java.util.List;
 
 public interface RecipeRepository extends JpaRepository<Recipe, Long> {
 
-    List<Recipe> findByStatus(RecipeStatus status);
-
+    List<Recipe> findByStatusAndCreatedBy(RecipeStatus status, String createdBy);
 }
