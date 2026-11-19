@@ -4,6 +4,7 @@ import SavedRecipes from './components/SavedRecipes';
 import ThemeToggle from './components/ThemeToggle';
 import UserMenu from './components/UserMenu';
 import { fetchProducts } from './services/productService';
+import { filterProducts } from './services/productSearch';
 
 const ALL = 'ALLA';
 
@@ -20,6 +21,7 @@ function App() {
   const [status, setStatus] = useState('loading');
   const [error, setError] = useState('');
   const [category, setCategory] = useState(ALL);
+  const [search, setSearch] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
 
   // Hämta produkterna när sidan laddas, och igen vid "Försök igen"
@@ -58,9 +60,7 @@ function App() {
     [products]
   );
 
-  const visibleProducts = category === ALL
-    ? products
-    : products.filter((product) => product.productCategory === category);
+  const visibleProducts = filterProducts(products, category, search, ALL);
 
   return (
     <main>
@@ -85,6 +85,14 @@ function App() {
         {status === 'success' && (
           <>
             <div className="category-filter">
+              <label htmlFor="product-search">Sök produkt</label>
+              <input
+                id="product-search"
+                type="search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Namn eller artikelnummer"
+              />
               <label htmlFor="category">Kategori</label>
               <select id="category" value={category} onChange={(event) => setCategory(event.target.value)}>
                 <option value={ALL}>Alla</option>
@@ -94,6 +102,10 @@ function App() {
               </select>
               <span role="status">Visar {visibleProducts.length} av {products.length} produkter</span>
             </div>
+
+            {visibleProducts.length === 0 && (
+              <p role="status">Inga produkter matchade sökningen eller kategorin.</p>
+            )}
 
             <div className="products-table-wrapper">
               <table className="products-table">
