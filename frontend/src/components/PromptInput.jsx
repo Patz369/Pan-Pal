@@ -83,7 +83,7 @@ function PromptInput() {
           />
         </div>
 
-        <button type="submit" disabled={isGenerating}>Skicka</button>
+        <button type="submit" disabled={isGenerating}>Hämta inspiration</button>
         <div role="status">
           {isGenerating && (
             <p className="recipe-generation-status">
