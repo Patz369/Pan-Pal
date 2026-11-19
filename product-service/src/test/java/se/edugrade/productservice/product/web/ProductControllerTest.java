@@ -58,4 +58,69 @@ public class ProductControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(0));
     }
+
+    @Test
+    @DisplayName("GET /api/products?search=... returns matching products")
+    void getAll_withSearch_returnsMatches() throws Exception {
+        ProductResource resource = new ProductResource(
+                "Nötfärs 10 %, kyld", "AVT-0001",
+                ProductCategory.NOTKOTT.getDisplayName(), UnitType.KILOGRAM,
+                new BigDecimal("10"), new BigDecimal("1040.00"));
+        when(productService.search("nöt")).thenReturn(List.of(resource));
+
+        mockMvc.perform(get("/api/products").param("search", "nöt").with(jwt()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].articleName").value("Nötfärs 10 %, kyld"))
+                .andExpect(jsonPath("$[0].articleNumber").value("AVT-0001"));
+    }
+
+    @Test
+    @DisplayName("GET /api/products?search=... returns an empty list when nothing matches")
+    void getAll_withSearchNoMatches_returnsEmptyList() throws Exception {
+        when(productService.search("xyz")).thenReturn(List.of());
+
+        mockMvc.perform(get("/api/products").param("search", "xyz").with(jwt()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    @DisplayName("GET /api/products with blank search returns all products")
+    void getAll_blankSearch_returnsAll() throws Exception {
+        ProductResource resource = new ProductResource(
+                "Nötfärs 10 %, kyld", "AVT-0001",
+                ProductCategory.NOTKOTT.getDisplayName(), UnitType.KILOGRAM,
+                new BigDecimal("10"), new BigDecimal("1040.00"));
+        when(productService.search("")).thenReturn(List.of(resource));
+
+        mockMvc.perform(get("/api/products").param("search", "").with(jwt()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1));
+    }
+
+    @Test
+    @DisplayName("GET /api/products?search=AVT-0001 returns the exact product")
+    void getAll_withExactArticleNumber_returnsMatch() throws Exception {
+        ProductResource resource = new ProductResource(
+                "Nötfärs 10 %, kyld", "AVT-0001",
+                ProductCategory.NOTKOTT.getDisplayName(), UnitType.KILOGRAM,
+                new BigDecimal("10"), new BigDecimal("1040.00"));
+        when(productService.search("AVT-0001")).thenReturn(List.of(resource));
+
+        mockMvc.perform(get("/api/products").param("search", "AVT-0001").with(jwt()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].articleNumber").value("AVT-0001"));
+    }
+
+    @Test
+    @DisplayName("GET /api/products?search=0001 returns an empty list for a partial article number")
+    void getAll_withPartialArticleNumber_returnsEmptyList() throws Exception {
+        when(productService.search("0001")).thenReturn(List.of());
+
+        mockMvc.perform(get("/api/products").param("search", "0001").with(jwt()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+    }
 }
