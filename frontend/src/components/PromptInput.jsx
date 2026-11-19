@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { sendPrompt } from '../services/aiService';
 import { buildPrompt, DIET_PREFERENCES } from '../services/buildPrompt';
 import AiReply from './AiReply';
+import './PromptInput.css';
 
 const MIN_PORTIONS = 1;
 const MAX_PORTIONS = 1000;
@@ -10,7 +11,8 @@ function PromptInput() {
   const [wish, setWish] = useState('');
   const [preferences, setPreferences] = useState([]);
   const [portions, setPortions] = useState(4);
-  const [status, setStatus] = useState('');
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
   const [reply, setReply] = useState('');
 
   function togglePreference(preference) {
@@ -28,16 +30,18 @@ function PromptInput() {
 
   async function handleSubmit(event) {
     event.preventDefault();
-    if (!wish.trim()) return;
+    if (isGenerating || !wish.trim()) return;
 
-    setStatus('Genererar receptförslag...');
+    setIsGenerating(true);
+    setErrorMessage('');
     setReply('');
     try {
       const data = await sendPrompt(buildPrompt({ wish, preferences, portions }));
       setReply(data.response);
-      setStatus('');
     } catch (error) {
-      setStatus(`Kunde inte nå AI-tjänsten: ${error.message}`);
+      setErrorMessage(`Kunde inte nå AI-tjänsten: ${error.message}`);
+    } finally {
+      setIsGenerating(false);
     }
   }
 
@@ -79,8 +83,19 @@ function PromptInput() {
           />
         </div>
 
-        <button type="submit">Skicka</button>
-        {status && <p>{status}</p>}
+        <button type="submit" disabled={isGenerating}>Hämta inspiration</button>
+        <div role="status">
+          {isGenerating && (
+            <p className="recipe-generation-status">
+              <span className="recipe-generation-pot" aria-hidden="true">
+                <span className="recipe-generation-pot-lid" />
+                <span className="recipe-generation-pot-body" />
+              </span>
+              Genererar receptförslag...
+            </p>
+          )}
+          {errorMessage && <p>{errorMessage}</p>}
+        </div>
       </form>
       <AiReply text={reply} />
     </>

@@ -1,0 +1,84 @@
+.recipe-generation-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0;
+  text-align: center;
+  color: var(--text-h);
+}
+
+.recipe-generation-pot {
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 32px;
+  color: var(--title-color);
+}
+
+.recipe-generation-pot-body {
+  position: absolute;
+  inset: 15px 5px 2px;
+  border: 2px solid currentColor;
+  border-radius: 2px 2px 7px 7px;
+  background: var(--pattern-color);
+}
+
+.recipe-generation-pot-body::before,
+.recipe-generation-pot-body::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  width: 5px;
+  border-top: 2px solid currentColor;
+  border-radius: 2px;
+}
+
+.recipe-generation-pot-body::before {
+  left: -7px;
+}
+
+.recipe-generation-pot-body::after {
+  right: -7px;
+}
+
+.recipe-generation-pot-lid {
+  position: absolute;
+  top: 11px;
+  left: 4px;
+  right: 4px;
+  height: 3px;
+  border-radius: 3px;
+  background: currentColor;
+}
+
+.recipe-generation-pot-lid::before {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  left: 9px;
+  width: 8px;
+  height: 4px;
+  border-radius: 3px 3px 0 0;
+  background: currentColor;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .recipe-generation-pot-lid {
+    animation: recipe-pot-lid-rattle 0.85s ease-in-out infinite;
+  }
+}
+
+@keyframes recipe-pot-lid-rattle {
+  0%, 75%, 100% {
+    transform: translateY(0) rotate(0);
+  }
+
+  20%, 55% {
+    transform: translateY(-3px) rotate(-13deg);
+  }
+
+  38% {
+    transform: translateY(-2px) rotate(13deg);
+  }
+}
