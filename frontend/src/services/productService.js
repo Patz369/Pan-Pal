@@ -4,8 +4,13 @@ import { authHeader } from '../auth/keycloak';
 
 const PRODUCT_SERVICE_URL = import.meta.env.VITE_PRODUCT_SERVICE_URL ?? 'http://localhost:8082';
 
-export async function fetchProducts() {
-  const response = await fetch(`${PRODUCT_SERVICE_URL}/api/products`, {
+export async function fetchProducts(search = '') {
+  const query = search.trim();
+  const url = query
+    ? `${PRODUCT_SERVICE_URL}/api/products?search=${encodeURIComponent(query)}`
+    : `${PRODUCT_SERVICE_URL}/api/products`;
+
+  const response = await fetch(url, {
     headers: await authHeader(),
   });
 

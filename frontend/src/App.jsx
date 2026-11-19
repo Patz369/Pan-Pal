@@ -7,6 +7,7 @@ import { fetchProducts } from './services/productService';
 import { nextSort, sortProducts } from './services/sortProducts';
 
 const ALL = 'ALLA';
+const SEARCH_DEBOUNCE_MS = 300;
 
 // Gör om enum-namn till läsbar text, t.ex. FARSKA_GRONSAKER -> "Farska gronsaker"
 function formatCategory(value) {
@@ -36,32 +37,36 @@ function App() {
   const [status, setStatus] = useState('loading');
   const [error, setError] = useState('');
   const [category, setCategory] = useState(ALL);
+  const [search, setSearch] = useState('');
   const [sort, setSort] = useState({ key: null, direction: 'asc' });
   const [reloadKey, setReloadKey] = useState(0);
 
-  // Hämta produkterna när sidan laddas, och igen vid "Försök igen"
+  // Hämta produkterna när sidan laddas, och igen vid "Försök igen" eller nytt sökord
   useEffect(() => {
     let cancelled = false;
-
-    fetchProducts()
-      .then((data) => {
-        if (cancelled) return;
-        if (!Array.isArray(data)) {
-          throw new Error('API:t returnerade ett svar i ett oväntat format.');
-        }
-        setProducts(data);
-        setStatus(data.length === 0 ? 'empty' : 'success');
-      })
-      .catch((requestError) => {
-        if (cancelled) return;
-        setError(`Kunde inte hämta produkterna: ${requestError.message}`);
-        setStatus('error');
-      });
+    const term = search.trim();
+    const timer = setTimeout(() => {
+      fetchProducts(term)
+        .then((data) => {
+          if (cancelled) return;
+          if (!Array.isArray(data)) {
+            throw new Error('API:t returnerade ett svar i ett oväntat format.');
+          }
+          setProducts(data);
+          setStatus(data.length === 0 && !term ? 'empty' : 'success');
+        })
+        .catch((requestError) => {
+          if (cancelled) return;
+          setError(`Kunde inte hämta produkterna: ${requestError.message}`);
+          setStatus('error');
+        });
+    }, term ? SEARCH_DEBOUNCE_MS : 0);
 
     return () => {
       cancelled = true;
+      clearTimeout(timer);
     };
-  }, [reloadKey]);
+  }, [reloadKey, search]);
 
   function retry() {
     setStatus('loading');
@@ -107,6 +112,17 @@ function App() {
         {status === 'success' && (
           <>
             <div className="category-filter">
+              <label htmlFor="product-search">Sök produkt</label>
+              <input
+                id="product-search"
+                type="search"
+                value={search}
+                onChange={(event) => {
+                  setSearch(event.target.value);
+                  setCategory(ALL);
+                }}
+                placeholder="Namn eller artikelnummer"
+              />
               <label htmlFor="category">Kategori</label>
               <select id="category" value={category} onChange={(event) => setCategory(event.target.value)}>
                 <option value={ALL}>Alla</option>
@@ -116,6 +132,10 @@ function App() {
               </select>
               <span role="status">Visar {visibleProducts.length} av {products.length} produkter</span>
             </div>
+
+            {visibleProducts.length === 0 && (
+              <p role="status">Inga produkter matchade sökningen eller kategorin.</p>
+            )}
 
             <div className="products-table-wrapper">
               <table className="products-table">
