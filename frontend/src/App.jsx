@@ -4,9 +4,10 @@ import SavedRecipes from './components/SavedRecipes';
 import ThemeToggle from './components/ThemeToggle';
 import UserMenu from './components/UserMenu';
 import { fetchProducts } from './services/productService';
-import { filterProducts } from './services/productSearch';
+import { nextSort, sortProducts } from './services/sortProducts';
 
 const ALL = 'ALLA';
+const SEARCH_DEBOUNCE_MS = 300;
 
 // Gör om enum-namn till läsbar text, t.ex. FARSKA_GRONSAKER -> "Farska gronsaker"
 function formatCategory(value) {
@@ -16,37 +17,56 @@ function formatCategory(value) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+// Klickbar kolumnrubrik med pil som visar sorteringsriktningen
+function SortableHeader({ label, sortKey, sort, onSort }) {
+  const active = sort.key === sortKey;
+  const arrow = active ? (sort.direction === 'asc' ? '▲' : '▼') : '↕';
+  return (
+    // aria-sort talar om för skärmläsare hur kolumnen är sorterad
+    <th aria-sort={active ? (sort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}>
+      <button type="button" className="sort-button" onClick={() => onSort(sortKey)}>
+        {label}
+        <span className="sort-arrow" aria-hidden="true">{arrow}</span>
+      </button>
+    </th>
+  );
+}
+
 function App() {
   const [products, setProducts] = useState([]);
   const [status, setStatus] = useState('loading');
   const [error, setError] = useState('');
   const [category, setCategory] = useState(ALL);
   const [search, setSearch] = useState('');
+  const [sort, setSort] = useState({ key: null, direction: 'asc' });
   const [reloadKey, setReloadKey] = useState(0);
 
-  // Hämta produkterna när sidan laddas, och igen vid "Försök igen"
+  // Hämta produkterna när sidan laddas, och igen vid "Försök igen" eller nytt sökord
   useEffect(() => {
     let cancelled = false;
-
-    fetchProducts()
-      .then((data) => {
-        if (cancelled) return;
-        if (!Array.isArray(data)) {
-          throw new Error('API:t returnerade ett svar i ett oväntat format.');
-        }
-        setProducts(data);
-        setStatus(data.length === 0 ? 'empty' : 'success');
-      })
-      .catch((requestError) => {
-        if (cancelled) return;
-        setError(`Kunde inte hämta produkterna: ${requestError.message}`);
-        setStatus('error');
-      });
+    const term = search.trim();
+    const timer = setTimeout(() => {
+      fetchProducts(term)
+        .then((data) => {
+          if (cancelled) return;
+          if (!Array.isArray(data)) {
+            throw new Error('API:t returnerade ett svar i ett oväntat format.');
+          }
+          setProducts(data);
+          setStatus(data.length === 0 && !term ? 'empty' : 'success');
+        })
+        .catch((requestError) => {
+          if (cancelled) return;
+          setError(`Kunde inte hämta produkterna: ${requestError.message}`);
+          setStatus('error');
+        });
+    }, term ? SEARCH_DEBOUNCE_MS : 0);
 
     return () => {
       cancelled = true;
+      clearTimeout(timer);
     };
-  }, [reloadKey]);
+  }, [reloadKey, search]);
 
   function retry() {
     setStatus('loading');
@@ -60,7 +80,14 @@ function App() {
     [products]
   );
 
-  const visibleProducts = filterProducts(products, category, search, ALL);
+  const filteredProducts = category === ALL
+    ? products
+    : products.filter((product) => product.productCategory === category);
+  const visibleProducts = sortProducts(filteredProducts, sort);
+
+  function handleSort(key) {
+    setSort((current) => nextSort(current, key));
+  }
 
   return (
     <main>
@@ -111,12 +138,12 @@ function App() {
               <table className="products-table">
                 <thead>
                   <tr>
-                    <th>Artikelnummer</th>
-                    <th>Produkt</th>
+                    <SortableHeader label="Artikelnummer" sortKey="articleNumber" sort={sort} onSort={handleSort} />
+                    <SortableHeader label="Produkt" sortKey="articleName" sort={sort} onSort={handleSort} />
                     <th>Kategori</th>
                     <th>Enhet</th>
                     <th>Mängd</th>
-                    <th>Pris (SEK)</th>
+                    <SortableHeader label="Pris (SEK)" sortKey="priceSEK" sort={sort} onSort={handleSort} />
                   </tr>
                 </thead>
                 <tbody>

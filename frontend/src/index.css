@@ -271,6 +271,47 @@ code {
 
 .products-table th {
   color: var(--text-h);
+  white-space: nowrap;   /* rubrikerna bryts inte på två rader */
+}
+
+/* Sorterbara rubriker ser ut som de andra rubrikerna. Pilen och hover visar att de går att klicka på. */
+.products-table .sort-button,
+.products-table .sort-button:hover:not(:disabled) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0 0 0 -0.4rem;   /* texten linjerar med kolumnens innehåll trots padding */
+  padding: 0.2rem 0.4rem;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  font-weight: inherit;
+  filter: none;
+  transform: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.products-table .sort-button:hover:not(:disabled) {
+  background: var(--pattern-color);
+}
+
+.sort-arrow {
+  font-size: 0.75em;
+  opacity: 0.45;
+}
+
+/* Kolumnen som listan är sorterad efter: grön text och tydlig pil */
+.products-table th[aria-sort="ascending"] .sort-button,
+.products-table th[aria-sort="descending"] .sort-button {
+  color: var(--title-color);
+}
+
+.products-table th[aria-sort="ascending"] .sort-arrow,
+.products-table th[aria-sort="descending"] .sort-arrow {
+  opacity: 1;
 }
 
 .error-message {
