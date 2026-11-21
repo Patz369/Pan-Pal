@@ -46,12 +46,12 @@ class ProductServiceClientTest {
     void fetchesCatalogWithDecimalPriceAndPackageSize() {
         server.expect(requestTo("http://products/api/products")).andExpect(method(HttpMethod.GET))
                 .andRespond(withSuccess("""
-                        [{"articleNumber":"AVT-1","articleName":"Mjölk","unitType":"LITER",
+                        [{"articleNumber":"AVT-1","articleName":"Mjölk","unit":"L",
                           "unitQuantity":10,"priceSEK":120.50,"productCategory":"MEJERI"}]
                         """, MediaType.APPLICATION_JSON));
         var products = client.fetchProducts();
         assertThat(products).hasSize(1);
-        assertThat(products.getFirst().unitType()).isEqualTo("LITER");
+        assertThat(products.getFirst().unit()).isEqualTo("L");
         assertThat(products.getFirst().unitQuantity()).isEqualByComparingTo("10");
         assertThat(products.getFirst().priceSEK()).isEqualByComparingTo("120.50");
         server.verify();

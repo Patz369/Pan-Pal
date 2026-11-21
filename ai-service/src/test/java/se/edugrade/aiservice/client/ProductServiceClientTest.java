@@ -53,7 +53,7 @@ class ProductServiceClientTest {
                           "articleName": "Kycklingfilé",
                           "articleNumber": "AVT-0100",
                           "productCategory": "KYCKLING",
-                          "unitType": "KILOGRAM",
+                          "unit": "kg",
                           "unitQuantity": 10,
                           "priceSEK": 1290.00
                         }]
@@ -65,7 +65,7 @@ class ProductServiceClientTest {
         assertThat(products.get(0).articleName()).isEqualTo("Kycklingfilé");
         assertThat(products.get(0).articleNumber()).isEqualTo("AVT-0100");
         assertThat(products.get(0).productCategory()).isEqualTo("KYCKLING");
-        assertThat(products.get(0).unitType()).isEqualTo("KILOGRAM");
+        assertThat(products.get(0).unit()).isEqualTo("kg");
         server.verify();
     }
 

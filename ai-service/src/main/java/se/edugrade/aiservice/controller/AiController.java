@@ -70,21 +70,11 @@ public class AiController {
     private String buildProductList() {
         try {
             return productServiceClient.fetchProducts().stream()
-                    .map(p -> p.articleNumber() + ";" + p.articleName() + ";" + unitAbbreviation(p.unitType()))
+                    .map(p -> p.articleNumber() + ";" + p.articleName() + ";" + p.unit())
                     .collect(Collectors.joining("\n"));
         } catch (ProductServiceException e) {
             return "";
         }
-    }
-
-    //Gör listan kortare då man sparar tecken per artikel
-    private String unitAbbreviation(String unitType) {
-        return switch (unitType) {
-            case "KILOGRAM" -> "kg";
-            case "LITER" -> "L";
-            case "STYCK" -> "st";
-            default -> unitType;
-        };
     }
 
     /**

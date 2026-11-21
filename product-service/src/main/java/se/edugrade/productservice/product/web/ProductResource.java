@@ -1,7 +1,6 @@
 package se.edugrade.productservice.product.web;
 import se.edugrade.productservice.product.domain.Product;
 import se.edugrade.productservice.product.domain.ProductCategory;
-import se.edugrade.productservice.product.domain.UnitType;
 
 import java.math.BigDecimal;
 
@@ -9,7 +8,7 @@ public record ProductResource(
         String articleName,
         String articleNumber,
         String productCategory,
-        UnitType unitType,
+        String unit,
         BigDecimal unitQuantity,
         BigDecimal priceSEK
 ){
@@ -18,7 +17,7 @@ public record ProductResource(
                 product.getArticleName(),
                 product.getArticleNumber(),
                 product.getProductCategory().getDisplayName(),
-                product.getUnitType(),
+                product.getUnitType().getAbbreviation(),
                 product.getUnitQuantity(),
                 product.getPriceSEK()
         );
