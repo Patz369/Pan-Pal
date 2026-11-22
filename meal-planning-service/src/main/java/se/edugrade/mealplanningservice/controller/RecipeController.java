@@ -6,11 +6,7 @@ import org.springframework.web.bind.annotation.*;
 import se.edugrade.mealplanningservice.dto.RecipeResponse;
 import se.edugrade.mealplanningservice.dto.SaveRecipeRequest;
 import se.edugrade.mealplanningservice.service.RecipeService;
-import se.edugrade.mealplanningservice.service.RecipeSaveException;
 import jakarta.validation.Valid;
-import org.springframework.http.ProblemDetail;
-import org.springframework.web.bind.MethodArgumentNotValidException;
-
 import java.security.Principal;
 import java.util.List;
 
@@ -35,18 +31,4 @@ public class RecipeController {
         return ResponseEntity.ok(recipeService.getSavedRecipes(principal.getName()));
     }
 
-    @ExceptionHandler(RecipeSaveException.class)
-    public ProblemDetail handleSaveError(RecipeSaveException exception) {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(exception.getStatus(), exception.getMessage());
-        problem.setProperty("code", exception.getCode());
-        return problem;
-    }
-
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ProblemDetail handleValidationError(MethodArgumentNotValidException exception) {
-        String fields = exception.getBindingResult().getFieldErrors().stream()
-                .map(error -> error.getField()).distinct().sorted().collect(java.util.stream.Collectors.joining(", "));
-        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
-                "Receptet innehåller saknade eller ogiltiga uppgifter: " + fields + ". Receptet har inte sparats.");
-    }
 }
