@@ -29,6 +29,7 @@
 |---|---|---|---|
 | `VALIDATION_FAILED` | 400 | alla | Fält saknas eller är ogiltiga |
 | `INVALID_JSON` | 400 | alla | Anropet går inte att läsa som JSON |
+| `INVALID_PRODUCT_LIST` | 400 | product-service | Den uppladdade avtalslistan går inte att läsa |
 | `UNKNOWN_ARTICLE` | 422 | meal-planning-service | Artikeln finns inte i avtalslistan |
 | `UNIT_MISMATCH` | 422 | meal-planning-service | Fel enhet för artikeln |
 | `AI_INVALID_RECIPE` | 422 | ai-service | AI:ns svar är inget giltigt recept |

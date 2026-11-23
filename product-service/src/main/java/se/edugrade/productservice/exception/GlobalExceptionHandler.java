@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.access.AccessDeniedException;
+import se.edugrade.productservice.productimport.CsvParsingException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
@@ -26,4 +27,15 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         problem.setProperty("code", "INTERNAL_ERROR");
         return problem;
     }
+
+    // Den uppladdade avtalslistan gick inte att läsa. Den gamla listan är orörd
+    @ExceptionHandler(CsvParsingException.class)
+    public ProblemDetail handleInvalidProductList(CsvParsingException exception) {
+        log.warn("Ogiltig avtalslista: {}", exception.getMessage());
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
+                "Importen stoppades: " + exception.getMessage() + ". Listan är oförändrad.");
+        problem.setProperty("code", "INVALID_PRODUCT_LIST");
+        return problem;
+    }
+
 }

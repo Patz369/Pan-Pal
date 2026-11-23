@@ -1,0 +1,88 @@
+package se.edugrade.productservice.productimport;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.mock.web.MockMultipartFile;
+import se.edugrade.productservice.product.domain.Product;
+import se.edugrade.productservice.product.domain.ProductCategory;
+import se.edugrade.productservice.product.domain.UnitType;
+import se.edugrade.productservice.product.persistence.ProductRepository;
+
+import java.io.InputStream;
+import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+class ProductListImportServiceTest {
+
+    @Mock
+    private ProductImportService productImportService;
+
+    @Mock
+    private ProductRepository productRepository;
+
+    @InjectMocks
+    private ProductListImportService productListImportService;
+
+    @Test
+    @DisplayName("En giltig fil ersätter hela avtalslistan")
+    void replaceProductList_validFile_replacesProducts() {
+        when(productImportService.importProducts(any(InputStream.class)))
+                .thenReturn(List.of(createNotfars(), createKyckling()));
+
+        var result = productListImportService.replaceProductList(createFile("innehåll"));
+
+        assertThat(result.getImportedProducts()).isEqualTo(2);
+        verify(productRepository).deleteAllInBatch();
+        verify(productRepository).saveAll(anyList());
+    }
+
+    @Test
+    @DisplayName("En ogiltig fil tar inte bort den gamla listan")
+    void replaceProductList_invalidFile_keepsOldProducts() {
+        when(productImportService.importProducts(any(InputStream.class)))
+                .thenThrow(new CsvParsingException("rad 4 (AVT-0003): ogiltigt tal", null));
+
+        assertThatThrownBy(() -> productListImportService.replaceProductList(createFile("innehåll")))
+                .isInstanceOf(CsvParsingException.class);
+
+        verify(productRepository, never()).deleteAllInBatch();
+        verify(productRepository, never()).saveAll(anyList());
+    }
+
+    @Test
+    @DisplayName("En tom fil stoppas innan något läses")
+    void replaceProductList_emptyFile_throwsException() {
+        assertThatThrownBy(() -> productListImportService.replaceProductList(createFile("")))
+                .isInstanceOf(CsvParsingException.class)
+                .hasMessage("filen är tom");
+
+        verifyNoInteractions(productImportService, productRepository);
+    }
+
+    private MockMultipartFile createFile(String content) {
+        return new MockMultipartFile("file", "avtalslista.csv", "text/csv",
+                content.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private Product createNotfars() {
+        return new Product("Nötfärs 10 %, kyld", "AVT-0001", ProductCategory.NOTKOTT,
+                UnitType.KILOGRAM, new BigDecimal("10"), new BigDecimal("1040.00"));
+    }
+
+    private Product createKyckling() {
+        return new Product("Kycklingbröstfilé, kyld", "AVT-0013", ProductCategory.KYCKLING,
+                UnitType.KILOGRAM, new BigDecimal("10"), new BigDecimal("920.00"));
+    }
+}
