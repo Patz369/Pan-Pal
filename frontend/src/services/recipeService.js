@@ -41,8 +41,12 @@ export async function saveRecipe(recipe) {
   // Endpointen svarar 201 utan body.
 }
 
-export async function fetchSavedRecipes() {
-  const response = await fetch(RECIPE_URL, {
+// Utan sökord hämtas alla sparade recept, med sökord bara de vars namn matchar.
+export async function fetchSavedRecipes(search = '') {
+  const query = search.trim();
+  const url = query ? `${RECIPE_URL}?search=${encodeURIComponent(query)}` : RECIPE_URL;
+
+  const response = await fetch(url, {
     method: 'GET',
     headers: { ...(await authHeader()) },
   });
