@@ -60,6 +60,6 @@ class AiControllerTest {
 
         mockMvc.perform(get("/api/ai/contracts").with(jwt()))
                 .andExpect(status().isBadGateway())
-                .andExpect(jsonPath("$.error").value("Kunde inte hämta avtalslistan"));
+                .andExpect(jsonPath("$.code").value("PRODUCT_SERVICE_ERROR"));
     }
 }

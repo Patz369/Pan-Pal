@@ -90,18 +90,4 @@ public class AiController {
     public ResponseEntity<Map<String, String>> health() {
         return ResponseEntity.ok(Map.of("status", "UP", "service", "aiservice"));
     }
-
-    @ExceptionHandler(RecipeValidationException.class)
-    public ResponseEntity<Map<String, String>> handleRecipeValidationException(
-            RecipeValidationException exception) {
-        return ResponseEntity.badRequest()
-                .body(Map.of("error", exception.getMessage()));
-    }
-
-    @ExceptionHandler(ProductServiceException.class)
-    public ResponseEntity<Map<String, String>> handleProductServiceException(
-            ProductServiceException exception) {
-        return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
-                .body(Map.of("error", exception.getMessage()));
-    }
 }
