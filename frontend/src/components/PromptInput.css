@@ -9,63 +9,79 @@
 }
 
 .recipe-generation-pot {
+  --pot-lid-edge: 42.5%;
   position: relative;
   flex: none;
-  width: 34px;
-  height: 32px;
-  color: var(--title-color);
+  width: 3.75rem;
+  height: 2.25rem;
+}
+
+.recipe-generation-pot-body,
+.recipe-generation-pot-lid {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 1;
+  translate: 0 -50%;
 }
 
 .recipe-generation-pot-body {
-  position: absolute;
-  inset: 15px 5px 2px;
-  border: 2px solid currentColor;
-  border-radius: 2px 2px 7px 7px;
-  background: var(--pattern-color);
+  clip-path: inset(var(--pot-lid-edge) 0 0);
 }
 
-.recipe-generation-pot-body::before,
-.recipe-generation-pot-body::after {
-  content: '';
-  position: absolute;
-  top: 2px;
-  width: 5px;
-  border-top: 2px solid currentColor;
-  border-radius: 2px;
-}
-
-.recipe-generation-pot-body::before {
-  left: -7px;
-}
-
-.recipe-generation-pot-body::after {
-  right: -7px;
+.recipe-generation-pot-body img {
+  display: block;
+  width: 100%;
 }
 
 .recipe-generation-pot-lid {
-  position: absolute;
-  top: 11px;
-  left: 4px;
-  right: 4px;
-  height: 3px;
-  border-radius: 3px;
-  background: currentColor;
-}
-
-.recipe-generation-pot-lid::before {
-  content: '';
-  position: absolute;
-  bottom: 2px;
-  left: 9px;
-  width: 8px;
-  height: 4px;
-  border-radius: 3px 3px 0 0;
-  background: currentColor;
+  clip-path: inset(0 0 calc(100% - var(--pot-lid-edge)));
+  transform-origin: center var(--pot-lid-edge);
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .recipe-generation-pot {
+    animation: recipe-pot-rattle 0.85s ease-in-out infinite;
+  }
+
   .recipe-generation-pot-lid {
     animation: recipe-pot-lid-rattle 0.85s ease-in-out infinite;
+  }
+
+  .recipe-generation-pot-body::after {
+    content: '';
+    position: absolute;
+    top: 63%;
+    left: 42%;
+    width: 16%;
+    height: 11%;
+    background: radial-gradient(circle, transparent 0.1rem, #246419 0.11rem 0.17rem, transparent 0.19rem), #d3e8d0;
+    animation: recipe-pot-surprised-mouth 0.85s step-end infinite;
+  }
+}
+
+@keyframes recipe-pot-rattle {
+  0%, 75%, 100% {
+    transform: none;
+  }
+
+  20%, 55% {
+    transform: translateX(-1px) rotate(-4deg);
+  }
+
+  38% {
+    transform: translateX(1px) rotate(4deg);
+  }
+}
+
+@keyframes recipe-pot-surprised-mouth {
+  0%, 68%, 100% {
+    opacity: 0;
+  }
+
+  12% {
+    opacity: 1;
   }
 }
 
