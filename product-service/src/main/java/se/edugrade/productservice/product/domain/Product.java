@@ -1,5 +1,7 @@
 package se.edugrade.productservice.product.domain;
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.math.BigDecimal;
 
@@ -11,8 +13,10 @@ public class Product {
     private String articleName;
     private String articleNumber;
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
     private ProductCategory productCategory;
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
     private UnitType unitType;
     private BigDecimal unitQuantity;
     private BigDecimal priceSEK;
