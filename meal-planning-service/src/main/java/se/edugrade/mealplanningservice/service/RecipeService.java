@@ -112,6 +112,14 @@ public class RecipeService {
                 .map(this::toRecipeResponse).toList();
     }
 
+    public List<RecipeResponse> searchSavedRecipes(String createdBy, String search) {
+        if (search == null || search.isBlank()) {
+            return getSavedRecipes(createdBy);
+        }
+        return recipeRepository.findByStatusAndCreatedByAndNameContainingIgnoreCase(RecipeStatus.SAVED, createdBy, search.trim()).stream()
+                .map(this::toRecipeResponse).toList();
+    }
+
     private static boolean fitsDecimal(BigDecimal value, int integerDigits, int fractionDigits) {
         if (value == null) return false;
         BigDecimal normalized = value.stripTrailingZeros();

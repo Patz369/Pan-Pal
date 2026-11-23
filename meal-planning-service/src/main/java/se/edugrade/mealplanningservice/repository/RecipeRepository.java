@@ -9,4 +9,5 @@ import java.util.List;
 public interface RecipeRepository extends JpaRepository<Recipe, Long> {
 
     List<Recipe> findByStatusAndCreatedBy(RecipeStatus status, String createdBy);
+    List<Recipe> findByStatusAndCreatedByAndNameContainingIgnoreCase(RecipeStatus status, String createdBy, String name);
 }

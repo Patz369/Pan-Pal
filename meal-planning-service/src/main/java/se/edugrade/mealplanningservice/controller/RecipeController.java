@@ -31,4 +31,8 @@ public class RecipeController {
         return ResponseEntity.ok(recipeService.getSavedRecipes(principal.getName()));
     }
 
+    @GetMapping(params = "search")
+    public ResponseEntity<List<RecipeResponse>> searchSavedRecipes(@RequestParam(name = "search") String search, Principal principal) {
+        return ResponseEntity.ok(recipeService.searchSavedRecipes(principal.getName(), search));
+    }
 }
