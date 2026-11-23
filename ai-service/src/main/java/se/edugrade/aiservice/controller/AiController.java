@@ -14,7 +14,6 @@ import se.edugrade.aiservice.service.AiService;
 import se.edugrade.aiservice.service.RecipeValidationException;
 
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 @RestController
@@ -36,14 +35,14 @@ public class AiController {
     }
 
     @PostMapping("/recipes")
-    public ResponseEntity<List<RecipeDto>> recipes(@Valid @RequestBody ChatRequest request) {
+    public ResponseEntity<RecipeDto> recipes(@Valid @RequestBody ChatRequest request) {
         if (request.getMessage() == null || request.getMessage().isBlank()) {
             return ResponseEntity.badRequest().build();
         }
 
         request.setContext(withProductList(request.getContext()));
 
-        return ResponseEntity.ok(aiService.generateRecipes(request));
+        return ResponseEntity.ok(aiService.generateRecipe(request));
     }
     /*
      * CLOUD CODE
@@ -84,10 +83,5 @@ public class AiController {
     @GetMapping("/contracts")
     public ResponseEntity<List<ProductDto>> contracts() {
         return ResponseEntity.ok(productServiceClient.fetchProducts());
-    }
-
-    @GetMapping("/health")
-    public ResponseEntity<Map<String, String>> health() {
-        return ResponseEntity.ok(Map.of("status", "UP", "service", "aiservice"));
     }
 }

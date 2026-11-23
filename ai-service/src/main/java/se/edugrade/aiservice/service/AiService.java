@@ -132,9 +132,10 @@ public class AiService {
     }
 
     /**
-     * Ber AI:n att svara med recept-JSON och mappar svaret till typade DTO:er.
+     * Ber AI:n om ett recept som JSON och returnerar det validerat.
+     * Svaret följer docs/contracts: ett (1) Recipe, ingen lista.
      */
-    public List<RecipeDto> generateRecipes(ChatRequest request) {
+    public RecipeDto generateRecipe(ChatRequest request) {
         String userMessage = request.getMessage() == null ? "" : request.getMessage().trim();
         String promptText = userMessage;
 
@@ -172,6 +173,6 @@ public class AiService {
         RecipeDto recipe = recipes.get(0);
         recipeValidator.validate(recipe);
 
-        return List.of(recipe);
+        return recipe;
     }
 }
