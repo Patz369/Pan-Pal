@@ -1,0 +1,41 @@
+﻿<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pot Patrol – sparanimation</title>
+  <link rel="icon" href="./public/pot-patrol-polismossa.png">
+  <link rel="stylesheet" href="./src/index.css">
+  <link rel="stylesheet" href="./src/components/SaveRecipe.css">
+  <style>
+    main { max-width: 32rem; margin: 8vh auto; padding: 1rem; text-align: center; }
+    main h1 { font-size: 1.25rem; }
+    .recipe-save, .save-celebration { margin-inline: auto; text-align: center; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Pot Patrol – sparanimation</h1>
+    <div class="recipe-save">
+      <button type="button" id="replay">Spela upp igen</button>
+      <div id="celebration">
+            <div class="save-celebration" aria-hidden="true">
+              <img class="save-pot-lid" src="./public/pot-patrol-polismossa.png" alt="" />
+              <span class="save-pot-vegetable save-pot-carrot">🥕</span>
+              <span class="save-pot-vegetable save-pot-tomato">🍅</span>
+              <span class="save-pot-vegetable save-pot-broccoli">🥦</span>
+              <img class="save-pot-body" src="./public/pot-patrol-polismossa.png" alt="" />
+              <span class="save-pot-tongue"></span>
+            </div>
+        <p class="save-confirmation">✓ Recept sparat!</p>
+      </div>
+    </div>
+  </main>
+  <script>
+    const celebration = document.querySelector('#celebration');
+    document.querySelector('#replay').addEventListener('click', () => {
+      celebration.replaceChildren(...Array.from(celebration.children, child => child.cloneNode(true)));
+    });
+  </script>
+</body>
+</html>

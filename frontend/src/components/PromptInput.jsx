@@ -88,8 +88,10 @@ function PromptInput() {
           {isGenerating && (
             <p className="recipe-generation-status">
               <span className="recipe-generation-pot" aria-hidden="true">
-                <span className="recipe-generation-pot-lid" />
-                <span className="recipe-generation-pot-body" />
+                <img className="recipe-generation-pot-lid" src="/pot-patrol-polismossa.png" alt="" />
+                <span className="recipe-generation-pot-body">
+                  <img src="/pot-patrol-polismossa.png" alt="" />
+                </span>
               </span>
               Genererar receptförslag...
             </p>
