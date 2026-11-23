@@ -70,21 +70,11 @@ public class AiController {
     private String buildProductList() {
         try {
             return productServiceClient.fetchProducts().stream()
-                    .map(p -> p.articleNumber() + ";" + p.articleName() + ";" + unitAbbreviation(p.unitType()))
+                    .map(p -> p.articleNumber() + ";" + p.articleName() + ";" + p.unit())
                     .collect(Collectors.joining("\n"));
         } catch (ProductServiceException e) {
             return "";
         }
-    }
-
-    //Gör listan kortare då man sparar tecken per artikel
-    private String unitAbbreviation(String unitType) {
-        return switch (unitType) {
-            case "KILOGRAM" -> "kg";
-            case "LITER" -> "L";
-            case "STYCK" -> "st";
-            default -> unitType;
-        };
     }
 
     /**
@@ -99,19 +89,5 @@ public class AiController {
     @GetMapping("/health")
     public ResponseEntity<Map<String, String>> health() {
         return ResponseEntity.ok(Map.of("status", "UP", "service", "aiservice"));
-    }
-
-    @ExceptionHandler(RecipeValidationException.class)
-    public ResponseEntity<Map<String, String>> handleRecipeValidationException(
-            RecipeValidationException exception) {
-        return ResponseEntity.badRequest()
-                .body(Map.of("error", exception.getMessage()));
-    }
-
-    @ExceptionHandler(ProductServiceException.class)
-    public ResponseEntity<Map<String, String>> handleProductServiceException(
-            ProductServiceException exception) {
-        return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
-                .body(Map.of("error", exception.getMessage()));
     }
 }

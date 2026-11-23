@@ -145,7 +145,8 @@ class RecipeControllerTest {
                                  "ingredients":[{"articleNumber":"AVT-1","articleName":"Färs","unit":"kg"}]}
                                 """))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.detail").isNotEmpty());
+                .andExpect(jsonPath("$.detail").isNotEmpty())
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
 
         verifyNoInteractions(recipeService);
     }

@@ -155,7 +155,7 @@ function App() {
                       <td>{product.articleNumber}</td>
                       <td>{product.articleName}</td>
                       <td>{formatCategory(product.productCategory)}</td>
-                      <td>{product.unitType}</td>
+                      <td>{product.unit}</td>
                       <td>{product.unitQuantity}</td>
                       <td>{product.priceSEK}</td>
                     </tr>

@@ -44,7 +44,7 @@ public class ProductServiceTest {
         assertThat(resource.articleName()).isEqualTo("Nötfärs 10 %, kyld");
         assertThat(resource.articleNumber()).isEqualTo("AVT-0001");
         assertThat(resource.productCategory()).isEqualTo("Nötkött");
-        assertThat(resource.unitType()).isEqualTo(UnitType.KILOGRAM);
+        assertThat(resource.unit()).isEqualTo("kg");
         assertThat(resource.priceSEK()).isEqualByComparingTo("1040.00");
     }
 

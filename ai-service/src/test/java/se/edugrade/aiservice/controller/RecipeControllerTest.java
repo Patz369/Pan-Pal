@@ -3,11 +3,13 @@ package se.edugrade.aiservice.controller;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import se.edugrade.aiservice.client.ProductServiceClient;
 import se.edugrade.aiservice.dto.ChatRequest;
 import se.edugrade.aiservice.dto.RecipeDto;
 import se.edugrade.aiservice.dto.RecipeIngredientDto;
+import se.edugrade.aiservice.exception.GlobalExceptionHandler;
 import se.edugrade.aiservice.service.AiService;
 import se.edugrade.aiservice.service.RecipeValidationException;
 
@@ -31,6 +33,7 @@ class RecipeControllerTest {
     private final AiService aiService = mock(AiService.class);
     private final ProductServiceClient productServiceClient = mock(ProductServiceClient.class);
     private final AiController controller = new AiController(aiService, productServiceClient);
+    private final GlobalExceptionHandler handler = new GlobalExceptionHandler();
 
     @Test
     @DisplayName("POST /api/ai/recipes returnerar validerade recept")
@@ -64,12 +67,11 @@ class RecipeControllerTest {
     @Test
     @DisplayName("handleRecipeValidationException ger 400 med felmeddelandet")
     void handleRecipeValidationException_returns400() {
-        ResponseEntity<Map<String, String>> response =
-                controller.handleRecipeValidationException(
+        ProblemDetail response =
+                handler.handleRecipeValidationException(
                         new RecipeValidationException("Avtalslistan saknas"));
-
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
-        assertThat(response.getBody()).containsEntry("error", "Avtalslistan saknas");
+        assertThat(response.getProperties()).containsEntry("code", "AI_INVALID_RECIPE");
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY.value());
     }
 
     private RecipeDto recipe() {

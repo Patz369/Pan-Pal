@@ -21,7 +21,7 @@ class RecipeServiceTest {
     private final RecipeRepository repository = mock(RecipeRepository.class);
     private final ProductServiceClient client = mock(ProductServiceClient.class);
     private final RecipeService service = new RecipeService(repository, client);
-    private final ProductDto product = new ProductDto("AVT-0001", "Katalogens namn", "KILOGRAM",
+    private final ProductDto product = new ProductDto("AVT-0001", "Katalogens namn", "kg",
             new BigDecimal("10"), new BigDecimal("1040.00"));
 
     private SaveRecipeRequest request(String articleNumber, String unit) {
@@ -103,8 +103,8 @@ class RecipeServiceTest {
     @Test
     void missingPriceAndInvalidPackageSizeAreRejected() {
         for (ProductDto invalid : List.of(
-                new ProductDto("AVT-0001", "Namn", "KILOGRAM", BigDecimal.TEN, null),
-                new ProductDto("AVT-0001", "Namn", "KILOGRAM", BigDecimal.ZERO, BigDecimal.TEN))) {
+                new ProductDto("AVT-0001", "Namn", "kg", BigDecimal.TEN, null),
+                new ProductDto("AVT-0001", "Namn", "kg", BigDecimal.ZERO, BigDecimal.TEN))) {
             when(client.fetchProducts()).thenReturn(List.of(invalid));
             assertThatThrownBy(() -> service.saveRecipe(request("AVT-0001", "kg"), "Anna"))
                     .isInstanceOfSatisfying(RecipeSaveException.class,

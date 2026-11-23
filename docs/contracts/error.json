@@ -1,0 +1,7 @@
+{
+  "type": "about:blank",
+  "title": "Bad Gateway",
+  "status": 502,
+  "detail": "Kunde inte läsa avtalsprodukterna från product-service. Receptet har inte sparats.",
+  "code": "PRODUCT_SERVICE_ERROR"
+}
