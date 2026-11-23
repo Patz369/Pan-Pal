@@ -128,4 +128,30 @@ class RecipeServiceTest {
         assertThat(result.getFirst().getTotalCost()).isEqualByComparingTo("52.00"); // 1040 kr per 10 kg × 0,5 kg = 52,00 kr
         assertThat(result.getFirst().getIngredients()).hasSize(1);
     }
+
+    @Test
+    @DisplayName("Sökning skickar söktexten utan mellanslag till repository")
+    void searchSavedRecipes_trimsSearchText() {
+        var recipe = new Recipe("Kycklinggryta", 4, "Stek kycklingen.", List.of());
+        recipe.setStatus(RecipeStatus.SAVED);
+        when(repository.findByStatusAndCreatedByAndNameContainingIgnoreCase(RecipeStatus.SAVED, "Anna", "gryta"))
+                .thenReturn(List.of(recipe));
+
+        var result = service.searchSavedRecipes("Anna", "  gryta  ");
+
+        assertThat(result).hasSize(1);
+        assertThat(result.getFirst().getName()).isEqualTo("Kycklinggryta");
+    }
+
+    @Test
+    @DisplayName("Tom sökning returnerar alla sparade recept")
+    void searchSavedRecipes_blankSearch_returnsAllSavedRecipes() {
+        var recipe = new Recipe("Kycklinggryta", 4, "Stek kycklingen.", List.of());
+        recipe.setStatus(RecipeStatus.SAVED);
+        when(repository.findByStatusAndCreatedBy(RecipeStatus.SAVED, "Anna")).thenReturn(List.of(recipe));
+
+        var result = service.searchSavedRecipes("Anna", "   ");
+
+        assertThat(result).hasSize(1);
+    }
 }

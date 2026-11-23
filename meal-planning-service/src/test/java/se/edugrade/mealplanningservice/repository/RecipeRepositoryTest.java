@@ -110,6 +110,43 @@ class RecipeRepositoryTest {
         assertThat(found.getFirst().getName()).isEqualTo("Köttfärssås");
     }
 
+    @Test
+    @DisplayName("Sökning hittar recept på del av namnet oavsett stora och små bokstäver")
+    void findByNameContaining_findsPartOfNameIgnoringCase() {
+        var kottfarssas = new Recipe("Köttfärssås", 8, "Bryn färsen och låt såsen puttra.", List.of(createNotfars()));
+        kottfarssas.setStatus(RecipeStatus.SAVED);
+        kottfarssas.setCreatedBy("Anna");
+        var kycklinggryta = new Recipe("Kycklinggryta", 4, "Stek kycklingen.", List.of(createKyckling()));
+        kycklinggryta.setStatus(RecipeStatus.SAVED);
+        kycklinggryta.setCreatedBy("Anna");
+        entityManager.persist(kottfarssas);
+        entityManager.persist(kycklinggryta);
+        entityManager.flush();
+        entityManager.clear();
+
+        var found = recipeRepository.findByStatusAndCreatedByAndNameContainingIgnoreCase(
+                RecipeStatus.SAVED, "Anna", "FÄRS");
+
+        assertThat(found).hasSize(1);
+        assertThat(found.getFirst().getName()).isEqualTo("Köttfärssås");
+    }
+
+    @Test
+    @DisplayName("Sökning hittar inte andra användares recept")
+    void findByNameContaining_doesNotFindOtherUsersRecipes() {
+        var ericsRecipe = new Recipe("Köttfärssås", 8, "Bryn färsen och låt såsen puttra.", List.of(createNotfars()));
+        ericsRecipe.setStatus(RecipeStatus.SAVED);
+        ericsRecipe.setCreatedBy("Eric");
+        entityManager.persist(ericsRecipe);
+        entityManager.flush();
+        entityManager.clear();
+
+        var found = recipeRepository.findByStatusAndCreatedByAndNameContainingIgnoreCase(
+                RecipeStatus.SAVED, "Anna", "färs");
+
+        assertThat(found).isEmpty();
+    }
+
     private RecipeIngredient createNotfars() {
         return new RecipeIngredient("AVT-0001", "Nötfärs 10 %, kyld",
                 new BigDecimal("2.5"), "kg", new BigDecimal("10"), new BigDecimal("1040.00"));
