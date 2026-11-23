@@ -36,20 +36,19 @@ class RecipeControllerTest {
     private final GlobalExceptionHandler handler = new GlobalExceptionHandler();
 
     @Test
-    @DisplayName("POST /api/ai/recipes returnerar validerade recept")
-    void recipes_returnsValidatedRecipes() {
+    @DisplayName("POST /api/ai/recipes returnerar ett validerat recept")
+    void recipes_returnsValidatedRecipe() {
         when(productServiceClient.fetchProducts()).thenReturn(List.of());
-        when(aiService.generateRecipes(any())).thenReturn(List.of(recipe()));
+        when(aiService.generateRecipe(any())).thenReturn(recipe());
 
         ChatRequest request = new ChatRequest();
         request.setMessage("Ge mig ett recept på köttfärssås");
 
-        ResponseEntity<List<RecipeDto>> response = controller.recipes(request);
+        ResponseEntity<RecipeDto> response = controller.recipes(request);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).hasSize(1);
-        assertThat(response.getBody().getFirst().name()).isEqualTo("Köttfärssås");
-        assertThat(response.getBody().getFirst().ingredients().getFirst().articleNumber())
+        assertThat(response.getBody().name()).isEqualTo("Köttfärssås");
+        assertThat(response.getBody().ingredients().getFirst().articleNumber())
                 .isEqualTo("AVT-0001");
     }
 
@@ -59,7 +58,7 @@ class RecipeControllerTest {
         ChatRequest request = new ChatRequest();
         request.setMessage("   ");
 
-        ResponseEntity<List<RecipeDto>> response = controller.recipes(request);
+        ResponseEntity<RecipeDto> response = controller.recipes(request);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
     }

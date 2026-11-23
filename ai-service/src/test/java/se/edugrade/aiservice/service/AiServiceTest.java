@@ -96,8 +96,8 @@ class AiServiceTest {
     }
 
     @Test
-    @DisplayName("generateRecipes parsar och validerar ett enskilt receptobjekt")
-    void generateRecipes_parsesSingleRecipeObject() {
+    @DisplayName("generateRecipe parsar och validerar ett enskilt receptobjekt")
+    void generateRecipe_parsesSingleRecipeObject() {
         String json = """
                 {
                   "name": "Köttfärssås",
@@ -131,16 +131,15 @@ class AiServiceTest {
         request.setMessage("Ge mig recept");
         request.setContext("AVT-0001 Nötfärs 10 %, kyld");
 
-        List<RecipeDto> recipes = aiService.generateRecipes(request);
+        RecipeDto recipe = aiService.generateRecipe(request);
 
-        assertThat(recipes).hasSize(1);
-        assertThat(recipes.get(0).name()).isEqualTo("Köttfärssås");
-        assertThat(recipes.get(0).ingredients().get(0).articleNumber()).isEqualTo("AVT-0001");
+        assertThat(recipe.name()).isEqualTo("Köttfärssås");
+        assertThat(recipe.ingredients().get(0).articleNumber()).isEqualTo("AVT-0001");
     }
 
     @Test
-    @DisplayName("generateRecipes kastar AI:ns felmeddelande när svaret är ett error-objekt")
-    void generateRecipes_errorObject_throwsWithAiMessage() {
+    @DisplayName("generateRecipe kastar AI:ns felmeddelande när svaret är ett error-objekt")
+    void generateRecipe_errorObject_throwsWithAiMessage() {
         String json = """
                 { "error": "Avtalslistan saknas i underlaget." }
                 """;
@@ -161,7 +160,7 @@ class AiServiceTest {
         ChatRequest request = new ChatRequest();
         request.setMessage("Ge mig recept");
 
-        assertThatThrownBy(() -> aiService.generateRecipes(request))
+        assertThatThrownBy(() -> aiService.generateRecipe(request))
                 .isInstanceOf(RecipeValidationException.class)
                 .hasMessageContaining("Avtalslistan saknas");
     }

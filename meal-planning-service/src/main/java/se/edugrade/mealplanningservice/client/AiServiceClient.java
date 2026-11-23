@@ -21,14 +21,21 @@ public class AiServiceClient {
         this.restClient = builder.baseUrl(baseUrl).build();
     }
 
+    // POST /api/ai/recipes tar emot { "message" } och svarar med ett Recipe
     public AiRecipeResponse generateRecipe(String preferences, int portions) {
         return restClient.post()
-                .uri("/api/ai/recipe")
+                .uri("/api/ai/recipes")
                 .headers(headers -> headers.setBearerAuth(currentAccessToken()))
                 .contentType(MediaType.APPLICATION_JSON)
-                .body(Map.of("preferences", preferences, "portions", portions))
+                .body(Map.of("message", message(preferences, portions)))
                 .retrieve()
                 .body(AiRecipeResponse.class);
+    }
+
+    // Samma format som frontendens buildPrompt, så att AI:n får likadana önskemål
+    private static String message(String preferences, int portions) {
+        String wish = preferences == null ? "" : preferences.trim();
+        return wish + "\nAntal portioner: " + portions;
     }
 
     private String currentAccessToken() {

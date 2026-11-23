@@ -1,0 +1,13 @@
+{
+  "name": "Köttfärssås",
+  "portions": 4,
+  "instructions": "1. Fräs löken. 2. Bryn färsen. 3. Låt sjuda i 20 minuter.",
+  "ingredients": [
+    {
+      "articleNumber": "AVT-0001",
+      "articleName": "Nötfärs 10 %, kyld",
+      "amount": 0.5,
+      "unit": "kg"
+    }
+  ]
+}
