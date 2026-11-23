@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import ProductListImport from './components/ProductListImport';
 import PromptInput from './components/PromptInput';
 import SavedRecipes from './components/SavedRecipes';
 import ThemeToggle from './components/ThemeToggle';
@@ -99,6 +100,7 @@ function App() {
 
       <section className="products-section" aria-labelledby="products-heading">
         <h2 id="products-heading">Tillgängliga produkter</h2>
+        <ProductListImport onImported={retry} />
 
         {status === 'loading' && <p role="status">Hämtar produkterna…</p>}
         {status === 'empty' && <p role="status">Det finns inga produkter i avtalslistan.</p>}
