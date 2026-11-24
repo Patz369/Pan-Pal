@@ -103,123 +103,136 @@ Databasportarna 3307 och 3308 används när du ansluter från exempelvis Intelli
 
 ## Driftsättning på Railway
 
-Systemet driftsätts som ett Railway-projekt där varje del är en egen tjänst. Alla kodtjänster kopplas till **samma GitHub-repo** och pekar på sin egen mapp med inställningen **Root Directory**. Railway bygger då varje tjänst med `Dockerfile` i tjänstens mapp.
+Hela systemet körs som ett Railway-projekt med en tjänst per del. Alla kodtjänster kopplas till samma GitHub-repo och pekar på sin egen mapp med **Root Directory**. Railway bygger då `Dockerfile` i den mappen. `compose.yaml` används inte på Railway.
 
-### Det som redan är förberett i repot
+![Railway-projektet med alla tjänster](docs/images/example.png)
 
-| Förberedelse | Varför |
-| --- | --- |
-| `Dockerfile` i varje tjänsts mapp | Railway hittar och bygger den automatiskt utifrån Root Directory |
-| `server.port: ${PORT:…}` i alla tre Spring Boot-tjänster | Tjänsterna lyssnar på den port Railway anger |
-| `GET /api/health` i alla tre Spring Boot-tjänster | Railway använder den för att avgöra när en ny version är redo |
-| Frontend byggs med `npm run build` och serveras med nginx | Produktionsbygge i stället för Vites utvecklingsserver |
-| Backend-adresser i frontend via `VITE_AI_SERVICE_URL` och `VITE_PRODUCT_SERVICE_URL` | Inga hårdkodade `localhost`-adresser i produktion |
+### Tjänster
 
-### Tjänster i Railway-projektet
+| Tjänst | Källa | Root Directory | Target port (Networking) |
+| --- | --- | --- | --- |
+| `MySQL` | Database → MySQL | – | – |
+| `keycloak` | GitHub-repot | `/keycloak` | `8080` |
+| `product-service` | GitHub-repot | `/product-service` | `8080` |
+| `ai-service` | GitHub-repot | `/ai-service` | `8080` |
+| `meal-planning-service` | GitHub-repot | `/meal-planning-service` | `8080` |
+| `frontend` | GitHub-repot | `/frontend` | `80` |
 
-| Tjänst | Källa | Root Directory | Watch Paths | Publik domän | Healthcheck Path |
-| --- | --- | --- | --- | --- | --- |
-| `product-db` | MySQL-mall | – | – | Nej | – |
-| `meal-planning-db` | MySQL-mall | – | – | Nej | – |
-| `product-service` | GitHub-repot | `/product-service` | `/product-service/**` | Ja | `/api/health` |
-| `ai-service` | GitHub-repot | `/ai-service` | `/ai-service/**` | Ja | `/api/health` |
-| `meal-planning-service` | GitHub-repot | `/meal-planning-service` | `/meal-planning-service/**` | Nej, tills frontend anropar den | `/api/health` |
-| `frontend` | GitHub-repot | `/frontend` | `/frontend/**` | Ja | `/` |
+Döp tjänsterna exakt som i tabellen. Referenser som `${{MySQL.MYSQLHOST}}` använder tjänstens namn. Skapa kodtjänsterna med **Empty Service** och koppla repot under **Settings → Source**, så byggs inget förrän Root Directory är satt. Sätt gärna **Watch Paths**, t.ex. `/product-service/**`, så byggs bara den tjänst som ändrats.
 
-Ge tjänsterna exakt de namn som står i tabellen. Referensvariablerna nedan använder namnen, till exempel `${{product-db.MYSQLHOST}}`.
+![+ Create: Empty Service för kodtjänsterna, Database för MySQL](docs/images/create.png)
 
-**Watch Paths** gör att en ändring i en mapp bara bygger om den tjänsten. Utan dem byggs alla tjänster om vid varje push.
-
-**Publik domän** behövs bara för det som webbläsaren anropar direkt. Övriga tjänster nås via Railways privata nätverk och ska inte exponeras mot internet.
+![Settings → Source: repot, Root Directory och branch för en tjänst](docs/images/microservice_setup.png)
 
 ### Steg för steg
 
-1. Skapa ett nytt projekt i Railway.
-2. Lägg till två databaser via **New → Database → MySQL** och döp dem till `product-db` och `meal-planning-db`.
-3. Lägg till varje kodtjänst via **New → GitHub Repo** och välj repot. Öppna tjänsten, döp om den enligt tabellen och ange **Root Directory** och **Watch Paths** under **Settings**.
-4. Fyll i miljövariablerna enligt nästa avsnitt under respektive tjänsts **Variables**.
-5. Skapa publika domäner under **Settings → Networking → Generate Domain** för de tjänster som ska vara publika.
-6. Ange **Healthcheck Path** under **Settings** för varje kodtjänst.
-7. Driftsätt i ordningen `product-service` → `ai-service` → `meal-planning-service` → `frontend`. Frontend sist, eftersom den behöver de publika adresserna när den byggs.
+1. Skapa `MySQL` och de fem kodtjänsterna enligt tabellen.
+2. Fyll i variablerna som **inte** är publika adresser och driftsätt. Det gör inget om något kraschar första gången.
+3. Klicka **Settings → Networking → Generate Domain** på keycloak, frontend och de tre backendtjänsterna.
+4. Fyll i variablerna med de publika adresserna och driftsätt igen. Frontend måste byggas om när en `VITE_`-variabel ändras.
 
-### Miljövariabler per tjänst
+![Settings → Networking: Generate Domain och target port](docs/images/networking.png)
 
-Railway-syntaxen `${{tjänst.VARIABEL}}` hämtar värdet från en annan tjänst i projektet. Kontrollera variabelnamnen för MySQL under databastjänstens **Variables** när den har skapats. Namnen nedan är Railways standard.
+Variablerna klistras enklast in via **Variables → RAW Editor**. `<keycloak-domän>` osv. nedan är adresserna från steg 3, utan avslutande `/`.
+
+![Variables: Raw Editor för att klistra in alla variabler på en gång](docs/images/env_raw.png)
+
+### Miljövariabler
+
+**MySQL**: skapas automatiskt av Railway. Fyll inte i dem själv.
+
+| Variabel | Förklaring |
+| --- | --- |
+| `MYSQL_DATABASE` | Standarddatabasen som Railway skapar |
+| `MYSQL_ROOT_PASSWORD` | Lösenord för root, genererat av Railway |
+| `MYSQL_URL` | Färdig anslutningsadress byggd av variablerna nedan |
+| `MYSQLDATABASE` | Samma som `MYSQL_DATABASE` |
+| `MYSQLHOST` | Databasens interna adress i Railways privata nätverk |
+| `MYSQLPASSWORD` | Samma som `MYSQL_ROOT_PASSWORD` |
+| `MYSQLPORT` | Databasens port, `3306` |
+| `MYSQLUSER` | Databasanvändaren, `root` |
+
+**keycloak**
+
+| Variabel | Förklaring |
+| --- | --- |
+| `KC_BOOTSTRAP_ADMIN_USERNAME` | Användarnamn för Keycloaks adminkonsol |
+| `KC_BOOTSTRAP_ADMIN_PASSWORD` | Lösenord för adminkonsolen. Välj ett starkt, adressen är publik. |
+| `KC_PROXY_HEADERS` | `xforwarded`, eftersom Railway ligger framför Keycloak som proxy |
+| `DEMO_USER_PASSWORD` | Lösenord för användaren `demo` i realm-filen |
+| `KC_HOSTNAME` | `https://<keycloak-domän>`, Keycloaks egen publika adress |
+| `FRONTEND_URL` | `https://<frontend-domän>`, tillåten redirect-adress för inloggningen |
 
 **product-service**
 
-| Variabel | Värde |
+| Variabel | Förklaring |
 | --- | --- |
-| `PORT` | `8080` |
-| `SPRING_PROFILES_ACTIVE` | `prod` |
-| `SPRING_DATASOURCE_URL` | `jdbc:mysql://${{product-db.MYSQLHOST}}:${{product-db.MYSQLPORT}}/${{product-db.MYSQLDATABASE}}` |
-| `SPRING_DATASOURCE_USERNAME` | `${{product-db.MYSQLUSER}}` |
-| `SPRING_DATASOURCE_PASSWORD` | `${{product-db.MYSQLPASSWORD}}` |
-| `SPRING_JPA_HIBERNATE_DDL_AUTO` | `update` |
-
-`SPRING_PROFILES_ACTIVE=prod` gör att profilen `local`, med datasource mot `localhost`, inte aktiveras.
+| `PORT` | `8080`, porten tjänsten lyssnar på |
+| `SPRING_DATASOURCE_URL` | `jdbc:mysql://${{MySQL.MYSQLHOST}}:${{MySQL.MYSQLPORT}}/product_db?createDatabaseIfNotExist=true`. Databasen skapas automatiskt. |
+| `SPRING_DATASOURCE_USERNAME` | `${{MySQL.MYSQLUSER}}`, hämtas från MySQL-tjänsten |
+| `SPRING_DATASOURCE_PASSWORD` | `${{MySQL.MYSQLPASSWORD}}`, hämtas från MySQL-tjänsten |
+| `SPRING_JPA_HIBERNATE_DDL_AUTO` | `update`, så att tabellerna skapas vid start |
+| `KEYCLOAK_ISSUER_URI` | `https://<keycloak-domän>/realms/meal-planner`. Måste matcha `iss` i token exakt. |
+| `KEYCLOAK_JWK_SET_URI` | `https://<keycloak-domän>/realms/meal-planner/protocol/openid-connect/certs`, Keycloaks publika nycklar |
+| `APP_CORS_ALLOWED_ORIGINS` | `https://<frontend-domän>`, den adress webbläsaren får anropa från |
 
 **ai-service**
 
-| Variabel | Värde |
+| Variabel | Förklaring |
 | --- | --- |
 | `PORT` | `8080` |
-| `OPENROUTER_API_KEY` | Gruppens produktionsnyckel. Skriv in den direkt i Railway och dela den aldrig på annat sätt. |
-| `PRODUCT_SERVICE_URL` | `http://${{product-service.RAILWAY_PRIVATE_DOMAIN}}:8080` |
-| `OPENROUTER_REFERER` | `https://${{frontend.RAILWAY_PUBLIC_DOMAIN}}` |
-
-Övriga AI-inställningar har standardvärden i `ai-service/src/main/resources/application.yml`.
+| `OPENROUTER_API_KEY` | Nyckeln till OpenRouter. Skrivs bara in här, aldrig i repot. |
+| `PRODUCT_SERVICE_URL` | `http://${{product-service.RAILWAY_PRIVATE_DOMAIN}}:8080`, intern adress till product-service |
+| `KEYCLOAK_ISSUER_URI` | Som för product-service |
+| `KEYCLOAK_JWK_SET_URI` | Som för product-service |
+| `APP_CORS_ALLOWED_ORIGINS` | Som för product-service |
 
 **meal-planning-service**
 
-| Variabel | Värde |
+| Variabel | Förklaring |
 | --- | --- |
 | `PORT` | `8080` |
-| `SPRING_DATASOURCE_URL` | `jdbc:mysql://${{meal-planning-db.MYSQLHOST}}:${{meal-planning-db.MYSQLPORT}}/${{meal-planning-db.MYSQLDATABASE}}` |
-| `SPRING_DATASOURCE_USERNAME` | `${{meal-planning-db.MYSQLUSER}}` |
-| `SPRING_DATASOURCE_PASSWORD` | `${{meal-planning-db.MYSQLPASSWORD}}` |
+| `SPRING_DATASOURCE_URL` | Som för product-service, men med databasnamnet `meal_planning_db` |
+| `SPRING_DATASOURCE_USERNAME` | `${{MySQL.MYSQLUSER}}` |
+| `SPRING_DATASOURCE_PASSWORD` | `${{MySQL.MYSQLPASSWORD}}` |
 | `SPRING_JPA_HIBERNATE_DDL_AUTO` | `update` |
-| `AI_BASEURL` | `http://${{ai-service.RAILWAY_PRIVATE_DOMAIN}}:8080` |
+| `PRODUCT_SERVICE_URL` | `http://${{product-service.RAILWAY_PRIVATE_DOMAIN}}:8080`, intern adress till product-service |
+| `AI_BASEURL` | `http://${{ai-service.RAILWAY_PRIVATE_DOMAIN}}:8080`, intern adress till ai-service |
+| `KEYCLOAK_ISSUER_URI` | Som för product-service |
+| `KEYCLOAK_JWK_SET_URI` | Som för product-service |
+| `APP_CORS_ALLOWED_ORIGINS` | Som för product-service |
 
-**frontend**
+**frontend**: bakas in när frontend byggs. Lägg aldrig hemligheter här, de hamnar i webbläsaren.
 
-| Variabel | Värde |
+| Variabel | Förklaring |
 | --- | --- |
-| `PORT` | `80` |
-| `VITE_AI_SERVICE_URL` | `https://${{ai-service.RAILWAY_PUBLIC_DOMAIN}}` |
-| `VITE_PRODUCT_SERVICE_URL` | `https://${{product-service.RAILWAY_PUBLIC_DOMAIN}}` |
-
-`PORT` är `80` för frontend eftersom nginx lyssnar på port 80 i containern.
-
-### Viktigt att veta
-
-- **Frontendens adresser bakas in när den byggs.** `VITE_`-variablerna läses vid `npm run build` och skickas in via `ARG` i `frontend/Dockerfile`. Ändras en adress måste frontend **driftsättas om**. En omstart räcker inte. Lägg aldrig hemligheter i `VITE_`-variabler, eftersom de hamnar i webbläsaren.
-- **Privat nätverk bara mellan tjänster.** `…railway.internal`-adresserna fungerar mellan tjänsterna i projektet men inte från webbläsaren. Internt anropas tjänsterna på port 8080 och med `http`. Publikt nås de med `https` utan portnummer.
-- **CORS är öppet tills säkerheten är på plats.** ai-service tillåter i dag alla ursprung (`@CrossOrigin(origins = "*")`). Det ska begränsas till frontendens publika domän i samband med säkerhetsuppgiften, eftersom varje anrop till ai-service förbrukar OpenRouter-krediter.
-- **Keycloak driftsätts separat.** Den lokala konfigurationen kör `start-dev` med H2 och HTTP och är inte avsedd för produktion. Se [Keycloak-guiden](keycloak/README.md). Vid driftsättning ändras issuer till Keycloaks publika adress, och frontendens redirect-adresser och web origins måste uppdateras till frontendens publika domän.
-- **Kostnad.** Railway debiterar efter hur länge tjänsterna körs. Stäng av tjänsterna när de inte används.
-- **Omstart vid fel.** Sätt **Restart Policy** till *On Failure* under **Settings**, motsvarande `restart: on-failure` i `compose.yaml`.
+| `VITE_KEYCLOAK_URL` | `https://<keycloak-domän>` |
+| `VITE_PRODUCT_SERVICE_URL` | `https://<product-service-domän>` |
+| `VITE_AI_SERVICE_URL` | `https://<ai-service-domän>` |
+| `VITE_MEAL_PLANNING_SERVICE_URL` | `https://<meal-planning-service-domän>` |
 
 ### Kontrollera driftsättningen
 
-```powershell
-curl.exe https://<product-service-domän>/api/health
-curl.exe https://<product-service-domän>/api/products
-curl.exe https://<ai-service-domän>/api/health
-```
+1. `https://<keycloak-domän>/realms/meal-planner` svarar med JSON.
+2. `https://<tjänst-domän>/api/health` svarar `{"status":"UP","service":"<tjänstens namn>"}` för de tre backendtjänsterna.
+3. Frontendens adress visar Keycloaks inloggning. Logga in som `demo`.
 
-Öppna sedan frontendens publika domän, klicka på **Visa avtalsprodukter** och skicka ett meddelande i textrutan.
+### Vanliga fel
 
-### Vanliga fel vid driftsättning
-
-| Symptom | Trolig orsak |
+| Symptom | Orsak |
 | --- | --- |
-| Bygget hittar ingen `Dockerfile` | Root Directory saknas eller är fel |
-| *Application failed to respond* eller 502 | `PORT` stämmer inte med porten tjänsten lyssnar på |
-| Frontend anropar `localhost` | `VITE_`-variablerna saknades när frontend byggdes. Fyll i dem och driftsätt om frontend. |
-| `Communications link failure` i loggen | Datasource-variablerna pekar fel, eller databasen var inte redo. Kontrollera variablerna och starta om. |
-| AI:n svarar att avtalslistan saknas | `PRODUCT_SERVICE_URL` i ai-service pekar fel, eller product-service körs inte |
-| CORS-fel i webbläsarens konsol | Tjänsten tillåter inte frontendens publika domän |
+| *Railpack could not determine how to build the app* | Root Directory saknas |
+| *Application failed to respond* | Fel target port under Networking |
+| Frontend skickar till `localhost` vid inloggning | `VITE_`-variablerna saknades när frontend byggdes. Fyll i dem och driftsätt om. |
+| 401 trots inloggning | `KEYCLOAK_ISSUER_URI` matchar inte Keycloaks publika adress |
+| CORS-fel i webbläsaren | `APP_CORS_ALLOWED_ORIGINS` saknas eller slutar med `/` |
+| Användare skapade i Keycloaks konsol är borta | Keycloak sparar i containern. En ny deploy nollställer allt utom realm-filen och `demo`. |
+
+### Stänga av
+
+Gör **Remove** på den aktiva deploymenten under **Deployments** för varje tjänst. Tjänsten, variablerna och domänerna finns kvar, och **Redeploy** startar den igen. Stäng av **Auto deploys** under **Settings → Source** om tjänsterna inte ska startas av en merge till `main`.
+
+![Deployments: Remove stoppar den körande deploymenten, Redeploy startar den igen](docs/images/remove.png)
 
 ## När du arbetar vidare
 
