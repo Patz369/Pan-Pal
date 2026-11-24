@@ -1,15 +1,20 @@
 .recipe-card-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 1rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: clamp(0.5rem, 2vw, 1rem);
 }
 
-.recipe-save {
-  margin-left: auto;
-  max-width: 100%;
-  text-align: right;
+.recipe-card-header h2 {
+  overflow-wrap: anywhere;
+}
+
+.recipe-save-status {
+  text-align: center;
+}
+
+.recipe-save-status .save-celebration {
+  margin-inline: auto;
 }
 
 .recipe-save button {
@@ -28,7 +33,7 @@
 .recipe-save button:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
 .recipe-save button:disabled { cursor: default; opacity: 0.7; }
 .recipe-save button:focus-visible { outline: 2px solid var(--title-color); outline-offset: 2px; }
-.recipe-save .error-message { max-width: 24rem; margin-top: 0.5rem; text-align: left; color: var(--text-h); }
+.recipe-save .error-message { max-width: 24rem; margin: 0.5rem auto 0; color: var(--text-h); }
 .save-progress, .save-confirmation { margin-top: 0.5rem; }
 .save-confirmation { color: var(--text-h); font-weight: 600; animation: saved-ta-da 3s ease-out both; }
 
@@ -149,6 +154,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .recipe-save-status .save-celebration { display: none; }
   .save-pot-lid, .save-confirmation { animation: none; }
   .save-pot-vegetable, .save-pot-tongue, .save-celebration::after { display: none; }
 }

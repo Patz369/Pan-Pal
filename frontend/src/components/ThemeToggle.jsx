@@ -55,7 +55,6 @@ function ThemeToggle() {
         </span>
       </span>
       <span className="visually-hidden">Switch theme, current: </span>
-      <span className="theme-toggle__text">{isDark ? 'Dark mode' : 'Light mode'}</span>
     </button>
   );
 }
