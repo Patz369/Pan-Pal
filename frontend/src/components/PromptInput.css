@@ -1,0 +1,100 @@
+.recipe-generation-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0;
+  text-align: center;
+  color: var(--text-h);
+}
+
+.recipe-generation-pot {
+  --pot-lid-edge: 42.5%;
+  position: relative;
+  flex: none;
+  width: 3.75rem;
+  height: 2.25rem;
+}
+
+.recipe-generation-pot-body,
+.recipe-generation-pot-lid {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 1;
+  translate: 0 -50%;
+}
+
+.recipe-generation-pot-body {
+  clip-path: inset(var(--pot-lid-edge) 0 0);
+}
+
+.recipe-generation-pot-body img {
+  display: block;
+  width: 100%;
+}
+
+.recipe-generation-pot-lid {
+  clip-path: inset(0 0 calc(100% - var(--pot-lid-edge)));
+  transform-origin: center var(--pot-lid-edge);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .recipe-generation-pot {
+    animation: recipe-pot-rattle 0.85s ease-in-out infinite;
+  }
+
+  .recipe-generation-pot-lid {
+    animation: recipe-pot-lid-rattle 0.85s ease-in-out infinite;
+  }
+
+  .recipe-generation-pot-body::after {
+    content: '';
+    position: absolute;
+    top: 63%;
+    left: 42%;
+    width: 16%;
+    height: 11%;
+    background: radial-gradient(circle, transparent 0.1rem, #246419 0.11rem 0.17rem, transparent 0.19rem), #d3e8d0;
+    animation: recipe-pot-surprised-mouth 0.85s step-end infinite;
+  }
+}
+
+@keyframes recipe-pot-rattle {
+  0%, 75%, 100% {
+    transform: none;
+  }
+
+  20%, 55% {
+    transform: translateX(-1px) rotate(-4deg);
+  }
+
+  38% {
+    transform: translateX(1px) rotate(4deg);
+  }
+}
+
+@keyframes recipe-pot-surprised-mouth {
+  0%, 68%, 100% {
+    opacity: 0;
+  }
+
+  12% {
+    opacity: 1;
+  }
+}
+
+@keyframes recipe-pot-lid-rattle {
+  0%, 75%, 100% {
+    transform: translateY(0) rotate(0);
+  }
+
+  20%, 55% {
+    transform: translateY(-3px) rotate(-13deg);
+  }
+
+  38% {
+    transform: translateY(-2px) rotate(13deg);
+  }
+}

@@ -183,6 +183,10 @@ code {
 .products-section button {
   display: block;
   margin: 1rem auto;
+}
+
+.products-section button,
+.prompt-form button {
   padding: 0.65rem 1.25rem;
   border: 1px solid var(--title-depth);
   border-radius: 6px;
@@ -194,17 +198,20 @@ code {
   transition: transform 0.15s ease, filter 0.15s ease;
 }
 
-.products-section button:hover:not(:disabled) {
+.products-section button:hover:not(:disabled),
+.prompt-form button:hover:not(:disabled) {
   filter: brightness(1.08);
   transform: translateY(-1px);
 }
 
-.products-section button:focus-visible {
+.products-section button:focus-visible,
+.prompt-form button:focus-visible {
   outline: 2px solid var(--title-color);
   outline-offset: 2px;
 }
 
-.products-section button:disabled {
+.products-section button:disabled,
+.prompt-form button:disabled {
   cursor: wait;
   opacity: 0.7;
 }
@@ -230,6 +237,21 @@ code {
 }
 
 .category-filter select:focus-visible {
+  outline: 2px solid var(--title-color);
+  outline-offset: 2px;
+}
+
+.category-filter input {
+  min-width: 14rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--title-depth);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text-h);
+  font: inherit;
+}
+
+.category-filter input:focus-visible {
   outline: 2px solid var(--title-color);
   outline-offset: 2px;
 }

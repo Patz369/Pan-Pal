@@ -48,17 +48,17 @@ public class AiServiceClientTest {
         var server = MockRestServiceServer.bindTo(builder).build();
         var client = new AiServiceClient(builder, BASE_URL);
 
-        server.expect(requestTo(BASE_URL + "/api/ai/recipe"))
+        server.expect(requestTo(BASE_URL + "/api/ai/recipes"))
                 .andExpect(header(HttpHeaders.AUTHORIZATION, "Bearer user-access-token"))
                 .andExpect(method(HttpMethod.POST))
-                .andExpect(jsonPath("$.preferences").value("köttfärssås"))
-                .andExpect(jsonPath("$.portions").value(8))
+                .andExpect(jsonPath("$.message").value("köttfärssås\nAntal portioner: 8"))
                 .andRespond(withSuccess("""
                         {
                           "name": "Köttfärssås",
                           "portions": 8,
+                          "instructions": "1. Bryn färsen.",
                           "ingredients": [
-                            { "articleNumber": "AVT-0001", "amount": 2.5 }
+                            { "articleNumber": "AVT-0001", "articleName": "Nötfärs 10 %, kyld", "amount": 2.5, "unit": "kg" }
                           ]
                         }
                         """, MediaType.APPLICATION_JSON));
@@ -67,9 +67,12 @@ public class AiServiceClientTest {
 
         assertThat(result.name()).isEqualTo("Köttfärssås");
         assertThat(result.portions()).isEqualTo(8);
+        assertThat(result.instructions()).isEqualTo("1. Bryn färsen.");
         assertThat(result.ingredients()).hasSize(1);
         assertThat(result.ingredients().getFirst().articleNumber()).isEqualTo("AVT-0001");
+        assertThat(result.ingredients().getFirst().articleName()).isEqualTo("Nötfärs 10 %, kyld");
         assertThat(result.ingredients().getFirst().amount()).isEqualByComparingTo("2.5");
+        assertThat(result.ingredients().getFirst().unit()).isEqualTo("kg");
         server.verify();
     }
 
@@ -79,7 +82,7 @@ public class AiServiceClientTest {
         var server = MockRestServiceServer.bindTo(builder).build();
         var client = new AiServiceClient(builder, BASE_URL);
         for (String token : java.util.List.of("first-user", "second-user")) {
-            server.expect(requestTo(BASE_URL + "/api/ai/recipe"))
+            server.expect(requestTo(BASE_URL + "/api/ai/recipes"))
                     .andExpect(header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
                     .andRespond(withSuccess("""
                             {"name":"Test recipe","portions":2,"ingredients":[]}
@@ -110,7 +113,7 @@ public class AiServiceClientTest {
         var server = MockRestServiceServer.bindTo(builder).build();
         var client = new AiServiceClient(builder, BASE_URL);
 
-        server.expect(requestTo(BASE_URL + "/api/ai/recipe"))
+        server.expect(requestTo(BASE_URL + "/api/ai/recipes"))
                 .andRespond(withServerError());
 
         assertThatThrownBy(() -> client.generateRecipe("köttfärssås", 8))

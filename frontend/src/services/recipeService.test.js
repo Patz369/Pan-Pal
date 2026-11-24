@@ -69,6 +69,32 @@ describe('fetchSavedRecipes', () => {
     expect(recipes).toHaveLength(1);
   });
 
+  it('skickar sökordet som query-parameter', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify([]), { status: 200 })
+    );
+
+    await fetchSavedRecipes('  färs  ');
+
+    expect(fetchMock).toHaveBeenCalledWith('http://localhost:8081/api/recipes?search=f%C3%A4rs', {
+      method: 'GET',
+      headers: { Authorization: 'Bearer test-token' },
+    });
+  });
+
+  it('hämtar alla sparade recept när sökordet är tomt', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify([]), { status: 200 })
+    );
+
+    await fetchSavedRecipes('   ');
+
+    expect(fetchMock).toHaveBeenCalledWith('http://localhost:8081/api/recipes', {
+      method: 'GET',
+      headers: { Authorization: 'Bearer test-token' },
+    });
+  });
+
   it('kastar fel vid felstatus', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('', { status: 500 }));
     await expect(fetchSavedRecipes()).rejects.toThrow('500');

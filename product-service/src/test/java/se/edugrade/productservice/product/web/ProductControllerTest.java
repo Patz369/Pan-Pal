@@ -10,7 +10,6 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import se.edugrade.productservice.product.application.ProductService;
 import se.edugrade.productservice.product.domain.ProductCategory;
-import se.edugrade.productservice.product.domain.UnitType;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -36,7 +35,7 @@ public class ProductControllerTest {
     void getAll_return200WithProducts() throws Exception {
         ProductResource resource = new ProductResource(
                 "Nötfärs 10 %, kyld", "AVT-0001",
-                ProductCategory.NOTKOTT.getDisplayName(), UnitType.KILOGRAM,
+                ProductCategory.NOTKOTT.getDisplayName(), "kg",
                 new BigDecimal("10"), new BigDecimal("1040.00"));
         when(productService.findAll()).thenReturn(List.of(resource));
 
@@ -46,7 +45,7 @@ public class ProductControllerTest {
                 .andExpect(jsonPath("$[0].articleName").value("Nötfärs 10 %, kyld"))
                 .andExpect(jsonPath("$[0].articleNumber").value("AVT-0001"))
                 .andExpect(jsonPath("$[0].productCategory").value("Nötkött"))
-                .andExpect(jsonPath("$[0].unitType").value("KILOGRAM"));
+                .andExpect(jsonPath("$[0].unit").value("kg"));
     }
 
     @Test
@@ -64,7 +63,7 @@ public class ProductControllerTest {
     void getAll_withSearch_returnsMatches() throws Exception {
         ProductResource resource = new ProductResource(
                 "Nötfärs 10 %, kyld", "AVT-0001",
-                ProductCategory.NOTKOTT.getDisplayName(), UnitType.KILOGRAM,
+                ProductCategory.NOTKOTT.getDisplayName(), "kg",
                 new BigDecimal("10"), new BigDecimal("1040.00"));
         when(productService.search("nöt")).thenReturn(List.of(resource));
 
@@ -90,7 +89,7 @@ public class ProductControllerTest {
     void getAll_blankSearch_returnsAll() throws Exception {
         ProductResource resource = new ProductResource(
                 "Nötfärs 10 %, kyld", "AVT-0001",
-                ProductCategory.NOTKOTT.getDisplayName(), UnitType.KILOGRAM,
+                ProductCategory.NOTKOTT.getDisplayName(), "kg",
                 new BigDecimal("10"), new BigDecimal("1040.00"));
         when(productService.search("")).thenReturn(List.of(resource));
 
@@ -104,7 +103,7 @@ public class ProductControllerTest {
     void getAll_withExactArticleNumber_returnsMatch() throws Exception {
         ProductResource resource = new ProductResource(
                 "Nötfärs 10 %, kyld", "AVT-0001",
-                ProductCategory.NOTKOTT.getDisplayName(), UnitType.KILOGRAM,
+                ProductCategory.NOTKOTT.getDisplayName(), "kg",
                 new BigDecimal("10"), new BigDecimal("1040.00"));
         when(productService.search("AVT-0001")).thenReturn(List.of(resource));
 

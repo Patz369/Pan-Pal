@@ -1,0 +1,166 @@
+.recipe-search-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 1rem 0;
+}
+
+.recipe-search-art {
+  width: 190px;
+  height: auto;
+  overflow: visible;
+}
+
+.recipe-search-text {
+  margin: 0;
+  color: var(--text-h);
+  font-weight: 500;
+}
+
+/* Receptkorten */
+.search-card rect {
+  fill: var(--bg);
+  stroke: var(--border);
+  stroke-width: 2;
+}
+
+.search-card-back {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: rotate(-8deg);
+}
+
+.search-card-back rect {
+  fill: var(--code-bg);
+}
+
+.search-card-title {
+  stroke: var(--title-color);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.search-card-line {
+  stroke: var(--border);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+/* Förstoringsglaset */
+.search-magnifier {
+  transform: translate(62px, 40px);
+}
+
+.search-magnifier-lens {
+  fill: var(--accent-bg);
+  stroke: var(--accent);
+  stroke-width: 4.5;
+}
+
+.search-magnifier-handle {
+  stroke: var(--text-h);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.search-magnifier-shine {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+
+.search-sparkle {
+  fill: var(--title-color);
+  opacity: 0;
+}
+
+.recipe-search-dots span {
+  opacity: 0.2;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .search-magnifier {
+    animation: magnifier-hunt 2.6s ease-in-out infinite;
+  }
+
+  .search-magnifier-wobble {
+    animation: magnifier-wobble 0.65s ease-in-out infinite alternate;
+  }
+
+  .search-card-front {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: card-wiggle 2.6s ease-in-out infinite;
+  }
+
+  .search-card-line {
+    animation: line-found 2.6s ease-in-out infinite;
+  }
+
+  .search-card-line-2 { animation-delay: 0.65s; }
+  .search-card-line-3 { animation-delay: 1.3s; }
+  .search-card-line-4 { animation-delay: 1.95s; }
+
+  .search-sparkle {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: sparkle-pop 2.6s ease-in-out infinite;
+  }
+
+  .search-sparkle-2 { animation-delay: 0.9s; }
+  .search-sparkle-3 { animation-delay: 1.7s; }
+
+  .recipe-search-dots span {
+    animation: dot-blink 1.2s ease-in-out infinite;
+  }
+
+  .recipe-search-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .recipe-search-dots span:nth-child(3) { animation-delay: 0.4s; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .search-sparkle,
+  .recipe-search-dots span {
+    opacity: 1;
+  }
+}
+
+/* Glaset sveper fram och tillbaka över kortet, rad för rad */
+@keyframes magnifier-hunt {
+  0%   { transform: translate(60px, 36px); }
+  25%  { transform: translate(92px, 46px); }
+  50%  { transform: translate(64px, 56px); }
+  75%  { transform: translate(90px, 66px); }
+  100% { transform: translate(60px, 36px); }
+}
+
+@keyframes magnifier-wobble {
+  from { transform: rotate(-8deg) scale(1); }
+  to   { transform: rotate(8deg) scale(1.08); }
+}
+
+@keyframes card-wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  30%      { transform: rotate(1.5deg); }
+  60%      { transform: rotate(-1.5deg); }
+}
+
+/* Raden lyser upp när glaset passerar */
+@keyframes line-found {
+  0%, 15%, 40%, 100% { stroke: var(--border); }
+  25%                { stroke: var(--accent-border); }
+}
+
+@keyframes sparkle-pop {
+  0%, 55%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); }
+  70%           { opacity: 1; transform: scale(1.15) rotate(25deg); }
+  85%           { opacity: 0.6; transform: scale(0.9) rotate(45deg); }
+}
+
+@keyframes dot-blink {
+  0%, 100% { opacity: 0.2; }
+  50%      { opacity: 1; }
+}

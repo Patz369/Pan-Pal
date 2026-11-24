@@ -5,14 +5,14 @@ import java.math.BigDecimal;
 /**
  * Speglar svaret från product-service GET /api/products.
  *
- * productCategory och unitType kommer som enum-namn, till exempel
- * "KYCKLING" och "KILOGRAM".
+ * productCategory kommer som visningsnamn, till exempel "Kyckling",
+ * och unit som förkortning: "kg", "L" eller "st".
  */
 public record ProductDto(
         String articleName,
         String articleNumber,
         String productCategory,
-        String unitType,
+        String unit,
         BigDecimal unitQuantity,
         BigDecimal priceSEK
 ) {

@@ -110,11 +110,15 @@ public class ProductImportService {
                     products.add(product);
 
                 } catch (IllegalArgumentException e) {
-                    // Fångar även NumberFormatException
+                    // Fångar även NumberFormatException.
+                    // +1 för rubrikraden, så att numret stämmer med radnumret i Excel.
+                    String reason = e instanceof NumberFormatException
+                            ? "ogiltigt tal"
+                            : e.getMessage();
                     throw new CsvParsingException(
-                            "Row " + record.getRecordNumber()
-                                    + " (article " + articleNumber + "): "
-                                    + e.getMessage(),
+                            "rad " + (record.getRecordNumber() + 1)
+                                    + " (" + articleNumber + "): "
+                                    + reason,
                             e
                     );
                 }
@@ -122,7 +126,7 @@ public class ProductImportService {
 
             if (products.isEmpty()) {
                 throw new CsvParsingException(
-                        "CSV file contains no products",
+                        "inga produkter i filen",
                         null
                 );
             }
@@ -131,7 +135,7 @@ public class ProductImportService {
 
         } catch (IOException e) {
             throw new CsvParsingException(
-                    "Failed to parse CSV",
+                    "filen är inte en giltig CSV",
                     e
             );
         }
@@ -154,7 +158,7 @@ public class ProductImportService {
 
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException(
-                    "Missing value in column '" + column + "'"
+                    "'" + column + "' saknas"
             );
         }
 

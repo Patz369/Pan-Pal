@@ -145,7 +145,8 @@ class RecipeControllerTest {
                                  "ingredients":[{"articleNumber":"AVT-1","articleName":"Färs","unit":"kg"}]}
                                 """))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.detail").isNotEmpty());
+                .andExpect(jsonPath("$.detail").isNotEmpty())
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
 
         verifyNoInteractions(recipeService);
     }
@@ -198,6 +199,28 @@ class RecipeControllerTest {
     @DisplayName("GET /api/recipes utan inloggning returnerar 401")
     void getSavedRecipes_withoutToken_returns401() throws Exception {
         mockMvc.perform(get("/api/recipes"))
+                .andExpect(status().isUnauthorized());
+
+        verifyNoInteractions(recipeService);
+    }
+
+    @Test
+    @DisplayName("GET /api/recipes?search= returnerar 200 med matchande recept")
+    void searchSavedRecipes_returns200() throws Exception {
+        var response = new RecipeResponse(1L, "Kycklinggryta", 4, "Stek kycklingen.",
+                new BigDecimal("52.00"), new BigDecimal("13.00"), List.of());
+        when(recipeService.searchSavedRecipes("Anna", "gryta")).thenReturn(List.of(response));
+
+        mockMvc.perform(get("/api/recipes").param("search", "gryta")
+                        .with(jwt().jwt(token -> token.subject("Anna"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].name").value("Kycklinggryta"));
+    }
+
+    @Test
+    @DisplayName("GET /api/recipes?search= utan inloggning returnerar 401")
+    void searchSavedRecipes_withoutToken_returns401() throws Exception {
+        mockMvc.perform(get("/api/recipes").param("search", "gryta"))
                 .andExpect(status().isUnauthorized());
 
         verifyNoInteractions(recipeService);
