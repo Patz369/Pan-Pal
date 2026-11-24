@@ -1,0 +1,68 @@
+.recipe-details {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 1.5rem;
+  margin-top: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.recipe-details h3,
+.recipe-details h4 {
+  margin: 0 0 0.65rem;
+  color: var(--text-h);
+  font-size: 1rem;
+}
+
+.recipe-ingredients,
+.recipe-steps {
+  margin: 0;
+}
+
+.recipe-ingredients {
+  display: grid;
+  grid-template-columns: fit-content(40%) minmax(0, 1fr);
+  column-gap: 0.65rem;
+  list-style: none;
+  padding: 0;
+}
+
+.recipe-ingredients li {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: baseline;
+  padding-block: 0.3rem;
+}
+
+.recipe-ingredients li + li {
+  border-top: 1px solid var(--border);
+}
+
+.recipe-ingredients li span:first-child {
+  color: var(--text-h);
+  font-weight: 600;
+}
+
+.recipe-steps {
+  padding-inline-start: 1.65rem;
+}
+
+.recipe-steps li {
+  padding-inline-start: 0.3rem;
+  white-space: pre-line;
+}
+
+.recipe-steps li + li {
+  margin-top: 0.7rem;
+}
+
+.recipe-steps li::marker {
+  color: var(--title-color);
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .recipe-details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

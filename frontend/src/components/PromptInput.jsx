@@ -7,7 +7,7 @@ import './PromptInput.css';
 const MIN_PORTIONS = 1;
 const MAX_PORTIONS = 1000;
 
-function PromptInput() {
+function PromptInput({ inspirationVisit }) {
   const [wish, setWish] = useState('');
   const [preferences, setPreferences] = useState([]);
   const [portions, setPortions] = useState(4);
@@ -58,32 +58,32 @@ function PromptInput() {
         />
 
         <fieldset className="diet-preferences">
-          <legend>Kostpreferenser</legend>
-          {DIET_PREFERENCES.map((preference) => (
-            <label key={preference}>
-              <input
-                type="checkbox"
-                checked={preferences.includes(preference)}
-                onChange={() => togglePreference(preference)}
-              />
-              {preference.charAt(0).toUpperCase() + preference.slice(1)}
-            </label>
-          ))}
+          <legend>Kostpreferenser och portioner</legend>
+          <div className="diet-options">
+            {DIET_PREFERENCES.map((preference) => (
+              <label key={preference}>
+                <input
+                  type="checkbox"
+                  checked={preferences.includes(preference)}
+                  onChange={() => togglePreference(preference)}
+                />
+                {preference.charAt(0).toUpperCase() + preference.slice(1)}
+              </label>
+            ))}
+          </div>
+          <div className="portions-field">
+            <label htmlFor="portions">Antal portioner</label>
+            <input
+              id="portions"
+              type="number"
+              min={MIN_PORTIONS}
+              max={MAX_PORTIONS}
+              value={portions}
+              onChange={handlePortionsChange}
+            />
+          </div>
         </fieldset>
-
-        <div className="portions-field">
-          <label htmlFor="portions">Antal portioner</label>
-          <input
-            id="portions"
-            type="number"
-            min={MIN_PORTIONS}
-            max={MAX_PORTIONS}
-            value={portions}
-            onChange={handlePortionsChange}
-          />
-        </div>
-
-        <button type="submit" disabled={isGenerating}>Hämta inspiration</button>
+        <button className="prompt-submit" type="submit" disabled={isGenerating}>Hämta inspiration</button>
         <div role="status">
           {isGenerating && (
             <p className="recipe-generation-status">
@@ -99,7 +99,7 @@ function PromptInput() {
           {errorMessage && <p>{errorMessage}</p>}
         </div>
       </form>
-      <AiReply text={reply} />
+      <AiReply text={reply} inspirationVisit={inspirationVisit} />
     </>
   );
 }

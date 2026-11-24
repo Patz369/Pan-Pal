@@ -155,6 +155,71 @@ p {
   margin: 0;
 }
 
+.app-header {
+  border-bottom: 1px solid var(--border);
+  padding: 1rem 1rem 0;
+}
+
+.app-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.app-controls .theme-toggle,
+.app-controls .user-menu {
+  position: static;
+}
+
+.app-logo {
+  display: block;
+  width: 6.5rem;
+  height: 3.5rem;
+  margin: 0.5rem auto 0;
+  object-fit: cover;
+  object-position: center 54%;
+}
+
+.app-logo + h1 {
+  margin: 0.35rem 0 0.75rem;
+  line-height: 1.1;
+}
+
+.app-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 0.75rem;
+}
+
+.app-nav a {
+  padding: 0.65rem 0.45rem;
+  border-bottom: 3px solid transparent;
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.app-nav a:hover,
+.app-nav a[aria-current='page'] {
+  color: var(--text-h);
+}
+
+.app-nav a[aria-current='page'] {
+  border-bottom-color: var(--title-color);
+}
+
+.app-nav a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.app-content {
+  padding: 2rem 0;
+}
+
 code,
 .counter {
   font-family: var(--mono);
@@ -172,7 +237,7 @@ code {
 
 .products-section {
   width: min(100% - 2rem, 70rem);
-  margin: 2rem auto;
+  margin: 0 auto;
   text-align: left;
 }
 
@@ -337,19 +402,32 @@ code {
   box-sizing: border-box;
 }
 
-.prompt-form textarea {
-  text-align: left;
+.prompt-form textarea,
+.saved-recipes-search input {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text-h);
+  font: inherit;
 }
 
-.prompt-form button {
-  align-self: center;
+.prompt-form textarea:focus-visible,
+.saved-recipes-search input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.prompt-form textarea {
+  text-align: left;
+  resize: vertical;
 }
 
 .diet-preferences {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem 1.25rem;
+  min-width: 0;
   margin: 0;
   padding: 0.75rem 1rem;
   border: 1px solid var(--border);
@@ -360,44 +438,69 @@ code {
   padding: 0 0.25rem;
 }
 
-.diet-preferences label {
+.diet-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1.25rem;
+}
+
+.diet-options label {
   display: flex;
   align-items: center;
   gap: 0.35rem;
   cursor: pointer;
 }
 
+.prompt-submit {
+  align-self: center;
+}
+
 .portions-field {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
+  gap: 0.5rem 0.75rem;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.9rem;
 }
 
 .portions-field input {
-  width: 6rem;
-  padding: 0.3rem 0.5rem;
+  width: 5rem;
+  box-sizing: border-box;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--code-bg);
+  color: var(--text-h);
   font: inherit;
 }
 
+.portions-field input:focus-visible {
+  outline: 2px solid var(--title-color);
+  outline-offset: 2px;
+}
+
 .ai-reply {
-  max-width: 40rem;
-  width: 100%;
-  margin: 2rem auto;        /* luft mot formuläret och avtalsprodukterna */
-  padding: 1rem;
+  width: min(100% - 2rem, 38rem);
+  margin: 2rem auto;
+  padding: clamp(1rem, 4vw, 1.75rem);
   box-sizing: border-box;
   text-align: left;
   border: 1px solid var(--border);
   border-radius: 8px;
 }
 
-.ai-reply-text {
-  white-space: pre-wrap;    /* behåll radbrytningar när svaret inte är JSON */
+.ai-reply .recipe-save {
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
 }
 
-.ai-reply ul,
-.ai-reply ol {
-  padding-left: 1.25rem;
+.ai-reply-text {
+  white-space: pre-wrap;    /* behåll radbrytningar när svaret inte är JSON */
 }
 
 .ai-reply small {
