@@ -124,7 +124,6 @@ function App() {
                     <SortableHeader label="Artikelnummer" sortKey="articleNumber" sort={sort} onSort={handleSort} />
                     <SortableHeader label="Produkt" sortKey="articleName" sort={sort} onSort={handleSort} />
                     <th>Kategori</th>
-                    <th>Enhet</th>
                     <th>Mängd</th>
                     <SortableHeader label="Pris (SEK)" sortKey="priceSEK" sort={sort} onSort={handleSort} />
                   </tr>
@@ -135,7 +134,6 @@ function App() {
                       <td>{product.articleNumber}</td>
                       <td>{product.articleName}</td>
                       <td>{formatCategory(product.productCategory)}</td>
-                      <td>{product.unitType}</td>
                       <td>{product.unitQuantity}</td>
                       <td>{product.priceSEK}</td>
                     </tr>
