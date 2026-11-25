@@ -1,0 +1,17 @@
+{
+  "status": "PARTIAL",
+  "perPortion": {
+    "energyKcal": {"value": 213, "complete": true},
+    "proteinG": {"value": null, "complete": false},
+    "carbohydratesG": {"value": 0.0, "complete": true},
+    "fatG": {"value": 12.5, "complete": true}
+  },
+  "ingredientIssues": [
+    {
+      "ingredientNumber": 1,
+      "articleNumber": "AVT-0001",
+      "reason": "MISSING_NUTRIENT_VALUES",
+      "missingNutrients": ["proteinG"]
+    }
+  ]
+}

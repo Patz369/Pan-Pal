@@ -36,4 +36,10 @@ describe('sendPrompt', () => {
 
     await expect(sendPrompt('test')).rejects.toThrow('400');
   });
+
+  it('förmedlar instruktionen att ladda upp en avtalslista', async () => {
+    const problem = { code: 'PRODUCT_LIST_REQUIRED', detail: 'Ladda upp en avtalslista i Produktlista först.' };
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json(problem, { status: 409 }));
+    await expect(sendPrompt('Gör en gryta')).rejects.toMatchObject({ code: problem.code, message: problem.detail });
+  });
 });

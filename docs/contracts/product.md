@@ -8,9 +8,9 @@
 | Tjänst | Endpoint | Läser |
 |---|---|---|
 | product-service | `GET /api/products`, `GET /api/products?search=` | Skickar alla fält |
-| ai-service | anropar `GET /api/products` | Alla fält |
-| meal-planning-service | anropar `GET /api/products` | Alla utom `productCategory` |
-| frontend | anropar `GET /api/products` | Alla fält |
+| ai-service | anropar `GET /api/products` | De sex ursprungliga produktfälten |
+| meal-planning-service | anropar `GET /api/products` | Artikelnummer, namn, enhet, förpackningsmängd, pris och `nutritionEstimate` |
+| frontend | anropar `GET /api/products` | Befintliga produktfält och `allergens`. Receptvyerna använder allergenuppgifterna när både artikelnummer och produktnamn stämmer. |
 
 ## Fält
 
@@ -22,6 +22,22 @@
 | `unit` | string | ja | Exakt ett av `"kg"`, `"L"`, `"st"` |
 | `unitQuantity` | number | ja | Förpackningens mängd i `unit`, större än 0 |
 | `priceSEK` | number | ja | Pris per förpackning i SEK, minst 0, två decimaler |
+| `nutritionEstimate` | object | nej | Projektets uppskattade demodata. Fältet utelämnas om uppgiften saknas eller artikeln är en förbrukningsvara. |
+| `allergens` | object | ja | Allergenuppgifter från projektets avtalslista. |
+
+### Näringsvärden och allergener
+
+`nutritionEstimate` har `basis` (`per_100_g`, `per_100_ml` eller `per_piece`) och fyra numeriska värden: `energyKcal` i kcal samt `proteinG`, `carbohydratesG` och `fatG` i gram. Alla fyra gäller angiven mängdgrund. Värdena är minst noll och får ha högst sex heltalssiffror och sex decimaler. Mängdgrunden kan skilja sig från produktens försäljningsenhet och bevaras vid importen.
+
+`allergens` har en `status` och två listor med svenska kategorinamn, `contains` och `mayContain`. `DECLARED` betyder att projektets data anger ingredienser eller möjliga spår i respektive lista. `NONE_DECLARED` betyder att inga EU-14 framgår av projektets ingrediensdata. `UNKNOWN` betyder att uppgiften är okänd. `NOT_FOOD` gäller förbrukningsvaror. De tre senare statusarna har tomma listor. Uppgifterna bygger på projektets demodata.
+
+### Import
+
+Importen läser kolumnerna `Näringsvärden (fiktiva uppskattningar)` och `Allergener (EU 14, utifrån projektets ingrediensdata)` efter rubrik. Äldre filer utan kolumnerna accepteras med okända uppgifter. En ifylld näringscell för en livsmedelsartikel ska vara ett JSON-objekt med de fem fälten ovan. En förbrukningsvara kan ha `Ej livsmedel` eller tomt näringsfält. En ogiltig uppladdning ger `400 INVALID_PRODUCT_LIST` innan katalogen ersätts.
+
+En ny produktdatabas börjar tom. Ladda upp en CSV via **Produktlista** i appen (`POST /api/products/import`). En uppladdad lista sparas i produktdatabasen och finns kvar efter omstart. `GET /api/products` returnerar `[]` när katalogen är tom. Receptfunktioner som behöver katalogen svarar då med [`409 PRODUCT_LIST_REQUIRED`](error.md).
+
+Dubbla artikelnummer avvisas före katalogbytet, även om stora och små bokstäver skiljer sig.
 
 ## Regler
 

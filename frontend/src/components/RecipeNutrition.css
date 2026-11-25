@@ -1,0 +1,59 @@
+.recipe-nutrition {
+  margin-top: 0.6rem;
+}
+
+.recipe-nutrition-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.3rem;
+}
+
+.recipe-nutrition-heading > :is(h3, h4) {
+  margin: 0;
+  color: var(--text-h);
+  font-size: 0.9rem;
+}
+
+.recipe-nutrition p {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.recipe-nutrients {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.9rem;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.recipe-nutrients dd {
+  margin: 0;
+  color: var(--text-h);
+  font-weight: 600;
+}
+
+.recipe-nutrients .recipe-nutrient-partial {
+  color: var(--text);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.recipe-nutrition-info {
+  display: grid;
+  place-items: center;
+  inline-size: 1.55rem;
+  block-size: 1.55rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: light-dark(#7d5608, #f3cd63);
+  cursor: pointer;
+}
+
+.recipe-nutrition-issue {
+  display: block;
+  margin-top: 0.2rem;
+}

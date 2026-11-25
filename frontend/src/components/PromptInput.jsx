@@ -39,7 +39,8 @@ function PromptInput({ inspirationVisit }) {
       const data = await sendPrompt(buildPrompt({ wish, preferences, portions }));
       setReply(data.response);
     } catch (error) {
-      setErrorMessage(`Kunde inte nå AI-tjänsten: ${error.message}`);
+      const showDetail = error.code === 'PRODUCT_LIST_REQUIRED' || error.code === 'AI_INPUT_TOO_LARGE';
+      setErrorMessage(showDetail ? error.message : `Kunde inte nå AI-tjänsten: ${error.message}`);
     } finally {
       setIsGenerating(false);
     }

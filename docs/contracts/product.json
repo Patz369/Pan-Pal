@@ -4,5 +4,17 @@
   "productCategory": "Nötkött",
   "unit": "kg",
   "unitQuantity": 10,
-  "priceSEK": 1040.00
+  "priceSEK": 1040.00,
+  "nutritionEstimate": {
+    "basis": "per_100_g",
+    "energyKcal": 170,
+    "proteinG": 20,
+    "carbohydratesG": 0,
+    "fatG": 10
+  },
+  "allergens": {
+    "status": "NONE_DECLARED",
+    "contains": [],
+    "mayContain": []
+  }
 }

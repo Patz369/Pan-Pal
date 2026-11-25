@@ -38,7 +38,7 @@
   border-top: 1px solid var(--border);
 }
 
-.recipe-ingredients li span:first-child {
+.recipe-ingredients li > span:first-child {
   color: var(--text-h);
   font-weight: 600;
 }

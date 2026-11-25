@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { fetchSavedRecipes } from '../services/recipeService';
+import { useAllergenCatalog } from '../hooks/useAllergenCatalog';
 import SavedRecipeCard from './SavedRecipeCard';
 import RecipeSearchLoader from './RecipeSearchLoader';
 import './SavedRecipes.css';
@@ -33,6 +34,7 @@ function SavedRecipes() {
   const [ingredientText, setIngredientText] = useState('');
   const [allOpen, setAllOpen] = useState(false);
   const [page, setPage] = useState(1);
+  const allergensByArticle = useAllergenCatalog(status === 'success');
 
   useEffect(() => {
     let cancelled = false;
@@ -169,7 +171,7 @@ function SavedRecipes() {
             <RecipePagination page={page} pageCount={pageCount} onPageChange={setPage} position="ovanför listan" />
             <ul className="saved-recipes-list">
               {pageRecipes.map((recipe) => (
-                <SavedRecipeCard key={recipe.id} recipe={recipe} />
+                <SavedRecipeCard key={recipe.id} recipe={recipe} allergensByArticle={allergensByArticle} />
               ))}
             </ul>
             <RecipePagination page={page} pageCount={pageCount} onPageChange={setPage} position="under listan" />

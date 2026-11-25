@@ -13,6 +13,12 @@ export async function sendPrompt(text) {
   });
 
   if (!response.ok) {
+    if (response.status === 409 || response.status === 422) {
+      const problem = await response.json().catch(() => null);
+      if (problem?.code === 'PRODUCT_LIST_REQUIRED' || problem?.code === 'AI_INPUT_TOO_LARGE') {
+        throw Object.assign(new Error(problem.detail), { code: problem.code });
+      }
+    }
     throw new Error(`AI-tjänsten svarade med status ${response.status}`);
   }
 

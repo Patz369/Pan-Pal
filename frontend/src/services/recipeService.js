@@ -5,6 +5,33 @@ const RECIPE_URL = `${MEAL_PLANNING_URL}/api/recipes`;
 const hasText = (value) => typeof value === 'string' && value.trim().length > 0;
 const nonNegative = (value) => typeof value === 'number' && Number.isFinite(value) && value >= 0;
 
+export async function fetchNutritionEstimate({ portions, ingredients }) {
+  const response = await fetch(`${RECIPE_URL}/nutrition-estimate`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...(await authHeader()) },
+    body: JSON.stringify({
+      portions,
+      ingredients: ingredients.map(({ articleNumber, articleName, amount, unit }) =>
+        ({ articleNumber, articleName, amount, unit })),
+    }),
+  });
+
+  if (!response.ok) {
+    if (response.status === 409) {
+      const problem = await response.json().catch(() => null);
+      if (problem?.code === 'PRODUCT_LIST_REQUIRED') {
+        throw Object.assign(new Error(problem.detail), { code: problem.code });
+      }
+    }
+    throw new Error(`Näringsberäkningen svarade med status ${response.status}.`);
+  }
+  const estimate = await response.json();
+  if (!estimate?.perPortion || !Array.isArray(estimate.ingredientIssues)) {
+    throw new Error('Näringssvaret har ett oväntat format.');
+  }
+  return estimate;
+}
+
 export async function saveRecipe(recipe) {
   if (!hasText(recipe.name) || !Number.isInteger(recipe.portions) || recipe.portions <= 0
     || !hasText(recipe.instructions) || !Array.isArray(recipe.ingredients)) {

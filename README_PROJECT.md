@@ -82,6 +82,8 @@ De två MySQL-databaserna ska visa `healthy` och de fyra applikationscontainrarn
 
 Öppna [Måltidsplaneraren](http://localhost:5173) i webbläsaren. Frontend körs redan i Docker, så du behöver inte samtidigt starta den med `npm run dev`.
 
+På en ny installation, öppna **Produktlista** och ladda upp din avtalslista som CSV innan du börjar skapa recept. Den uppladdade listan finns kvar så länge produktdatabasen finns kvar.
+
 ## Kontrollera att tjänsterna svarar
 
 | Del | Adress från din dator |

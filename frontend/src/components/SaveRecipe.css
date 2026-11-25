@@ -17,7 +17,7 @@
   margin-inline: auto;
 }
 
-.recipe-save button {
+.recipe-card-header > button {
   padding: 0.65rem 1.25rem;
   border: 1px solid var(--title-depth);
   border-radius: 6px;
@@ -30,9 +30,9 @@
   transition: transform 0.15s ease, filter 0.15s ease;
 }
 
-.recipe-save button:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
-.recipe-save button:disabled { cursor: default; opacity: 0.7; }
-.recipe-save button:focus-visible { outline: 2px solid var(--title-color); outline-offset: 2px; }
+.recipe-card-header > button:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+.recipe-card-header > button:disabled { cursor: default; opacity: 0.7; }
+.recipe-card-header > button:focus-visible { outline: 2px solid var(--title-color); outline-offset: 2px; }
 .recipe-save .error-message { max-width: 24rem; margin: 0.5rem auto 0; color: var(--text-h); }
 .save-progress, .save-confirmation { margin-top: 0.5rem; }
 .save-confirmation { color: var(--text-h); font-weight: 600; animation: saved-ta-da 3s ease-out both; }

@@ -4,14 +4,13 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 import se.edugrade.aiservice.client.ProductServiceClient;
-import se.edugrade.aiservice.client.ProductServiceException;
 import se.edugrade.aiservice.dto.ChatRequest;
 import se.edugrade.aiservice.dto.ChatResponse;
 import se.edugrade.aiservice.dto.ProductDto;
 import se.edugrade.aiservice.dto.RecipeDto;
 import se.edugrade.aiservice.service.AiService;
-import se.edugrade.aiservice.service.RecipeValidationException;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -50,30 +49,21 @@ public class AiController {
      * följd av eventuellt underlag som skickats med i anropet.
      */
     private String withProductList(String requestContext) {
-        String productList = buildProductList();
-        if (productList.isBlank()) {
-            return requestContext;   // product-service svarade inte, modellen svarar då att listan saknas
+        List<ProductDto> products = productServiceClient.fetchProducts();
+        if (products.isEmpty()) {
+            var error = new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Ladda upp en avtalslista i Produktlista först.");
+            error.getBody().setProperty("code", "PRODUCT_LIST_REQUIRED");
+            throw error;
         }
 
+        String productList = products.stream()
+                .map(p -> p.articleNumber() + ";" + p.articleName() + ";" + p.unit())
+                .collect(Collectors.joining("\n"));
         String section = "Avtalslista (artikelnummer;namn;enhet). Använd endast dessa produkter:\n" + productList;
         return (requestContext == null || requestContext.isBlank())
                 ? section
                 : section + "\n\n" + requestContext;
-    }
-
-    /*
-     * CLOUD CODE
-     * En rad per produkt: AVT-0001;Nötfärs 10 %, kyld;kg
-     * Korta enheter håller listan under AiServices gräns på 12 000 tecken.
-     */
-    private String buildProductList() {
-        try {
-            return productServiceClient.fetchProducts().stream()
-                    .map(p -> p.articleNumber() + ";" + p.articleName() + ";" + p.unit())
-                    .collect(Collectors.joining("\n"));
-        } catch (ProductServiceException e) {
-            return "";
-        }
     }
 
     /**

@@ -62,6 +62,31 @@ class ProductListImportServiceTest {
     }
 
     @Test
+    void replaceProductList_invalidNutrition_keepsOldProducts() {
+        var importService = new ProductListImportService(new ProductImportService(), productRepository);
+
+        assertThatThrownBy(() -> importService.replaceProductList(createFile(ProductImportServiceTest.csvWithNutrition("{"))))
+                .isInstanceOf(CsvParsingException.class).hasMessageContaining("ogiltig JSON");
+
+        verifyNoInteractions(productRepository);
+    }
+
+    @Test
+    void replaceProductList_duplicateArticleKeepsOldProducts() {
+        var importService = new ProductListImportService(new ProductImportService(), productRepository);
+        var csv = createFile("""
+                Artikelnummer;Benämning;Kategori;Enhet;Total nettomängd;Pris per försäljningsenhet (kr)
+                AVT-1;Morot;Färska grönsaker;kg;1;15
+                avt-1;Lök;Färska grönsaker;kg;1;18
+                """);
+
+        assertThatThrownBy(() -> importService.replaceProductList(csv))
+                .isInstanceOf(CsvParsingException.class)
+                .hasMessageContaining("rad 3 (avt-1): dubbelt artikelnummer");
+        verifyNoInteractions(productRepository);
+    }
+
+    @Test
     @DisplayName("En tom fil stoppas innan något läses")
     void replaceProductList_emptyFile_throwsException() {
         assertThatThrownBy(() -> productListImportService.replaceProductList(createFile("")))

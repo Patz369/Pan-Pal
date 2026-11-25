@@ -7,6 +7,7 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import se.edugrade.aiservice.client.ProductServiceClient;
 import se.edugrade.aiservice.dto.ChatRequest;
+import se.edugrade.aiservice.dto.ProductDto;
 import se.edugrade.aiservice.dto.RecipeDto;
 import se.edugrade.aiservice.dto.RecipeIngredientDto;
 import se.edugrade.aiservice.exception.GlobalExceptionHandler;
@@ -38,7 +39,9 @@ class RecipeControllerTest {
     @Test
     @DisplayName("POST /api/ai/recipes returnerar ett validerat recept")
     void recipes_returnsValidatedRecipe() {
-        when(productServiceClient.fetchProducts()).thenReturn(List.of());
+        when(productServiceClient.fetchProducts()).thenReturn(List.of(
+                new ProductDto("Nötfärs 10 %, kyld", "AVT-0001", "Nötkött", "kg",
+                        BigDecimal.TEN, new BigDecimal("1040.00"))));
         when(aiService.generateRecipe(any())).thenReturn(recipe());
 
         ChatRequest request = new ChatRequest();

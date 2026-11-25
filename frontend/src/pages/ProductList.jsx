@@ -92,7 +92,7 @@ function ProductList() {
       <ProductListImport onImported={retry} />
 
       {status === 'loading' && <p role="status">Hämtar produkterna…</p>}
-      {status === 'empty' && <p role="status">Det finns inga produkter i avtalslistan.</p>}
+      {status === 'empty' && <p role="status">Produktlistan är tom. Ladda upp en avtalslista för att börja.</p>}
       {status === 'error' && (
         <>
           <p className="error-message" role="alert">{error}</p>

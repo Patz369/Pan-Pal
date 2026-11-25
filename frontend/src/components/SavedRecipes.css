@@ -201,7 +201,7 @@
   font-size: 1.25rem;
 }
 
-.saved-recipe-header p {
+.saved-recipe-header > p {
   font-size: 0.9rem;
 }
 

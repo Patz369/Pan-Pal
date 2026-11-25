@@ -30,9 +30,11 @@
 | `VALIDATION_FAILED` | 400 | alla | Fält saknas eller är ogiltiga |
 | `INVALID_JSON` | 400 | alla | Anropet går inte att läsa som JSON |
 | `INVALID_PRODUCT_LIST` | 400 | product-service | Den uppladdade avtalslistan går inte att läsa |
+| `PRODUCT_LIST_REQUIRED` | 409 | ai-service, meal-planning-service | Receptgenerering, sparande eller näringsuppskattning kräver en uppladdad avtalslista och produktkatalogen är tom |
 | `UNKNOWN_ARTICLE` | 422 | meal-planning-service | Artikeln finns inte i avtalslistan |
 | `UNIT_MISMATCH` | 422 | meal-planning-service | Fel enhet för artikeln |
 | `AI_INVALID_RECIPE` | 422 | ai-service | AI:ns svar är inget giltigt recept |
+| `AI_INPUT_TOO_LARGE` | 422 | ai-service | Avtalslistan och övriga meddelanden överstiger AI-tjänstens gräns för underlaget |
 | `INVALID_PRODUCT_DATA` | 502 | meal-planning-service | Avtalslistan innehåller ogiltig data |
 | `PRODUCT_SERVICE_ERROR` | 502 | meal-planning-service, ai-service | product-service svarade med fel |
 | `PRODUCT_SERVICE_UNAVAILABLE` | 503 | meal-planning-service | product-service gick inte att nå |
