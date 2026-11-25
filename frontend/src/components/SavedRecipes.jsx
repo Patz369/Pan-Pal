@@ -66,6 +66,13 @@ function SavedRecipes() {
     return () => clearTimeout(timer);
   }, [status]);
 
+  // Ta bort receptet ur listan direkt, utan att hämta om alla recept
+  function handleDeleted(id) {
+    const remaining = recipes.filter((recipe) => recipe.id !== id);
+    setRecipes(remaining);
+    if (remaining.length === 0) setStatus('empty');
+  }
+
   function showAll() {
     setSearchText('');
     setIngredientText('');
@@ -85,7 +92,9 @@ function SavedRecipes() {
   const showResults = hasFilter || allOpen;
   const showEmpty = status === 'empty' || (status === 'success' && visibleRecipes.length === 0);
   const pageCount = Math.ceil(visibleRecipes.length / RECIPES_PER_PAGE);
-  const firstResult = (page - 1) * RECIPES_PER_PAGE;
+  // Om sista receptet på sista sidan tas bort ska vi inte stå kvar på en tom sida
+  const currentPage = Math.min(page, Math.max(pageCount, 1));
+  const firstResult = (currentPage - 1) * RECIPES_PER_PAGE;
   const pageRecipes = visibleRecipes.slice(firstResult, firstResult + RECIPES_PER_PAGE);
 
   return (
@@ -168,13 +177,18 @@ function SavedRecipes() {
       <div id="saved-recipes-results" hidden={!showResults}>
         {showResults && status === 'success' && pageRecipes.length > 0 && (
           <>
-            <RecipePagination page={page} pageCount={pageCount} onPageChange={setPage} position="ovanför listan" />
+            <RecipePagination page={currentPage} pageCount={pageCount} onPageChange={setPage} position="ovanför listan" />
             <ul className="saved-recipes-list">
               {pageRecipes.map((recipe) => (
-                <SavedRecipeCard key={recipe.id} recipe={recipe} allergensByArticle={allergensByArticle} />
+                <SavedRecipeCard
+                  key={recipe.id}
+                  recipe={recipe}
+                  allergensByArticle={allergensByArticle}
+                  onDeleted={handleDeleted}
+                />
               ))}
             </ul>
-            <RecipePagination page={page} pageCount={pageCount} onPageChange={setPage} position="under listan" />
+            <RecipePagination page={currentPage} pageCount={pageCount} onPageChange={setPage} position="under listan" />
           </>
         )}
       </div>

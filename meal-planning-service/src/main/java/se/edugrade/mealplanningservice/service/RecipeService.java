@@ -1,5 +1,4 @@
 package se.edugrade.mealplanningservice.service;
-
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import se.edugrade.mealplanningservice.dto.RecipeIngredientResponse;
@@ -12,7 +11,6 @@ import se.edugrade.mealplanningservice.dto.ProductDto;
 import se.edugrade.mealplanningservice.dto.SaveRecipeRequest;
 import se.edugrade.mealplanningservice.model.RecipeIngredient;
 import org.springframework.http.HttpStatus;
-
 import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
@@ -118,6 +116,12 @@ public class RecipeService {
         }
         return recipeRepository.findByStatusAndCreatedByAndNameContainingIgnoreCase(RecipeStatus.SAVED, createdBy, search.trim()).stream()
                 .map(this::toRecipeResponse).toList();
+    }
+
+    public void deleteSavedRecipe(Long id, String createdBy) {
+        Recipe recipe = recipeRepository.findByIdAndCreatedBy(id, createdBy)
+                .orElseThrow(() -> new RecipeSaveException(HttpStatus.NOT_FOUND, "RECIPE_NOT_FOUND", "Recept finns ej"));
+        recipeRepository.delete(recipe);
     }
 
     private static boolean fitsDecimal(BigDecimal value, int integerDigits, int fractionDigits) {

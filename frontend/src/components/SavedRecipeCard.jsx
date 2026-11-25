@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { useRecipeNutrition } from '../hooks/useRecipeNutrition';
+import { deleteRecipe } from '../services/recipeService';
 import { getRecipeAllergens } from '../services/recipeAllergens';
 import AllergenSymbols from './AllergenSymbols';
+import ConfirmDialog from './ConfirmDialog';
 import RecipeDetails from './RecipeDetails';
 import RecipeNutrition from './RecipeNutrition';
 
-function SavedRecipeCard({ recipe, allergensByArticle }) {
+function SavedRecipeCard({ recipe, allergensByArticle, onDeleted }) {
   const savedPortions = String(recipe.portions);
   const [portionInput, setPortionInput] = useState(savedPortions);
   const requestedPortions = Number(portionInput);
@@ -15,10 +17,33 @@ function SavedRecipeCard({ recipe, allergensByArticle }) {
   const allergens = getRecipeAllergens(recipe.ingredients, allergensByArticle);
   // Portionsreglaget skalar hela receptet lika mycket, så näringen per portion är densamma.
   const nutrition = useRecipeNutrition(recipe);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
+
+  // Körs först när användaren har bekräftat i rutan, eftersom borttagningen inte går att ångra
+  async function handleDelete() {
+    setConfirmOpen(false);
+    setDeleting(true);
+    setDeleteError('');
+    try {
+      await deleteRecipe(recipe.id);
+      onDeleted?.(recipe.id);
+    } catch (requestError) {
+      setDeleteError(requestError.message);
+      setDeleting(false);
+    }
+  }
 
   return (
     <li className="saved-recipe-card">
       <header className="saved-recipe-header">
+        <div className="saved-recipe-actions">
+          <button type="button" className="saved-recipe-delete" onClick={() => setConfirmOpen(true)} disabled={deleting}>
+            {deleting ? 'Tar bort…' : 'Ta bort'}
+          </button>
+          {deleteError && <p className="error-message" role="alert">{deleteError}</p>}
+        </div>
         <div className="recipe-title-with-allergens">
           <h3>{recipe.name}</h3>
           <AllergenSymbols symbols={allergens.summary} label="Allergenuppgifter för receptet" />
@@ -61,6 +86,15 @@ function SavedRecipeCard({ recipe, allergensByArticle }) {
         portionScale={portionScale}
         Heading="h4"
         ingredientAllergens={allergens.byIngredient}
+      />
+
+      <ConfirmDialog
+        open={confirmOpen}
+        title="Är du säker?"
+        message={`”${recipe.name}” tas bort från dina sparade recept. Det går inte att ångra.`}
+        confirmLabel="Ta bort"
+        onConfirm={handleDelete}
+        onCancel={() => setConfirmOpen(false)}
       />
     </li>
   );
