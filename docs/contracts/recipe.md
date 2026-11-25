@@ -13,6 +13,7 @@ Ett receptförslag som inte är sparat. Samma form gäller för AI:ns svar, för
 | ai-service | `POST /api/ai/chat` | AI:ns svar i `response` har samma form, men som text |
 | meal-planning-service | anropar `POST /api/ai/recipes` | Läser alla fält |
 | meal-planning-service | `POST /api/recipes` | Tar emot ett `Recipe` och sparar det |
+| meal-planning-service | `POST /api/recipes/nutrition-estimate` | Beräknar [uppskattade näringsvärden](nutrition-estimate.md) för både osparade och sparade recept |
 | frontend | anropar `POST /api/ai/chat` och `POST /api/recipes` | Visar receptet och skickar det vidare för att sparas |
 
 ## Fält: Recipe
@@ -40,12 +41,15 @@ Ett receptförslag som inte är sparat. Samma form gäller för AI:ns svar, för
 - Fältordningen spelar ingen roll.
 - En mottagare får läsa färre fält, men aldrig döpa om eller tolka om ett fält.
 - `articleName` och `unit` kopieras från produkten i avtalslistan. När receptet sparas hämtar meal-planning-service namn, enhet och pris från avtalslistan, och fel enhet ger `UNIT_MISMATCH` (se [error.md](error.md)).
+- AI-tjänsten skickar hela produktlistan inom sin konfigurerade gräns (`AI_MAX_PROMPT_BYTES`, normalt 64 000 UTF-8-byte för meddelandetexterna). Överskrids gränsen får anropet `422 AI_INPUT_TOO_LARGE`. Vid modellbyte ska gränsen lämna plats för svar och modellens interna format.
 
 ## Avvikelser idag
 
 | Var | Avvikelse |
 |---|---|
 | meal-planning-service `SaveRecipeRequest` | Godkänner `amount` = 0 och en tom `ingredients`-lista. ai-service kräver mer än 0 och minst en ingrediens. |
+
+Näringsuppskattningen hoppar över nollmängder för att kunna användas även med tidigare sparade recept.
 
 ## Ändra kontraktet
 

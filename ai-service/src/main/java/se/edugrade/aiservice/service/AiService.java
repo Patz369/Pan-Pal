@@ -11,7 +11,9 @@ import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 import se.edugrade.aiservice.dto.ChatRequest;
 import se.edugrade.aiservice.dto.ChatResponse;
 import se.edugrade.aiservice.dto.RecipeDto;
@@ -48,6 +50,9 @@ public class AiService {
 
     @Value("${ai.max-message-length:4000}")
     private int maxMessageLength;
+
+    @Value("${ai.max-prompt-bytes:64000}")
+    private int maxPromptBytes = 64_000;
 
     private String behaviorPrompt = DEFAULT_SYSTEM_PROMPT;
 
@@ -89,9 +94,6 @@ public class AiService {
 
         if (request.getContext() != null && !request.getContext().isBlank()) {
             String context = request.getContext().trim();
-            if (maxMessageLength > 0 && context.length() > (maxMessageLength * 3)) {
-                context = context.substring(0, maxMessageLength * 3);
-            }
             messages.add(new UserMessage("Underlag/kontext (använd bara detta som fakta om det anges):\n" + context));
         }
 
@@ -115,6 +117,7 @@ public class AiService {
         }
 
         messages.add(new UserMessage(userMessage));
+        checkPromptSize(messages);
 
         try {
             String content = chatClient.prompt()
@@ -146,9 +149,10 @@ public class AiService {
                     + userMessage;
         }
 
+        List<Message> messages = List.of(new SystemMessage(behaviorPrompt), new UserMessage(promptText));
+        checkPromptSize(messages);
         String content = chatClient.prompt()
-                .system(behaviorPrompt)
-                .user(promptText)
+                .messages(messages)
                 .call()
                 .content();
 
@@ -174,5 +178,16 @@ public class AiService {
         recipeValidator.validate(recipe);
 
         return recipe;
+    }
+
+    private void checkPromptSize(List<Message> messages) {
+        // Katalogen skickas i sin helhet. Ett för stort underlag ska ge ett fel innan modellen anropas.
+        long promptBytes = messages.stream().mapToLong(message -> message.getText().getBytes(StandardCharsets.UTF_8).length).sum();
+        if (promptBytes > maxPromptBytes) {
+            var error = new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,
+                    "Avtalslistan och receptunderlaget är tillsammans för stora för AI-tjänsten.");
+            error.getBody().setProperty("code", "AI_INPUT_TOO_LARGE");
+            throw error;
+        }
     }
 }

@@ -28,6 +28,7 @@ ai:
     resource: classpath:ai-behavior.txt
   max-history-messages: 10
   max-message-length: 4000
+  max-prompt-bytes: ${AI_MAX_PROMPT_BYTES:64000}
 
 # product-service adress. Lokalt 8082, i Docker http://product-service:8080.
 product-service:
