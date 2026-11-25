@@ -30,6 +30,10 @@ public class ProductServiceClient {
                 throw failure(HttpStatus.BAD_GATEWAY, "INVALID_PRODUCT_DATA",
                         "Product-service returnerade ingen avtalslista.");
             }
+            if (products.isEmpty()) {
+                throw new RecipeSaveException(HttpStatus.CONFLICT, "PRODUCT_LIST_REQUIRED",
+                        "Ladda upp en avtalslista i Produktlista först.");
+            }
             return products;
         } catch (ResourceAccessException exception) {
             throw isTimeout(exception)

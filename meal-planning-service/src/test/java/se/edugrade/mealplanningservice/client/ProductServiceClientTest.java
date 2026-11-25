@@ -47,21 +47,33 @@ class ProductServiceClientTest {
         server.expect(requestTo("http://products/api/products")).andExpect(method(HttpMethod.GET))
                 .andRespond(withSuccess("""
                         [{"articleNumber":"AVT-1","articleName":"Mjölk","unit":"L",
-                          "unitQuantity":10,"priceSEK":120.50,"productCategory":"MEJERI"}]
+                          "unitQuantity":10,"priceSEK":120.50,"productCategory":"MEJERI",
+                          "nutritionEstimate":{"basis":"per_100_ml","energyKcal":47,"proteinG":3.5,
+                                               "carbohydratesG":4.8,"fatG":0}}]
                         """, MediaType.APPLICATION_JSON));
         var products = client.fetchProducts();
         assertThat(products).hasSize(1);
         assertThat(products.getFirst().unit()).isEqualTo("L");
         assertThat(products.getFirst().unitQuantity()).isEqualByComparingTo("10");
         assertThat(products.getFirst().priceSEK()).isEqualByComparingTo("120.50");
+        var nutrition = products.getFirst().nutritionEstimate();
+        assertThat(nutrition.basis()).isEqualTo("per_100_ml");
+        assertThat(nutrition.energyKcal()).isEqualByComparingTo("47");
+        assertThat(nutrition.proteinG()).isEqualByComparingTo("3.5");
+        assertThat(nutrition.carbohydratesG()).isEqualByComparingTo("4.8");
+        assertThat(nutrition.fatG()).isEqualByComparingTo("0");
         server.verify();
     }
 
     @Test
-    void emptyCatalogIsAValidResponse() {
+    void recipeRequestsRequireAnUploadedCatalog() {
         server.expect(requestTo("http://products/api/products"))
                 .andRespond(withSuccess("[]", MediaType.APPLICATION_JSON));
-        assertThat(client.fetchProducts()).isEmpty();
+        assertThatThrownBy(client::fetchProducts).isInstanceOfSatisfying(RecipeSaveException.class, error -> {
+            assertThat(error.getStatus()).isEqualTo(HttpStatus.CONFLICT);
+            assertThat(error.getCode()).isEqualTo("PRODUCT_LIST_REQUIRED");
+            assertThat(error.getMessage()).contains("Ladda upp en avtalslista");
+        });
         server.verify();
     }
 
