@@ -13,6 +13,7 @@ import se.edugrade.mealplanningservice.repository.RecipeRepository;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -153,5 +154,27 @@ class RecipeServiceTest {
         var result = service.searchSavedRecipes("Anna", "   ");
 
         assertThat(result).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("Ägaren kan ta bort sitt sparade recept")
+    void deleteSavedRecipe_deletesOwnRecipe() {
+        var recipe = new Recipe("Kycklinggryta", 4, "Stek kycklingen.", List.of());
+        when(repository.findByIdAndCreatedBy(42L, "Anna")).thenReturn(Optional.of(recipe));
+
+        service.deleteSavedRecipe(42L, "Anna");
+
+        verify(repository).delete(recipe);
+    }
+
+    @Test
+    @DisplayName("Ett recept som saknas eller tillhör någon annan tas inte bort")
+    void deleteSavedRecipe_doesNotDeleteSomeoneElsesRecipe() {
+        when(repository.findByIdAndCreatedBy(42L, "Anna")).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.deleteSavedRecipe(42L, "Anna"))
+                .isInstanceOf(RecipeSaveException.class)
+                .satisfies(error -> assertThat(((RecipeSaveException) error).getCode()).isEqualTo("RECIPE_NOT_FOUND"));
+        verify(repository, never()).delete(any());
     }
 }

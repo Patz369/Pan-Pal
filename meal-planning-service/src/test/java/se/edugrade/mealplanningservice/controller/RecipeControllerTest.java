@@ -225,4 +225,33 @@ class RecipeControllerTest {
 
         verifyNoInteractions(recipeService);
     }
+
+    @Test
+    @DisplayName("DELETE /api/recipes/{id} returnerar 204 och skickar inloggad användare vidare")
+    void deleteRecipe_returns204ForOwner() throws Exception {
+        mockMvc.perform(delete("/api/recipes/42").with(jwt().jwt(token -> token.subject("Anna"))))
+                .andExpect(status().isNoContent());
+
+        verify(recipeService).deleteSavedRecipe(42L, "Anna");
+    }
+
+    @Test
+    @DisplayName("DELETE /api/recipes/{id} returnerar 404 när receptet saknas eller tillhör någon annan")
+    void deleteRecipe_returns404WhenNotFoundOrNotOwner() throws Exception {
+        doThrow(new RecipeSaveException(HttpStatus.NOT_FOUND, "RECIPE_NOT_FOUND", "Recept finns ej"))
+                .when(recipeService).deleteSavedRecipe(42L, "Anna");
+
+        mockMvc.perform(delete("/api/recipes/42").with(jwt().jwt(token -> token.subject("Anna"))))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("RECIPE_NOT_FOUND"));
+    }
+
+    @Test
+    @DisplayName("DELETE /api/recipes/{id} utan inloggning returnerar 401")
+    void deleteRecipe_withoutToken_returns401() throws Exception {
+        mockMvc.perform(delete("/api/recipes/42"))
+                .andExpect(status().isUnauthorized());
+
+        verifyNoInteractions(recipeService);
+    }
 }

@@ -35,4 +35,10 @@ public class RecipeController {
     public ResponseEntity<List<RecipeResponse>> searchSavedRecipes(@RequestParam(name = "search") String search, Principal principal) {
         return ResponseEntity.ok(recipeService.searchSavedRecipes(principal.getName(), search));
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteRecipe(@PathVariable Long id, Principal principal) {
+        recipeService.deleteSavedRecipe(id, principal.getName());
+        return ResponseEntity.noContent().build();
+    }
 }

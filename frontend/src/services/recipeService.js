@@ -84,3 +84,19 @@ export async function fetchSavedRecipes(search = '') {
 
   return response.json();
 }
+
+// Tar bort ett sparat recept. Backend svarar 204 utan body, eller 404 om receptet inte finns
+// eller tillhör någon annan.
+export async function deleteRecipe(id) {
+  const response = await fetch(`${RECIPE_URL}/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    headers: { ...(await authHeader()) },
+  });
+
+  if (!response.ok) {
+    const problem = await response.json().catch(() => null);
+    throw new Error(hasText(problem?.detail)
+      ? problem.detail
+      : `Kunde inte ta bort receptet (status ${response.status}).`);
+  }
+}
