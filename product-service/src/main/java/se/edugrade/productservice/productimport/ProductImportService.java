@@ -4,11 +4,16 @@ import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
 import org.apache.commons.io.input.BOMInputStream;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
+import se.edugrade.productservice.product.domain.NutritionEstimate;
 import se.edugrade.productservice.product.domain.Product;
 import se.edugrade.productservice.product.domain.ProductCategory;
 import se.edugrade.productservice.product.domain.UnitType;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.StreamReadFeature;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -17,17 +22,23 @@ import java.io.Reader;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
 //AI assisted class
 @Service
 public class ProductImportService {
 
-    /*
-     * Sökväg relativt src/main/resources.
-     * Ligger filen i resources/data/ blir det "data/avtalslista.csv".
-     */
-    private static final String CSV_FILE_PATH = "avtalslista.csv";
+    private static final String NUTRITION_COLUMN = "Näringsvärden (fiktiva uppskattningar)";
+    private static final String ALLERGEN_COLUMN = "Allergener (EU 14, utifrån projektets ingrediensdata)";
+    private static final String NOT_FOOD = "Ej livsmedel";
+    private static final Set<String> NUTRITION_BASES = Set.of("per_100_g", "per_100_ml", "per_piece");
+    private static final JsonMapper NUTRITION_JSON = JsonMapper.builder()
+            .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS, DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
+            .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
+            .build();
 
     private static final CSVFormat CSV_FORMAT = CSVFormat.DEFAULT.builder()
             .setDelimiter(';')
@@ -36,21 +47,6 @@ public class ProductImportService {
             .setTrim(true)
             .setIgnoreEmptyLines(true)
             .build();
-
-    public List<Product> importProducts() {
-
-        try (InputStream inputStream =
-                     new ClassPathResource(CSV_FILE_PATH).getInputStream()) {
-
-            return importProducts(inputStream);
-
-        } catch (IOException e) {
-            throw new CsvParsingException(
-                    "Failed to open CSV file at: classpath:" + CSV_FILE_PATH,
-                    e
-            );
-        }
-    }
 
     public List<Product> importProducts(InputStream inputStream) {
 
@@ -67,6 +63,7 @@ public class ProductImportService {
              CSVParser parser = CSV_FORMAT.parse(reader)) {
 
             List<Product> products = new ArrayList<>();
+            Set<String> articleNumbers = new HashSet<>();
 
             for (CSVRecord record : parser) {
 
@@ -85,6 +82,10 @@ public class ProductImportService {
                 }
 
                 try {
+                    if (!articleNumbers.add(articleNumber.toUpperCase(Locale.ROOT))) {
+                        throw new IllegalArgumentException("dubbelt artikelnummer");
+                    }
+                    ProductCategory category = ProductCategory.from(required(record, "Kategori"));
 
                     /*
                      * "Total nettomängd" anges alltid i kolumnen "Enhet":
@@ -93,9 +94,7 @@ public class ProductImportService {
                     Product product = new Product(
                             required(record, "Benämning"),
                             articleNumber,
-                            ProductCategory.from(
-                                    required(record, "Kategori")
-                            ),
+                            category,
                             UnitType.from(
                                     required(record, "Enhet")
                             ),
@@ -104,7 +103,9 @@ public class ProductImportService {
                             ),
                             parseBigDecimal(
                                     required(record, "Pris per försäljningsenhet (kr)")
-                            )
+                            ),
+                            parseNutrition(value(record, NUTRITION_COLUMN), category),
+                            value(record, ALLERGEN_COLUMN)
                     );
 
                     products.add(product);
@@ -163,6 +164,43 @@ public class ProductImportService {
         }
 
         return value;
+    }
+
+    private NutritionEstimate parseNutrition(String value, ProductCategory category) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        if (category == ProductCategory.FORBRUKNINGSVAROR && NOT_FOOD.equals(value)) {
+            return null;
+        }
+        if (category == ProductCategory.FORBRUKNINGSVAROR) {
+            throw new IllegalArgumentException("näringsfältet för en förbrukningsvara ska vara 'Ej livsmedel' eller tomt");
+        }
+
+        try {
+            JsonNode nutrition = NUTRITION_JSON.readTree(value);
+            JsonNode basis = nutrition.get("basis");
+            if (!nutrition.isObject() || nutrition.size() != 5 || basis == null || !basis.isString()
+                    || !NUTRITION_BASES.contains(basis.stringValue())) {
+                throw new IllegalArgumentException("näringsvärden ska ha en giltig mängdgrund och fyra näringsvärden");
+            }
+            return new NutritionEstimate(basis.stringValue(), nutrient(nutrition, "energyKcal"),
+                    nutrient(nutrition, "proteinG"), nutrient(nutrition, "carbohydratesG"), nutrient(nutrition, "fatG"));
+        } catch (JacksonException e) {
+            throw new IllegalArgumentException("näringsfältet innehåller ogiltig JSON", e);
+        }
+    }
+
+    private BigDecimal nutrient(JsonNode nutrition, String field) {
+        JsonNode node = nutrition.get(field);
+        if (node == null || !node.isNumber()) {
+            throw new IllegalArgumentException("näringsvärdet '" + field + "' ska vara ett tal");
+        }
+        BigDecimal number = node.decimalValue().stripTrailingZeros();
+        if (number.signum() < 0 || number.scale() > 6 || (long) number.precision() - number.scale() > 6) {
+            throw new IllegalArgumentException("näringsvärdet '" + field + "' ska vara minst noll och ha högst sex heltalssiffror och sex decimaler");
+        }
+        return number;
     }
 
     /*

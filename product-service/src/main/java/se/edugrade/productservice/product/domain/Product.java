@@ -20,6 +20,10 @@ public class Product {
     private UnitType unitType;
     private BigDecimal unitQuantity;
     private BigDecimal priceSEK;
+    @Embedded
+    private NutritionEstimate nutritionEstimate;
+    @Column(columnDefinition = "TEXT")
+    private String allergenDeclaration;
 
     //reserved for JPA
     public Product() {}
@@ -27,12 +31,20 @@ public class Product {
     //All args
 
     public Product(String articleName, String articleNumber, ProductCategory productCategory, UnitType unitType, BigDecimal unitQuantity, BigDecimal priceSEK) {
+        this(articleName, articleNumber, productCategory, unitType, unitQuantity, priceSEK, null, null);
+    }
+
+    public Product(String articleName, String articleNumber, ProductCategory productCategory, UnitType unitType,
+                   BigDecimal unitQuantity, BigDecimal priceSEK, NutritionEstimate nutritionEstimate,
+                   String allergenDeclaration) {
         this.articleName = articleName;
         this.articleNumber = articleNumber;
         this.productCategory = productCategory;
         this.unitType = unitType;
         this.unitQuantity = unitQuantity;
         this.priceSEK = priceSEK;
+        this.nutritionEstimate = nutritionEstimate;
+        this.allergenDeclaration = allergenDeclaration;
     }
 
     public Long getId() {
@@ -61,5 +73,13 @@ public class Product {
 
     public BigDecimal getPriceSEK() {
         return priceSEK;
+    }
+
+    public NutritionEstimate getNutritionEstimate() {
+        return nutritionEstimate;
+    }
+
+    public String getAllergenDeclaration() {
+        return allergenDeclaration;
     }
 }
