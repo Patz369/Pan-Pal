@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fetchSavedRecipes, saveRecipe } from './recipeService';
+import { fetchNutritionEstimate, fetchSavedRecipes, saveRecipe } from './recipeService';
 
 // Keycloak finns inte i testerna: ersätt inloggningen med en fast testtoken
 vi.mock('../auth/keycloak', () => ({
@@ -12,10 +12,52 @@ const recipe = {
 };
 afterEach(() => vi.restoreAllMocks());
 
+describe('fetchNutritionEstimate', () => {
+  it('skickar mängderna för det osparade receptet och bevarar null och noll i svaret', async () => {
+    const estimate = {
+      status: 'PARTIAL',
+      perPortion: { proteinG: { value: null, complete: false }, fatG: { value: 0, complete: true } },
+      ingredientIssues: [],
+    };
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json(estimate));
+
+    await expect(fetchNutritionEstimate(recipe)).resolves.toEqual(estimate);
+    expect(fetchMock).toHaveBeenCalledWith('http://localhost:8081/api/recipes/nutrition-estimate', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer test-token' },
+      body: JSON.stringify({
+        portions: 4, ingredients: [{ articleNumber: 'AVT-1', articleName: 'Mjölk', amount: 0.5, unit: 'L' }],
+      }),
+    });
+  });
+
+  it('rapporterar ett misslyckat anrop', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('', { status: 503 }));
+    await expect(fetchNutritionEstimate(recipe)).rejects.toThrow('503');
+  });
+
+  it('förmedlar instruktionen att ladda upp en avtalslista', async () => {
+    const problem = { code: 'PRODUCT_LIST_REQUIRED', detail: 'Ladda upp en avtalslista i Produktlista först.' };
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json(problem, { status: 409 }));
+    await expect(fetchNutritionEstimate(recipe)).rejects.toMatchObject({ code: problem.code, message: problem.detail });
+  });
+
+  it('avvisar ett ofullständigt API-svar', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({}));
+    await expect(fetchNutritionEstimate(recipe)).rejects.toThrow('oväntat format');
+  });
+});
+
 describe('saveRecipe', () => {
-  it('skickar bara receptets grundfält i ett POST-anrop och accepterar tomt 201-svar', async () => {
+  it('sparar ingrediensens artikelnummer utan att kopiera produktens allergenuppgifter', async () => {
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 201 }));
-    const input = { ...recipe, extra: 'utelämnas', ingredients: [{ ...recipe.ingredients[0], packageSize: 10, packagePrice: 120 }] };
+    const input = {
+      ...recipe,
+      extra: 'utelämnas',
+      ingredients: [{
+        ...recipe.ingredients[0], packageSize: 10, packagePrice: 120,
+        allergens: { status: 'DECLARED', contains: ['Mjölk'], mayContain: [] },
+      }],
+    };
     await saveRecipe(input);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock).toHaveBeenCalledWith('http://localhost:8081/api/recipes', {

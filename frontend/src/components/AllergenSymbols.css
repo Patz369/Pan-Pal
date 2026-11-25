@@ -1,0 +1,116 @@
+.recipe-title-with-allergens {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.55rem;
+}
+
+.allergen-symbols {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  vertical-align: middle;
+}
+
+.recipe-ingredients .allergen-symbols {
+  margin-inline-start: 0.4rem;
+}
+
+.recipe-tooltip {
+  position: relative;
+  display: inline-flex;
+}
+
+.allergen-dot {
+  display: grid;
+  place-items: center;
+  inline-size: 1.85rem;
+  block-size: 1.85rem;
+  padding: 0;
+  border: 1px solid var(--allergen-color);
+  border-radius: 50%;
+  background: var(--allergen-color);
+  color: #1a1b20;
+  cursor: pointer;
+}
+
+.recipe-ingredients .allergen-dot {
+  inline-size: 1.55rem;
+  block-size: 1.55rem;
+}
+
+.recipe-ingredients .allergen-dot svg {
+  inline-size: 0.9rem;
+  block-size: 0.9rem;
+}
+
+.allergen-dot--wheat, .allergen-dot--mustard { --allergen-color: #f4d889; }
+.allergen-dot--crustacean { --allergen-color: #ffa598; }
+.allergen-dot--egg, .allergen-dot--sesame { --allergen-color: #f6e3bc; }
+.allergen-dot--fish, .allergen-dot--mollusc { --allergen-color: #afe0f8; }
+.allergen-dot--peanut, .allergen-dot--nut { --allergen-color: #efbf9d; }
+.allergen-dot--soy, .allergen-dot--celery { --allergen-color: #ace387; }
+.allergen-dot--milk, .allergen-dot--lupin { --allergen-color: #bdcafa; }
+.allergen-dot--sulfites { --allergen-color: #dbbafb; }
+
+.allergen-dot--trace {
+  border: 2px dashed var(--allergen-color);
+  background: repeating-linear-gradient(135deg, #24252a 0 3px, #45464b 3px 4px);
+  color: var(--allergen-color);
+}
+
+.allergen-dot--unknown {
+  --allergen-color: #a7abb3;
+  background: #505258;
+  color: #fff;
+}
+
+.recipe-tooltip > button:focus-visible {
+  outline: 2px solid var(--title-color);
+  outline-offset: 2px;
+}
+
+.recipe-tooltip-content {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: 100%;
+  inset-inline-start: 50%;
+  translate: calc(var(--tip-shift, 0px) - 50%) 0;
+  inline-size: max-content;
+  max-inline-size: min(18rem, calc(100vw - 2rem));
+  padding: 0.4rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--code-bg);
+  color: var(--text-h);
+  box-shadow: var(--shadow);
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.4;
+  visibility: hidden;
+}
+
+.recipe-tooltip-content::before {
+  content: '';
+  position: absolute;
+  inset-block-start: -0.23rem;
+  inset-inline-start: clamp(0.45rem, calc(50% - var(--tip-shift, 0px)), calc(100% - 0.75rem));
+  inline-size: 0.4rem;
+  block-size: 0.4rem;
+  border-block-start: 1px solid var(--border);
+  border-inline-start: 1px solid var(--border);
+  background: var(--code-bg);
+  transform: rotate(45deg);
+}
+
+.recipe-tooltip[data-dismissed='false'] > button:focus-visible + .recipe-tooltip-content,
+.recipe-tooltip[data-pinned='true'] .recipe-tooltip-content {
+  visibility: visible;
+}
+
+@media (hover: hover) {
+  .recipe-tooltip[data-dismissed='false']:hover .recipe-tooltip-content {
+    visibility: visible;
+  }
+}

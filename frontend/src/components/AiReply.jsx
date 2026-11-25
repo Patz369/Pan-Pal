@@ -1,5 +1,11 @@
+import { useMemo } from 'react';
 import SaveRecipe from './SaveRecipe';
 import RecipeDetails from './RecipeDetails';
+import RecipeNutrition from './RecipeNutrition';
+import AllergenSymbols from './AllergenSymbols';
+import { useAllergenCatalog } from '../hooks/useAllergenCatalog';
+import { useRecipeNutrition } from '../hooks/useRecipeNutrition';
+import { getRecipeAllergens } from '../services/recipeAllergens';
 
 // Tar bort eventuella ```json-block runt svaret och tolkar JSON:en
 function parseRecipe(text) {
@@ -11,10 +17,38 @@ function parseRecipe(text) {
   }
 }
 
-function AiReply({ text, inspirationVisit }) {
-  if (!text) return null;
+function GeneratedRecipe({ recipe, inspirationVisit }) {
+  const nutrition = useRecipeNutrition(recipe);
+  const ingredients = Array.isArray(recipe.ingredients) ? recipe.ingredients : [];
+  const allergensByArticle = useAllergenCatalog(ingredients.length > 0);
+  const allergens = getRecipeAllergens(ingredients, allergensByArticle);
 
-  const recipe = parseRecipe(text);
+  return (
+    <section className="ai-reply">
+      <SaveRecipe recipe={recipe} inspirationVisit={inspirationVisit}>
+        <div>
+          <div className="recipe-title-with-allergens">
+            <h2>{recipe.name}</h2>
+            <AllergenSymbols symbols={allergens.summary} label="Allergenuppgifter för receptet" />
+          </div>
+          <p>{recipe.portions} portioner</p>
+          {ingredients.length > 0 && (
+            <RecipeNutrition {...nutrition} ingredients={ingredients} />
+          )}
+        </div>
+      </SaveRecipe>
+      <RecipeDetails
+        ingredients={ingredients}
+        instructions={recipe.instructions}
+        ingredientAllergens={allergens.byIngredient}
+      />
+    </section>
+  );
+}
+
+function AiReply({ text, inspirationVisit }) {
+  const recipe = useMemo(() => text ? parseRecipe(text) : null, [text]);
+  if (!text) return null;
 
   // Inte JSON: visa texten som den är
   if (!recipe) {
@@ -35,17 +69,7 @@ function AiReply({ text, inspirationVisit }) {
     );
   }
 
-  return (
-    <section className="ai-reply">
-      <SaveRecipe key={text} recipe={recipe} inspirationVisit={inspirationVisit}>
-        <div>
-          <h2>{recipe.name}</h2>
-          <p>{recipe.portions} portioner</p>
-        </div>
-      </SaveRecipe>
-      <RecipeDetails ingredients={recipe.ingredients} instructions={recipe.instructions} />
-    </section>
-  );
+  return <GeneratedRecipe key={text} recipe={recipe} inspirationVisit={inspirationVisit} />;
 }
 
 export default AiReply;
