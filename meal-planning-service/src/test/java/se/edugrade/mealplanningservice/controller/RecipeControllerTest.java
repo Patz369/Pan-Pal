@@ -254,4 +254,41 @@ class RecipeControllerTest {
 
         verifyNoInteractions(recipeService);
     }
+
+    @Test
+    @DisplayName("PUT /api/recipes/{id} returnerar 200 med det ändrade receptet")
+    void updateRecipe_existingRecipe_returns200() throws Exception {
+        var response = new RecipeResponse(42L, "Kycklinggryta", 4, "Bryn kycklingen.",
+                new BigDecimal("52.00"), new BigDecimal("13.00"), List.of());
+        when(recipeService.updateRecipe(eq(42L), any(), eq("Anna"))).thenReturn(response);
+
+        mockMvc.perform(put("/api/recipes/42")
+                        .with(jwt().jwt(token -> token.subject("Anna")))
+                        .contentType("application/json")
+                        .content(VALID_RECIPE))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Kycklinggryta"));
+    }
+
+    @Test
+    @DisplayName("PUT /api/recipes/{id} returnerar 404 när receptet saknas")
+    void updateRecipe_nonExistent_returns404() throws Exception {
+        when(recipeService.updateRecipe(eq(42L), any(), eq("Anna")))
+                .thenThrow(new RecipeSaveException(HttpStatus.NOT_FOUND, "RECIPE_NOT_FOUND", "Recept finns ej"));
+
+        mockMvc.perform(put("/api/recipes/42")
+                        .with(jwt().jwt(token -> token.subject("Anna")))
+                        .contentType("application/json")
+                        .content(VALID_RECIPE))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("PUT /api/recipes/{id} utan inloggning returnerar 401")
+    void updateRecipe_withoutToken_returns401() throws Exception {
+        mockMvc.perform(put("/api/recipes/42")
+                        .contentType("application/json")
+                        .content(VALID_RECIPE))
+                .andExpect(status().isUnauthorized());
+    }
 }

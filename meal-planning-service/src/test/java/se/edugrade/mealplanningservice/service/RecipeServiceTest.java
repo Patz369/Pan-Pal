@@ -177,4 +177,33 @@ class RecipeServiceTest {
                 .satisfies(error -> assertThat(((RecipeSaveException) error).getCode()).isEqualTo("RECIPE_NOT_FOUND"));
         verify(repository, never()).delete(any());
     }
+
+    @Test
+    @DisplayName("Ägaren kan ändra sitt sparade recept")
+    void updateRecipe_existingRecipe_updatesAllFields() {
+        var recipe = new Recipe("Gryta", 4, "Bryn färsen.", List.of());
+        var request = request("AVT-0001", "kg");
+        request.setName("Ny gryta");
+        request.setPortions(8);
+        when(repository.findByIdAndCreatedBy(42L, "Anna")).thenReturn(Optional.of(recipe));
+        when(client.fetchProducts()).thenReturn(List.of(product));
+        when(repository.save(any())).thenReturn(recipe);
+
+        service.updateRecipe(42L, request, "Anna");
+
+        verify(repository).save(recipe);
+        assertThat(recipe.getName()).isEqualTo("Ny gryta");
+        assertThat(recipe.getPortions()).isEqualTo(8);
+        assertThat(recipe.getIngredients()).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("Ett recept som saknas eller tillhör någon annan ändras inte")
+    void updateRecipe_notFound_throwsException() {
+        when(repository.findByIdAndCreatedBy(42L, "Anna")).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.updateRecipe(42L, request("AVT-0001", "kg"), "Anna"))
+                .isInstanceOf(RecipeSaveException.class);
+        verify(repository, never()).save(any());
+    }
 }

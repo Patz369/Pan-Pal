@@ -124,6 +124,25 @@ public class RecipeService {
         recipeRepository.delete(recipe);
     }
 
+    @Transactional
+    public RecipeResponse updateRecipe(Long id, SaveRecipeRequest request, String createdBy) {
+        Recipe recipe = recipeRepository.findByIdAndCreatedBy(id, createdBy)
+                .orElseThrow(() -> new RecipeSaveException(HttpStatus.NOT_FOUND, "RECIPE_NOT_FOUND", "Recept finns ej"));
+
+        // Kontrollera alla ingredienser mot avtalslistan innan recepetet ändras
+        Map<String, ProductDto> catalog = fetchCatalog();
+        List<RecipeIngredient> ingredients = request.getIngredients().stream()
+                .map(ingredient -> toRecipeIngredient(ingredient, catalog))
+                .toList();
+
+        recipe.setName(request.getName());
+        recipe.setPortions(request.getPortions());
+        recipe.setInstructions(request.getInstructions());
+        recipe.replaceIngredients(ingredients);
+
+        return toRecipeResponse(recipeRepository.save(recipe));
+    }
+
     private static boolean fitsDecimal(BigDecimal value, int integerDigits, int fractionDigits) {
         if (value == null) return false;
         BigDecimal normalized = value.stripTrailingZeros();

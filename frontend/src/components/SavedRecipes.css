@@ -196,7 +196,7 @@
   border-bottom: 1px solid var(--border);
 }
 
-/* Ta bort-knappen överst till vänster på kortet, i samma gröna stil som Spara recept */
+/* Redigera och Ta bort bredvid varandra överst på kortet */
 .saved-recipe-actions {
   display: flex;
   flex-wrap: wrap;
@@ -210,26 +210,71 @@
   text-align: left;
 }
 
+/* Samma rundade konturstil som Visa alla och Nästa/Föregående */
+.saved-recipe-edit,
 .saved-recipe-delete {
   padding: 0.45rem 1rem;
-  border: 1px solid var(--title-depth);
-  border-radius: 6px;
-  background: var(--green-button-bg);
-  color: var(--green-button-text);
+  border: 1px solid;
+  border-radius: 999px;
+  background: transparent;
   font: inherit;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: var(--shadow);
-  transition: transform 0.15s ease, filter 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
 }
 
-.saved-recipe-delete:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
-.saved-recipe-delete:disabled { cursor: default; opacity: 0.7; }
-.saved-recipe-delete:focus-visible { outline: 2px solid var(--title-color); outline-offset: 2px; }
+/* Redigera: grön kontur. Fylls med grönt vid hover så att det syns tydligt. */
+.saved-recipe-edit {
+  border-color: var(--title-color);
+  color: var(--title-color);
+}
+
+.saved-recipe-edit:hover:not(:disabled) {
+  background-color: var(--title-color);
+  color: var(--bg);
+  transform: translateY(-1px);
+}
+
+/* Ta bort: blekröd kontur och svag röd bakgrund. Fylls med rött vid hover. */
+.saved-recipe-delete {
+  --delete-color: #c0392b;
+  border-color: var(--delete-color);
+  background-color: rgba(192, 57, 43, 0.08);
+  color: var(--delete-color);
+}
+
+/* Ljusare rött i mörkt läge så att texten syns mot den mörka bakgrunden */
+:root[data-theme='dark'] .saved-recipe-delete {
+  --delete-color: #f08a80;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .saved-recipe-delete {
+    --delete-color: #f08a80;
+  }
+}
+
+.saved-recipe-delete:hover:not(:disabled) {
+  background-color: var(--delete-color);
+  color: var(--bg);
+  transform: translateY(-1px);
+}
+
+.saved-recipe-edit:disabled,
+.saved-recipe-delete:disabled { cursor: default; opacity: 0.55; }
+.saved-recipe-edit:focus-visible,
+.saved-recipe-delete:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: reduce) {
+  .saved-recipe-edit,
   .saved-recipe-delete { transition: none; }
+  .saved-recipe-edit:hover:not(:disabled),
   .saved-recipe-delete:hover:not(:disabled) { transform: none; }
+}
+
+.saved-recipe-saving {
+  margin-top: 0.5rem;
+  color: var(--text-h);
 }
 
 .saved-recipe-header h3 {

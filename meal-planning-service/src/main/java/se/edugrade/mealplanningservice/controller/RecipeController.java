@@ -41,4 +41,9 @@ public class RecipeController {
         recipeService.deleteSavedRecipe(id, principal.getName());
         return ResponseEntity.noContent().build();
     }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<RecipeResponse> updateRecipe(@PathVariable Long id, @Valid @RequestBody SaveRecipeRequest request, Principal principal) {
+        return ResponseEntity.ok(recipeService.updateRecipe(id, request, principal.getName()));
+    }
 }

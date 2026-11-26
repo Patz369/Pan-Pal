@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { useRecipeNutrition } from '../hooks/useRecipeNutrition';
-import { deleteRecipe } from '../services/recipeService';
+import { deleteRecipe, updateRecipe } from '../services/recipeService';
 import { getRecipeAllergens } from '../services/recipeAllergens';
 import AllergenSymbols from './AllergenSymbols';
 import ConfirmDialog from './ConfirmDialog';
 import RecipeDetails from './RecipeDetails';
+import RecipeEditor from './RecipeEditor';
 import RecipeNutrition from './RecipeNutrition';
 
-function SavedRecipeCard({ recipe, allergensByArticle, onDeleted }) {
+function SavedRecipeCard({ recipe, allergensByArticle, onDeleted, onUpdated }) {
   const savedPortions = String(recipe.portions);
   const [portionInput, setPortionInput] = useState(savedPortions);
   const requestedPortions = Number(portionInput);
@@ -20,6 +21,31 @@ function SavedRecipeCard({ recipe, allergensByArticle, onDeleted }) {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
+  const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
+
+  // Sparar ändringarna från redigeraren. Vid fel står redigeraren kvar så att ändringarna inte försvinner.
+  async function handleApply(editedRecipe) {
+    if (saving) return;
+    setSaving(true);
+    setSaveError('');
+    try {
+      const updated = await updateRecipe(recipe.id, editedRecipe);
+      setEditing(false);
+      setPortionInput(String(updated.portions));
+      onUpdated?.(updated);
+    } catch (requestError) {
+      setSaveError(requestError.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function closeEditor() {
+    setEditing(false);
+    setSaveError('');
+  }
 
   // Körs först när användaren har bekräftat i rutan, eftersom borttagningen inte går att ångra
   async function handleDelete() {
@@ -39,7 +65,10 @@ function SavedRecipeCard({ recipe, allergensByArticle, onDeleted }) {
     <li className="saved-recipe-card">
       <header className="saved-recipe-header">
         <div className="saved-recipe-actions">
-          <button type="button" className="saved-recipe-delete" onClick={() => setConfirmOpen(true)} disabled={deleting}>
+          <button type="button" className="saved-recipe-edit" onClick={() => setEditing(true)} disabled={editing || deleting}>
+            Redigera
+          </button>
+          <button type="button" className="saved-recipe-delete" onClick={() => setConfirmOpen(true)} disabled={editing || deleting}>
             {deleting ? 'Tar bort…' : 'Ta bort'}
           </button>
           {deleteError && <p className="error-message" role="alert">{deleteError}</p>}
@@ -80,13 +109,21 @@ function SavedRecipeCard({ recipe, allergensByArticle, onDeleted }) {
         )}
       </header>
 
-      <RecipeDetails
-        ingredients={recipe.ingredients}
-        instructions={recipe.instructions}
-        portionScale={portionScale}
-        Heading="h4"
-        ingredientAllergens={allergens.byIngredient}
-      />
+      {editing ? (
+        <>
+          <RecipeEditor recipe={recipe} onCancel={closeEditor} onApply={handleApply} />
+          {saving && <p className="saved-recipe-saving" role="status">Sparar ändringar…</p>}
+          {saveError && <p className="error-message" role="alert">{saveError}</p>}
+        </>
+      ) : (
+        <RecipeDetails
+          ingredients={recipe.ingredients}
+          instructions={recipe.instructions}
+          portionScale={portionScale}
+          Heading="h4"
+          ingredientAllergens={allergens.byIngredient}
+        />
+      )}
 
       <ConfirmDialog
         open={confirmOpen}

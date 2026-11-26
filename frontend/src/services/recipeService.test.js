@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { deleteRecipe, fetchNutritionEstimate, fetchSavedRecipes, saveRecipe } from './recipeService';
+import { deleteRecipe, fetchNutritionEstimate, fetchSavedRecipes, saveRecipe, updateRecipe } from './recipeService';
 
 // Keycloak finns inte i testerna: ersätt inloggningen med en fast testtoken
 vi.mock('../auth/keycloak', () => ({
@@ -162,5 +162,26 @@ describe('deleteRecipe', () => {
     ));
 
     await expect(deleteRecipe(42)).rejects.toThrow('Recept finns ej');
+  });
+});
+
+describe('updateRecipe', () => {
+  it('skickar PUT med det ändrade receptet och returnerar svaret', async () => {
+    const updated = { id: 42, ...recipe };
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json(updated));
+
+    await expect(updateRecipe(42, { ...recipe, id: 42, totalCost: 52 })).resolves.toEqual(updated);
+    expect(fetchMock).toHaveBeenCalledWith('http://localhost:8081/api/recipes/42', {
+      method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer test-token' },
+      body: JSON.stringify(recipe),
+    });
+  });
+
+  it('visar felmeddelandet från backend när receptet inte finns', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json(
+      { status: 404, detail: 'Recept finns ej', code: 'RECIPE_NOT_FOUND' }, { status: 404 }
+    ));
+
+    await expect(updateRecipe(42, recipe)).rejects.toThrow('Recept finns ej');
   });
 });
