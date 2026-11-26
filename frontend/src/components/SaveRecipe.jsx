@@ -4,7 +4,7 @@ import './SaveRecipe.css';
 
 const SAVE_CONFIRMATION_MS = 3000;
 
-function SaveRecipe({ recipe, children, inspirationVisit }) {
+function SaveRecipe({ recipe, children, inspirationVisit, editing, onEdit }) {
   const [status, setStatus] = useState('idle');
   const [error, setError] = useState('');
   const [celebrationVisit, setCelebrationVisit] = useState(null);
@@ -18,7 +18,7 @@ function SaveRecipe({ recipe, children, inspirationVisit }) {
   }, [showCelebration]);
 
   async function handleSave() {
-    if (locked.current) return;
+    if (locked.current || editing) return;
     locked.current = true;
     setStatus('saving');
     setError('');
@@ -38,9 +38,20 @@ function SaveRecipe({ recipe, children, inspirationVisit }) {
       <div className="recipe-card-header">
         {children}
         {recipe.name && (
-          <button type="button" onClick={handleSave} disabled={status === 'saving' || status === 'saved'}>
-            {status === 'saving' ? 'Sparar…' : status === 'saved' ? 'Sparat' : 'Spara recept'}
-          </button>
+          <div className="recipe-card-actions">
+            {onEdit && status !== 'saved' && (
+              <button type="button" className="recipe-edit-button" disabled={editing || status === 'saving'}
+                onClick={() => {
+                  setError('');
+                  onEdit();
+                }}>
+                Redigera
+              </button>
+            )}
+            <button type="button" onClick={handleSave} disabled={editing || status === 'saving' || status === 'saved'}>
+              {status === 'saving' ? 'Sparar…' : status === 'saved' ? 'Sparat' : 'Spara recept'}
+            </button>
+          </div>
         )}
       </div>
       <div className="recipe-save-status" role="status" aria-live="polite">
