@@ -1,6 +1,6 @@
 import './SidePanels.css';
 
-// Fyra tomma ramar i sidornas ytor, uppe och nere på båda sidor.
+// Fyra tomma kort, två i mitten av varje sidoyta mellan de gröna kilarna (SideArt).
 // Platshållare för framtida innehåll, t.ex. guider eller data från ett mat-API.
 const PANELS = [
   { id: 'genvagar', side: 'left', position: 'top', title: 'Snabblänkar',

@@ -1,45 +1,109 @@
-/* Sidokonsten: kockar till vänster, gäster till höger, i samma stil som Pot Patrol-grytan */
-.side-art {
-  --sa-ink: #246419;
-  --sa-mint: #d3e8d0;
-  --sa-lime: #c8f080;
+/* Sidornas ram: gröna kilar uppe och nere med en figur i varje, mitten lämnas till korten (SidePanels) */
+.side-frame {
+  --frame-top: 30%;      /* kilens djup vid ytterkanten, uppe */
+  --frame-bottom: 70%;   /* där kilen börjar vid ytterkanten, nere */
+  --edge: 4px;           /* kantlinjen längs snedkanten */
+  --wedge-from: #5b9a45;
+  --wedge-to: #2f5524;
+  --wedge-edge: #1f3d18;
+
+  /* Figurernas färger, anpassade till den gröna bakgrunden */
+  --sa-ink: #10260c;
+  --sa-mint: #e6f3df;
+  --sa-lime: #d6f59a;
   --sa-plate: #ffffff;
-  --sa-steam: rgba(36, 100, 25, 0.35);
+  --sa-steam: rgba(255, 255, 255, 0.65);
 
   position: fixed;
-  top: 50%;
-  width: clamp(150px, 13vw, 230px);
-  translate: 0 -50%;
+  top: 0;
+  bottom: 0;
+  width: calc((100vw - 1126px) / 2);   /* exakt den tomma ytan bredvid innehållet */
   pointer-events: none;
   z-index: 0;
 }
 
-:root[data-theme="dark"] .side-art {
-  --sa-ink: #8fca7a;
-  --sa-mint: #22301f;
-  --sa-lime: #5f9a47;
-  --sa-plate: #16171d;
-  --sa-steam: rgba(143, 202, 122, 0.35);
+:root[data-theme="dark"] .side-frame {
+  --wedge-from: #2f5524;
+  --wedge-to: #183014;
+  --wedge-edge: #8fca7a;
+  --sa-ink: #0c1a09;
+  --sa-mint: #bcd9ae;
+  --sa-lime: #9fd07f;
+  --sa-plate: #e6f3df;
+  --sa-steam: rgba(220, 240, 210, 0.5);
 }
 
-/* Mitt i den tomma ytan på varje sida om innehållet (1126 px brett) */
-.side-art--left  { left:  max(1rem, calc((100vw - 1126px) / 4 - 115px)); }
+.side-frame--left  { left: 0; }
+.side-frame--right { right: 0; }
 
-/* Figurerna flyttas upp lite så att de inte skär in i ramarna under (SidePanels) */
-.side-art--left  { translate: 0 calc(-50% - 40px); }
-.side-art--right { translate: 0 calc(-50% - 20px); }
-.side-art--right { right: max(1rem, calc((100vw - 1126px) / 4 - 115px)); }
+/* Kilarna: ren gradient som är som mörkast exakt i skärmens hörn och ljusnar mot snedkanten.
+   Ellipsen är lika stor som kilen, så att den ljusaste tonen hamnar precis vid kanten. */
+.side-frame__wedge {
+  position: absolute;
+  inset: 0;
+}
 
-.side-art svg {
-  display: block;
-  width: 100%;
+.side-frame--left .side-frame__wedge--top {
+  background: radial-gradient(ellipse 100% var(--frame-top) at 0 0, var(--wedge-to), var(--wedge-from));
+}
+.side-frame--left .side-frame__wedge--bottom {
+  background: radial-gradient(ellipse 100% calc(100% - var(--frame-bottom)) at 0 100%, var(--wedge-to), var(--wedge-from));
+}
+.side-frame--right .side-frame__wedge--top {
+  background: radial-gradient(ellipse 100% var(--frame-top) at 100% 0, var(--wedge-to), var(--wedge-from));
+}
+.side-frame--right .side-frame__wedge--bottom {
+  background: radial-gradient(ellipse 100% calc(100% - var(--frame-bottom)) at 100% 100%, var(--wedge-to), var(--wedge-from));
+}
+
+.side-frame__edge {
+  position: absolute;
+  inset: 0;
+  background: var(--wedge-edge);
+}
+
+/* Vänster sida. Höger sida har egna, speglade polygoner så att figurerna inte vänds. */
+.side-frame--left .side-frame__wedge--top {
+  clip-path: polygon(0 0, 100% 0, 0 var(--frame-top));
+}
+.side-frame--left .side-frame__edge--top {
+  clip-path: polygon(0 var(--frame-top), 100% 0, 100% var(--edge), 0 calc(var(--frame-top) + var(--edge)));
+}
+.side-frame--left .side-frame__wedge--bottom {
+  clip-path: polygon(0 var(--frame-bottom), 100% 100%, 0 100%);
+}
+.side-frame--left .side-frame__edge--bottom {
+  clip-path: polygon(0 calc(var(--frame-bottom) - var(--edge)), 100% calc(100% - var(--edge)), 100% 100%, 0 var(--frame-bottom));
+}
+
+.side-frame--right .side-frame__wedge--top {
+  clip-path: polygon(0 0, 100% 0, 100% var(--frame-top));
+}
+.side-frame--right .side-frame__edge--top {
+  clip-path: polygon(0 0, 100% var(--frame-top), 100% calc(var(--frame-top) + var(--edge)), 0 var(--edge));
+}
+.side-frame--right .side-frame__wedge--bottom {
+  clip-path: polygon(100% var(--frame-bottom), 100% 100%, 0 100%);
+}
+.side-frame--right .side-frame__edge--bottom {
+  clip-path: polygon(0 calc(100% - var(--edge)), 100% calc(var(--frame-bottom) - var(--edge)), 100% var(--frame-bottom), 0 100%);
+}
+
+/* En figur i varje kil, i hörnet där kilen är djupast */
+.frame-fig {
+  position: absolute;
+  width: 44%;
   height: auto;
   overflow: visible;
 }
+.frame-fig--top    { top: 14px; }
+.frame-fig--bottom { bottom: 14px; }
+.side-frame--left  .frame-fig { left: 14px; }
+.side-frame--right .frame-fig { right: 14px; }
 
 /* Bara när ytan faktiskt är tom */
 @media (max-width: 1499px) {
-  .side-art { display: none; }
+  .side-frame { display: none; }
 }
 
 .sa-ol    { stroke: var(--sa-ink); stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
@@ -152,3 +216,7 @@
   0%, 60%, 100% { opacity: 0; scale: 0.3; }
   75%           { opacity: 1; scale: 1.1; }
 }
+
+/* Figurerna är flyttade upp i sina egna rutor, så vridpunkterna flyttas lika mycket */
+:root[data-motion="on"] .frame-fig--stir .sa-stir    { transform-origin: 100px 138px; }
+:root[data-motion="on"] .frame-fig--pan  .sa-pan-arm { transform-origin: 100px 135px; }
