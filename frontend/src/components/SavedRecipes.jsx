@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import i18n from '../i18n';
 import { fetchSavedRecipes } from '../services/recipeService';
 import { useAllergenCatalog } from '../hooks/useAllergenCatalog';
 import SavedRecipeCard from './SavedRecipeCard';
@@ -9,23 +11,26 @@ import './SavedRecipes.css';
 const LOADER_DELAY_MS = 300;
 const RECIPES_PER_PAGE = 5;
 
+// position är 'top' eller 'bottom'. Bara den övre läses upp som status, annars hörs sidnumret två gånger.
 function RecipePagination({ page, pageCount, onPageChange, position }) {
+  const { t } = useTranslation();
   if (pageCount <= 1) return null;
 
   return (
-    <nav className="saved-recipes-pagination" aria-label={`Receptsidor ${position}`}>
+    <nav className="saved-recipes-pagination" aria-label={t(`saved.pagination.${position}`)}>
       <button type="button" disabled={page === 1} onClick={() => onPageChange(page - 1)}>
-        Föregående
+        {t('saved.pagination.previous')}
       </button>
-      <span role={position === 'ovanför listan' ? 'status' : undefined}>Sida {page} av {pageCount}</span>
+      <span role={position === 'top' ? 'status' : undefined}>{t('saved.pagination.page', { page, count: pageCount })}</span>
       <button type="button" disabled={page === pageCount} onClick={() => onPageChange(page + 1)}>
-        Nästa
+        {t('saved.pagination.next')}
       </button>
     </nav>
   );
 }
 
 function SavedRecipes() {
+  const { t } = useTranslation();
   const [recipes, setRecipes] = useState([]);
   const [status, setStatus] = useState('loading');
   const [slow, setSlow] = useState(false);
@@ -43,7 +48,7 @@ function SavedRecipes() {
       .then((data) => {
         if (cancelled) return;
         if (!Array.isArray(data)) {
-          throw new Error('API:t returnerade ett oväntat svar.');
+          throw new Error(i18n.t('saved.unexpected'));
         }
         setRecipes(data);
         setStatus(data.length === 0 ? 'empty' : 'success');
@@ -104,10 +109,10 @@ function SavedRecipes() {
 
   return (
     <section className="saved-recipes" aria-labelledby="saved-recipes-heading">
-      <h2 id="saved-recipes-heading" className="saved-recipes-heading">Dina sparade recept</h2>
-      <div className="saved-recipes-search" role="search" aria-label="Sparade recept">
+      <h2 id="saved-recipes-heading" className="saved-recipes-heading">{t('saved.heading')}</h2>
+      <div className="saved-recipes-search" role="search" aria-label={t('saved.searchLabel')}>
         <label>
-          Receptnamn
+          {t('saved.nameLabel')}
           <input
             type="search"
             value={searchText}
@@ -115,11 +120,11 @@ function SavedRecipes() {
               setSearchText(event.target.value);
               setPage(1);
             }}
-            placeholder="Ex: Gryta"
+            placeholder={t('saved.namePlaceholder')}
           />
         </label>
         <label>
-          Råvaror
+          {t('saved.ingredientsLabel')}
           <input
             type="search"
             value={ingredientText}
@@ -127,11 +132,11 @@ function SavedRecipes() {
               setIngredientText(event.target.value);
               setPage(1);
             }}
-            placeholder="Ex: Morot, Lök"
+            placeholder={t('saved.ingredientsPlaceholder')}
             aria-describedby="saved-recipes-ingredient-hint"
           />
         </label>
-        <small id="saved-recipes-ingredient-hint">Separera råvaror med kommatecken för att matcha alla.</small>
+        <small id="saved-recipes-ingredient-hint">{t('saved.ingredientsHint')}</small>
       </div>
 
       {status === 'success' && (
@@ -150,7 +155,7 @@ function SavedRecipes() {
               }
             }}
           >
-            {allOpen && !hasFilter ? 'Dölj recept' : `Visa alla (${recipes.length})`}
+            {allOpen && !hasFilter ? t('saved.hide') : t('saved.showAll', { count: recipes.length })}
           </button>
         </div>
       )}
@@ -166,13 +171,11 @@ function SavedRecipes() {
             <text className="empty-plate-question" x="60" y="34" textAnchor="middle">?</text>
           </svg>
           {hasFilter ? (
-            <p className="saved-recipes-empty-title">Inga recept matchar dina filter</p>
+            <p className="saved-recipes-empty-title">{t('saved.noMatches')}</p>
           ) : (
             <>
-              <p className="saved-recipes-empty-title">Du har inga sparade recept än</p>
-              <p className="saved-recipes-empty-hint">
-                Hämta inspiration och tryck på ”Spara recept”, så hamnar receptet här.
-              </p>
+              <p className="saved-recipes-empty-title">{t('saved.emptyTitle')}</p>
+              <p className="saved-recipes-empty-hint">{t('saved.emptyHint')}</p>
             </>
           )}
         </div>
@@ -182,7 +185,7 @@ function SavedRecipes() {
       <div id="saved-recipes-results" hidden={!showResults}>
         {showResults && status === 'success' && pageRecipes.length > 0 && (
           <>
-            <RecipePagination page={currentPage} pageCount={pageCount} onPageChange={setPage} position="ovanför listan" />
+            <RecipePagination page={currentPage} pageCount={pageCount} onPageChange={setPage} position="top" />
             <ul className="saved-recipes-list">
               {pageRecipes.map((recipe) => (
                 <SavedRecipeCard
@@ -194,7 +197,7 @@ function SavedRecipes() {
                 />
               ))}
             </ul>
-            <RecipePagination page={currentPage} pageCount={pageCount} onPageChange={setPage} position="under listan" />
+            <RecipePagination page={currentPage} pageCount={pageCount} onPageChange={setPage} position="bottom" />
           </>
         )}
       </div>

@@ -20,4 +20,10 @@ describe('buildPrompt', () => {
 
     expect(prompt).toBe('Pannkakor\nAntal portioner: 20');
   });
+
+  it('ber om ett engelskt recept när engelska är valt', () => {
+    const prompt = buildPrompt({ wish: 'Pancakes', preferences: [], portions: 4, language: 'en' });
+
+    expect(prompt).toBe('Pancakes\nAntal portioner: 4\nSkriv receptet på engelska.');
+  });
 });

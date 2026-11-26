@@ -1,7 +1,9 @@
+import { useTranslation } from 'react-i18next';
 import './RecipeSearchLoader.css';
 
 // Ett förstoringsglas som letar runt i en liten hög med receptkort medan sökningen pågår
 function RecipeSearchLoader() {
+  const { t } = useTranslation();
   return (
     <div className="recipe-search-loader" role="status">
       <svg className="recipe-search-art" viewBox="0 0 140 100" aria-hidden="true" focusable="false">
@@ -30,7 +32,7 @@ function RecipeSearchLoader() {
         </g>
       </svg>
       <p className="recipe-search-text">
-        Letar bland dina recept
+        {t('saved.loading')}
         <span className="recipe-search-dots" aria-hidden="true">
           <span>.</span><span>.</span><span>.</span>
         </span>

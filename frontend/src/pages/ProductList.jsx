@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import i18n from '../i18n';
 import ProductListImport from '../components/ProductListImport';
 import { fetchProducts } from '../services/productService';
 import { nextSort, sortProducts } from '../services/sortProducts';
@@ -7,8 +9,8 @@ const ALL = 'ALLA';
 const SEARCH_DEBOUNCE_MS = 300;
 
 // Gör om enum-namn till läsbar text, t.ex. FARSKA_GRONSAKER -> "Farska gronsaker"
-function formatCategory(value) {
-  if (!value) return 'Okänd';
+function formatCategory(value, unknownLabel) {
+  if (!value) return unknownLabel;
   if (value !== value.toUpperCase()) return value;
   const text = value.replaceAll('_', ' ').toLowerCase();
   return text.charAt(0).toUpperCase() + text.slice(1);
@@ -30,6 +32,7 @@ function SortableHeader({ label, sortKey, sort, onSort }) {
 }
 
 function ProductList() {
+  const { t } = useTranslation();
   const [products, setProducts] = useState([]);
   const [status, setStatus] = useState('loading');
   const [error, setError] = useState('');
@@ -47,14 +50,14 @@ function ProductList() {
         .then((data) => {
           if (cancelled) return;
           if (!Array.isArray(data)) {
-            throw new Error('API:t returnerade ett svar i ett oväntat format.');
+            throw new Error(i18n.t('products.unexpectedFormat'));
           }
           setProducts(data);
           setStatus(data.length === 0 && !term ? 'empty' : 'success');
         })
         .catch((requestError) => {
           if (cancelled) return;
-          setError(`Kunde inte hämta produkterna: ${requestError.message}`);
+          setError(requestError.message);
           setStatus('error');
         });
     }, term ? SEARCH_DEBOUNCE_MS : 0);
@@ -88,22 +91,22 @@ function ProductList() {
 
   return (
     <section className="products-section" aria-labelledby="products-heading">
-      <h2 id="products-heading">Avtalslista</h2>
+      <h2 id="products-heading">{t('products.heading')}</h2>
       <ProductListImport onImported={retry} />
 
-      {status === 'loading' && <p role="status">Hämtar produkterna…</p>}
-      {status === 'empty' && <p role="status">Produktlistan är tom. Ladda upp en avtalslista för att börja.</p>}
+      {status === 'loading' && <p role="status">{t('products.loading')}</p>}
+      {status === 'empty' && <p role="status">{t('products.empty')}</p>}
       {status === 'error' && (
         <>
-          <p className="error-message" role="alert">{error}</p>
-          <button type="button" onClick={retry}>Försök igen</button>
+          <p className="error-message" role="alert">{t('products.loadError', { message: error })}</p>
+          <button type="button" onClick={retry}>{t('products.retry')}</button>
         </>
       )}
 
       {status === 'success' && (
         <>
           <div className="category-filter">
-            <label htmlFor="product-search">Sök produkt</label>
+            <label htmlFor="product-search">{t('products.searchLabel')}</label>
             <input
               id="product-search"
               type="search"
@@ -112,32 +115,32 @@ function ProductList() {
                 setSearch(event.target.value);
                 setCategory(ALL);
               }}
-              placeholder="Namn eller artikelnummer"
+              placeholder={t('products.searchPlaceholder')}
             />
-            <label htmlFor="category">Kategori</label>
+            <label htmlFor="category">{t('products.categoryLabel')}</label>
             <select id="category" value={category} onChange={(event) => setCategory(event.target.value)}>
-              <option value={ALL}>Alla</option>
+              <option value={ALL}>{t('products.allCategories')}</option>
               {categories.map((value) => (
-                <option key={value} value={value}>{formatCategory(value)}</option>
+                <option key={value} value={value}>{formatCategory(value, t('products.unknownCategory'))}</option>
               ))}
             </select>
-            <span role="status">Visar {visibleProducts.length} av {products.length} produkter</span>
+            <span role="status">{t('products.showing', { visible: visibleProducts.length, total: products.length })}</span>
           </div>
 
           {visibleProducts.length === 0 && (
-            <p role="status">Inga produkter matchade sökningen eller kategorin.</p>
+            <p role="status">{t('products.noMatches')}</p>
           )}
 
           <div className="products-table-wrapper">
             <table className="products-table">
               <thead>
                 <tr>
-                  <SortableHeader label="Artikelnummer" sortKey="articleNumber" sort={sort} onSort={handleSort} />
-                  <SortableHeader label="Produkt" sortKey="articleName" sort={sort} onSort={handleSort} />
-                  <th>Kategori</th>
-                  <th>Mängd</th>
-                  <th>Enhet</th>
-                  <SortableHeader label="Pris (SEK)" sortKey="priceSEK" sort={sort} onSort={handleSort} />
+                  <SortableHeader label={t('products.columns.articleNumber')} sortKey="articleNumber" sort={sort} onSort={handleSort} />
+                  <SortableHeader label={t('products.columns.name')} sortKey="articleName" sort={sort} onSort={handleSort} />
+                  <th>{t('products.columns.category')}</th>
+                  <th>{t('products.columns.amount')}</th>
+                  <th>{t('products.columns.unit')}</th>
+                  <SortableHeader label={t('products.columns.price')} sortKey="priceSEK" sort={sort} onSort={handleSort} />
                 </tr>
               </thead>
               <tbody>
@@ -145,7 +148,7 @@ function ProductList() {
                   <tr key={product.articleNumber}>
                     <td>{product.articleNumber}</td>
                     <td>{product.articleName}</td>
-                    <td>{formatCategory(product.productCategory)}</td>
+                    <td>{formatCategory(product.productCategory, t('products.unknownCategory'))}</td>
                     <td>{product.unitQuantity}</td>
                     <td>{product.unit}</td>
                     <td>{product.priceSEK}</td>

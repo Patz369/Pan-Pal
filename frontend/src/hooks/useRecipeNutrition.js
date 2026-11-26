@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import i18n from '../i18n';
 import { fetchNutritionEstimate } from '../services/recipeService';
 
 export function useRecipeNutrition(recipe) {
@@ -14,7 +15,7 @@ export function useRecipeNutrition(recipe) {
         if (active) {
           const errorMessage = error.code === 'PRODUCT_LIST_REQUIRED'
             ? error.message
-            : 'Kunde inte hämta näringsuppskattningen.';
+            : i18n.t('nutrition.fetchError');
           setResult({ recipe, errorMessage });
         }
       });

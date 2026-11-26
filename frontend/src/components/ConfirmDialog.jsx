@@ -1,9 +1,11 @@
 import { useEffect, useId, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import './ConfirmDialog.css';
 
 // Bekräftelseruta i appens stil. Bygger på <dialog>, som ger fokusfälla, Esc och mörk bakgrund
 // direkt från webbläsaren.
-function ConfirmDialog({ open, title, message, confirmLabel, cancelLabel = 'Avbryt', onConfirm, onCancel }) {
+function ConfirmDialog({ open, title, message, confirmLabel, cancelLabel, onConfirm, onCancel }) {
+  const { t } = useTranslation();
   const dialogRef = useRef(null);
   const titleId = useId();
   const messageId = useId();
@@ -40,7 +42,7 @@ function ConfirmDialog({ open, title, message, confirmLabel, cancelLabel = 'Avbr
         <p id={messageId}>{message}</p>
         <div className="confirm-dialog-actions">
           <button type="button" className="confirm-dialog-cancel" onClick={onCancel} autoFocus>
-            {cancelLabel}
+            {cancelLabel ?? t('dialog.cancel')}
           </button>
           <button type="button" className="confirm-dialog-confirm" onClick={onConfirm}>
             {confirmLabel}

@@ -1,26 +1,25 @@
+import { useTranslation } from 'react-i18next';
 import './SidePanels.css';
 
 // Fyra tomma kort, två i mitten av varje sidoyta mellan de gröna kilarna (SideArt).
 // Platshållare för framtida innehåll, t.ex. guider eller data från ett mat-API.
+// Rubrik och text finns i språkfilerna under sidePanels.<textKey>
 const PANELS = [
-  { id: 'genvagar', side: 'left', position: 'top', title: 'Snabblänkar',
-    text: 'Plats för genvägar, t.ex. till andra sidor eller verktyg.' },
-  { id: 'guider', side: 'right', position: 'top', title: 'Guider',
-    text: 'Plats för guider och tutorials, t.ex. hur avtalslistan fungerar.' },
-  { id: 'matdata', side: 'left', position: 'bottom', title: 'Matdata',
-    text: 'Plats för data från ett matrelaterat API, t.ex. säsongens råvaror.' },
-  { id: 'om', side: 'right', position: 'bottom', title: 'Om',
-    text: 'Plats för information om Pot Patrol och kontaktuppgifter.' },
+  { id: 'genvagar', side: 'left', position: 'top', textKey: 'shortcuts' },
+  { id: 'guider', side: 'right', position: 'top', textKey: 'guides' },
+  { id: 'matdata', side: 'left', position: 'bottom', textKey: 'foodData' },
+  { id: 'om', side: 'right', position: 'bottom', textKey: 'about' },
 ];
 
 function SidePanels() {
+  const { t } = useTranslation();
   return (
     <>
-      {PANELS.map(({ id, side, position, title, text }) => (
-        <aside key={id} className={`side-panel side-panel--${side} side-panel--${position}`} aria-label={title}>
+      {PANELS.map(({ id, side, position, textKey }) => (
+        <aside key={id} className={`side-panel side-panel--${side} side-panel--${position}`} aria-label={t(`sidePanels.${textKey}.title`)}>
           <div className="side-panel__inner">
-            <h2>{title}</h2>
-            <p className="side-panel__placeholder">{text}</p>
+            <h2>{t(`sidePanels.${textKey}.title`)}</h2>
+            <p className="side-panel__placeholder">{t(`sidePanels.${textKey}.text`)}</p>
           </div>
         </aside>
       ))}
