@@ -47,6 +47,20 @@ it('behåller receptet och visar okända uppgifter om katalogen inte går att l�
   expect(html).not.toContain('allergen-dot--declared');
 });
 
+it('har en utskriftsknapp och skriver allergenerna som text på papper', () => {
+  const allergensByArticle = new Map([
+    ['AVT-1', { articleName: 'Sparat namn', allergens: { status: 'DECLARED', contains: ['Mjölk'], mayContain: ['Soja'] } }],
+    ['AVT-2', { articleName: 'Produkt utan uppgift', allergens: { status: 'UNKNOWN', contains: [], mayContain: [] } }],
+  ]);
+  const html = renderToStaticMarkup(<SavedRecipeCard recipe={recipe} allergensByArticle={allergensByArticle} />);
+
+  expect(html).toContain('Skriv ut');
+  expect(html).toContain('class="recipe-print-allergens"');
+  expect(html).toContain('Innehåller Mjölk.');
+  expect(html).toContain('Kan innehålla spår av Soja.');
+  expect(html).toContain('Allergeninformation saknas för vissa ingredienser.');
+});
+
 it('har samma näringsrubrik som AI-receptet direkt efter portionsuppgiften', () => {
   const html = renderToStaticMarkup(<SavedRecipeCard recipe={recipe} />);
   expect(html).toContain('<p>Sparat för 4 portioner</p><section class="recipe-nutrition"');

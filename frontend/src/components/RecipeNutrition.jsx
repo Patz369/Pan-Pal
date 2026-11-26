@@ -49,8 +49,8 @@ export default function RecipeNutrition({ estimate, errorMessage, ingredients, H
           </RecipeTooltip>
         )}
       </div>
-      {errorMessage && <p>{errorMessage}</p>}
-      {!errorMessage && !estimate && <p>Hämtar näringsvärden…</p>}
+      {errorMessage && <p className="recipe-nutrition-status">{errorMessage}</p>}
+      {!errorMessage && !estimate && <p className="recipe-nutrition-status">Hämtar näringsvärden…</p>}
       {estimate && (
         <>
           <dl className="recipe-nutrients">
