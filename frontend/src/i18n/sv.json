@@ -78,6 +78,7 @@
     "serverStatus": "Importen misslyckades (status {{status}})."
   },
   "prompt": {
+    "tryDifferent": "Ge ett annat recept än: {{name}}",
     "label": "Vad vill du laga?",
     "legend": "Kostpreferenser och portioner",
     "portions": "Antal portioner",
@@ -102,6 +103,7 @@
     "steps": "Gör så här"
   },
   "save": {
+    "regenerate": "Sök igen",
     "edit": "Redigera",
     "save": "Spara recept",
     "saving": "Sparar…",
@@ -134,6 +136,9 @@
     }
   },
   "card": {
+    "download": "Ladda ner",
+    "downloadError": "Kunde inte ladda ner receptet som PDF. Försök igen.",
+    "downloadFilename": "recept",
     "edit": "Redigera",
     "print": "Skriv ut",
     "delete": "Ta bort",

@@ -1,0 +1,51 @@
+.recipe-icon-button {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-h);
+  cursor: pointer;
+}
+
+.recipe-icon-button svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.recipe-icon-button:hover:not(:disabled) {
+  background: var(--bg);
+}
+
+.recipe-icon-button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.recipe-icon-button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.recipe-icon-button--remove {
+  border-color: var(--recipe-remove-ring, #b83245);
+}
+
+:root[data-theme='dark'] {
+  --recipe-remove-ring: #f47d89;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --recipe-remove-ring: #f47d89;
+  }
+}

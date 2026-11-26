@@ -13,39 +13,33 @@
   text-align: center;
 }
 
-.recipe-save-status .save-celebration {
-  margin-inline: auto;
+.recipe-save-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+}
+
+@media (max-width: 600px) {
+  .recipe-save-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .recipe-card-actions {
-  display: grid;
-  justify-items: stretch;
-  gap: 0.5rem;
+  display: flex;
+  gap: 0.25rem;
 }
 
-.recipe-card-actions button {
-  padding: 0.65rem 1.25rem;
-  border: 1px solid var(--title-depth);
-  border-radius: 6px;
-  background: var(--green-button-bg);   /* samma gröna gradient som knappen i produktlistan */
+.recipe-icon-button.recipe-save-button {
+  border-color: var(--title-color);
+}
+
+.recipe-save-button.recipe-save-button--saved:disabled {
+  background: var(--title-color);
   color: var(--green-button-text);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-  box-shadow: var(--shadow);
-  transition: transform 0.15s ease, filter 0.15s ease;
+  opacity: 1;
 }
 
-.recipe-card-actions .recipe-edit-button {
-  border-color: var(--border);
-  background: var(--bg);
-  color: var(--text-h);
-  box-shadow: none;
-}
-
-.recipe-card-actions button:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
-.recipe-card-actions button:disabled { cursor: default; opacity: 0.7; }
-.recipe-card-actions button:focus-visible { outline: 2px solid var(--title-color); outline-offset: 2px; }
 .recipe-save .error-message { max-width: 24rem; margin: 0.5rem auto 0; color: var(--text-h); }
 .save-progress, .save-confirmation { margin-top: 0.5rem; }
 .save-confirmation { color: var(--text-h); font-weight: 600; animation: saved-ta-da 3s ease-out both; }
@@ -56,7 +50,7 @@
   position: relative;
   width: 190px;
   height: 150px;
-  margin-left: auto;
+  justify-self: end;
   overflow: hidden;
 }
 
@@ -167,7 +161,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .recipe-save-status .save-celebration { display: none; }
+  .save-celebration { display: none; }
   .save-pot-lid, .save-confirmation { animation: none; }
   .save-pot-vegetable, .save-pot-tongue, .save-celebration::after { display: none; }
 }
