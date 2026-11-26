@@ -1,0 +1,142 @@
+/*
+ * Utskrift av ett enskilt sparat recept.
+ *
+ * Knappen "Skriv ut" sätter klassen is-printing på kortet och printing-recipe
+ * på body. Då gäller reglerna nedan: bara det kortet syns, i ljust tema.
+ */
+
+/* Textversion av allergenerna, bara synlig på papper */
+.recipe-print-allergens {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  /* Sidans bakgrundsfärg sätts på html, så den måste nollställas separat */
+  html:has(body.printing-recipe) {
+    background: #fff;
+    color-scheme: light;
+  }
+
+  /* Tvinga ljust tema, annars blir texten ljus på vitt papper i mörkt läge */
+  body.printing-recipe {
+    --text: #1a1a1a;
+    --text-h: #000;
+    --bg: #fff;
+    --border: #9a9a9a;
+    --code-bg: #fff;
+    --accent: #000;
+    --title-color: #1f4a18;
+    --pattern-color: #fff;
+    background: #fff;
+    color: #000;
+  }
+
+  /* Sidans ram: rubrik, meny, dekoration och kontroller */
+  body.printing-recipe #root > :not(main) {
+    display: none !important;
+  }
+
+  /* #root har fast bredd, kantlinjer och min-height på skärmen – inget av det hör hemma på papper */
+  body.printing-recipe #root {
+    width: auto;
+    max-width: none;
+    min-height: 0;
+    margin: 0;
+    border: none;
+    background: #fff;
+    text-align: left;
+    display: block;
+  }
+
+  /* Det dekorativa bakgrundsmönstret ska inte med i utskriften */
+  body.printing-recipe::before {
+    display: none !important;
+  }
+
+  body.printing-recipe main > :not(.saved-recipes) {
+    display: none !important;
+  }
+
+  body.printing-recipe .saved-recipes-heading,
+  body.printing-recipe .saved-recipes-search,
+  body.printing-recipe .saved-recipes-summary,
+  body.printing-recipe .saved-recipes-pagination,
+  body.printing-recipe .saved-recipes-empty,
+  body.printing-recipe .saved-recipe-actions,
+  body.printing-recipe .saved-recipe-portions,
+  body.printing-recipe .saved-recipe-saving,
+  body.printing-recipe .error-message {
+    display: none !important;
+  }
+
+  /* Bara det valda receptet */
+  body.printing-recipe .saved-recipe-card:not(.is-printing) {
+    display: none !important;
+  }
+
+  body.printing-recipe .saved-recipes {
+    width: auto;
+    margin: 0;
+    text-align: left;
+  }
+
+  body.printing-recipe .saved-recipes-list {
+    display: block;
+  }
+
+  body.printing-recipe .saved-recipe-card.is-printing {
+    border: none;
+    border-radius: 0;
+    padding: 0;
+    background: #fff;
+  }
+
+  body.printing-recipe .saved-recipe-header {
+    border-bottom: 1px solid var(--border);
+    break-inside: avoid;
+  }
+
+  body.printing-recipe .saved-recipe-header h3 {
+    font-size: 20pt;
+  }
+
+  body.printing-recipe .recipe-print-allergens {
+    display: block;
+  }
+
+  /* Verktygstipsen (allergenprickar, ?-bubblor, info-ikonen) går inte att använda på papper.
+     Allergenerna skrivs i stället ut som text i .recipe-print-allergens. */
+  body.printing-recipe .recipe-tooltip {
+    display: none !important;
+  }
+
+  /* Statusrader ("Hämtar näringsvärden…" och felmeddelanden) hör inte hemma på papper */
+  body.printing-recipe .recipe-nutrition-status {
+    display: none !important;
+  }
+
+  /* Undvik att rubriker och steg klyvs över två sidor */
+  body.printing-recipe h3,
+  body.printing-recipe h4 {
+    break-after: avoid;
+  }
+
+  body.printing-recipe .recipe-ingredients li,
+  body.printing-recipe .recipe-steps li {
+    break-inside: avoid;
+  }
+
+  body.printing-recipe .recipe-details {
+    display: block;
+  }
+
+  body.printing-recipe .recipe-nutrients,
+  body.printing-recipe .recipe-details > div {
+    break-inside: avoid-page;
+  }
+}

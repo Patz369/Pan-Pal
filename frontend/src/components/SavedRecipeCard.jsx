@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useRecipeNutrition } from '../hooks/useRecipeNutrition';
 import { deleteRecipe, updateRecipe } from '../services/recipeService';
 import { getRecipeAllergens } from '../services/recipeAllergens';
@@ -7,6 +7,23 @@ import ConfirmDialog from './ConfirmDialog';
 import RecipeDetails from './RecipeDetails';
 import RecipeEditor from './RecipeEditor';
 import RecipeNutrition from './RecipeNutrition';
+import './RecipePrint.css';
+
+// Allergenikonerna går inte att läsa på papper, så utskriften får en textrad i stället
+function printAllergenText(symbols) {
+  const namesOfKind = (kind) => symbols
+    .filter((symbol) => symbol.kind === kind)
+    .map((symbol) => symbol.name);
+  const declared = namesOfKind('declared');
+  const traces = namesOfKind('trace');
+  const parts = [];
+  if (declared.length > 0) parts.push(`Innehåller ${declared.join(', ')}.`);
+  if (traces.length > 0) parts.push(`Kan innehålla spår av ${traces.join(', ')}.`);
+  if (symbols.some((symbol) => symbol.kind === 'unknown')) {
+    parts.push('Allergeninformation saknas för vissa ingredienser.');
+  }
+  return parts.join(' ');
+}
 
 function SavedRecipeCard({ recipe, allergensByArticle, onDeleted, onUpdated }) {
   const savedPortions = String(recipe.portions);
@@ -24,6 +41,8 @@ function SavedRecipeCard({ recipe, allergensByArticle, onDeleted, onUpdated }) {
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
+  const cardRef = useRef(null);
+  const allergenText = printAllergenText(allergens.summary);
 
   // Sparar ändringarna från redigeraren. Vid fel står redigeraren kvar så att ändringarna inte försvinner.
   async function handleApply(editedRecipe) {
@@ -47,6 +66,25 @@ function SavedRecipeCard({ recipe, allergensByArticle, onDeleted, onUpdated }) {
     setSaveError('');
   }
 
+  // Skriver ut bara det här kortet. Klasserna styr utskriftsreglerna i RecipePrint.css.
+  function handlePrint() {
+    const card = cardRef.current;
+    if (!card) return;
+    // Städa bort en markering som blev kvar om webbläsaren inte skickade afterprint
+    card.parentElement
+      ?.querySelectorAll('.is-printing')
+      .forEach((element) => element.classList.remove('is-printing'));
+    card.classList.add('is-printing');
+    document.body.classList.add('printing-recipe');
+    const cleanup = () => {
+      card.classList.remove('is-printing');
+      document.body.classList.remove('printing-recipe');
+      window.removeEventListener('afterprint', cleanup);
+    };
+    window.addEventListener('afterprint', cleanup);
+    window.print();
+  }
+
   // Körs först när användaren har bekräftat i rutan, eftersom borttagningen inte går att ångra
   async function handleDelete() {
     setConfirmOpen(false);
@@ -62,11 +100,14 @@ function SavedRecipeCard({ recipe, allergensByArticle, onDeleted, onUpdated }) {
   }
 
   return (
-    <li className="saved-recipe-card">
+    <li className="saved-recipe-card" ref={cardRef}>
       <header className="saved-recipe-header">
         <div className="saved-recipe-actions">
           <button type="button" className="saved-recipe-edit" onClick={() => setEditing(true)} disabled={editing || deleting}>
             Redigera
+          </button>
+          <button type="button" className="saved-recipe-print" onClick={handlePrint} disabled={editing || deleting}>
+            Skriv ut
           </button>
           <button type="button" className="saved-recipe-delete" onClick={() => setConfirmOpen(true)} disabled={editing || deleting}>
             {deleting ? 'Tar bort…' : 'Ta bort'}
@@ -78,6 +119,7 @@ function SavedRecipeCard({ recipe, allergensByArticle, onDeleted, onUpdated }) {
           <AllergenSymbols symbols={allergens.summary} label="Allergenuppgifter för receptet" />
         </div>
         <p>Sparat för {recipe.portions} portioner</p>
+        {allergenText && <p className="recipe-print-allergens">{allergenText}</p>}
         {recipe.ingredients?.length > 0 && (
           <RecipeNutrition {...nutrition} ingredients={recipe.ingredients} Heading="h4" />
         )}
