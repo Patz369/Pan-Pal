@@ -11,9 +11,7 @@ export function buildPrompt({ wish, preferences, portions, language = 'sv' }) {
 
   lines.push(`Antal portioner: ${portions}`);
 
-  // Engelska i gränssnittet ger ett engelskt recept. Utan raden svarar AI:n på svenska.
-  if (language === 'en') {
-    lines.push('Skriv receptet på engelska.');
-  }
+  // Användarens språkval i appen avgör receptets språk (se ai-behavior.txt i ai-service)
+  lines.push(`Svarsspråk: ${language === 'en' ? 'engelska' : 'svenska'}`);
   return lines.join('\n');
 }
