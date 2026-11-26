@@ -132,10 +132,15 @@
 
 .recipe-editor button {
   cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease, filter 0.15s ease;
 }
 
+/* Tydlig hover: knappen fylls med grönt och lyfts lite */
 .recipe-editor button:hover:not(:disabled) {
   border-color: var(--title-color);
+  background: var(--title-color);
+  color: var(--bg);
+  transform: translateY(-1px);
 }
 
 .recipe-editor-actions {
@@ -150,6 +155,19 @@
   background: var(--green-button-bg);
   color: var(--green-button-text);
   font-weight: 600;
+}
+
+/* Tillämpa ändringar är redan grön: vid hover blir den ljusare och får skugga */
+.recipe-editor-actions button[type='submit']:hover:not(:disabled) {
+  background: var(--green-button-bg);
+  color: var(--green-button-text);
+  filter: brightness(1.2);
+  box-shadow: var(--shadow);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recipe-editor button { transition: none; }
+  .recipe-editor button:hover:not(:disabled) { transform: none; }
 }
 
 @media (max-width: 540px) {

@@ -37,7 +37,7 @@
 
 .confirm-dialog-actions button {
   padding: 0.45rem 1rem;
-  border-radius: 6px;
+  border-radius: 999px;
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -52,20 +52,33 @@
 }
 
 .confirm-dialog-cancel:hover {
-  background-color: var(--pattern-color);
+  background-color: var(--title-color);
+  color: var(--bg);
   transform: translateY(-1px);
 }
 
-/* Bekräfta: samma gröna gradient som Spara recept och Ta bort */
+/* Bekräfta: samma blekröda stil som Ta bort-knappen på receptkortet */
 .confirm-dialog-confirm {
-  border: 1px solid var(--title-depth);
-  background: var(--green-button-bg);
-  color: var(--green-button-text);
-  box-shadow: var(--shadow);
+  --delete-color: #c0392b;
+  border: 1px solid var(--delete-color);
+  background-color: rgba(192, 57, 43, 0.08);
+  color: var(--delete-color);
+}
+
+/* Ljusare rött i mörkt läge så att texten syns mot den mörka bakgrunden */
+:root[data-theme='dark'] .confirm-dialog-confirm {
+  --delete-color: #f08a80;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .confirm-dialog-confirm {
+    --delete-color: #f08a80;
+  }
 }
 
 .confirm-dialog-confirm:hover {
-  filter: brightness(1.08);
+  background-color: var(--delete-color);
+  color: var(--bg);
   transform: translateY(-1px);
 }
 
