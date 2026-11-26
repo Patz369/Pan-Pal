@@ -135,8 +135,8 @@ function ProductList() {
                   <SortableHeader label="Artikelnummer" sortKey="articleNumber" sort={sort} onSort={handleSort} />
                   <SortableHeader label="Produkt" sortKey="articleName" sort={sort} onSort={handleSort} />
                   <th>Kategori</th>
-                  <th>Enhet</th>
                   <th>Mängd</th>
+                  <th>Enhet</th>
                   <SortableHeader label="Pris (SEK)" sortKey="priceSEK" sort={sort} onSort={handleSort} />
                 </tr>
               </thead>
@@ -146,8 +146,8 @@ function ProductList() {
                     <td>{product.articleNumber}</td>
                     <td>{product.articleName}</td>
                     <td>{formatCategory(product.productCategory)}</td>
-                    <td>{product.unit}</td>
                     <td>{product.unitQuantity}</td>
+                    <td>{product.unit}</td>
                     <td>{product.priceSEK}</td>
                   </tr>
                 ))}
