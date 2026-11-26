@@ -32,7 +32,8 @@ export async function fetchNutritionEstimate({ portions, ingredients }) {
   return estimate;
 }
 
-export async function saveRecipe(recipe) {
+// Kontrollerar receptet och bygger JSON-bodyn. Används både när receptet sparas och när det ändras.
+function toRecipeBody(recipe) {
   if (!hasText(recipe.name) || !Number.isInteger(recipe.portions) || recipe.portions <= 0
     || !hasText(recipe.instructions) || !Array.isArray(recipe.ingredients)) {
     throw new Error('Receptet saknar giltigt namn, antal portioner, instruktioner eller ingredienslista.');
@@ -50,22 +51,47 @@ export async function saveRecipe(recipe) {
     articleNumber, articleName, amount, unit,
   }));
 
+  return JSON.stringify({ name: recipe.name, portions: recipe.portions, instructions: recipe.instructions, ingredients });
+}
+
+// Läser felmeddelandet från backend. Exempelvis en proxy kan svara utan JSON, då blir det undefined.
+async function problemDetail(response) {
+  try {
+    const problem = await response.json();
+    return hasText(problem?.detail) ? problem.detail : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export async function saveRecipe(recipe) {
+  const body = toRecipeBody(recipe);
+
   const response = await fetch(RECIPE_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...(await authHeader()) },
-    body: JSON.stringify({ name: recipe.name, portions: recipe.portions, instructions: recipe.instructions, ingredients }),
+    body,
   });
   if (!response.ok) {
-    let detail;
-    try {
-      const problem = await response.json();
-      if (hasText(problem?.detail)) detail = problem.detail;
-    } catch {
-      // Exempelvis en proxy kan svara utan JSON. Behåll ett användbart fel.
-    }
-    throw new Error(detail ?? `Recepttjänsten svarade med status ${response.status}.`);
+    throw new Error((await problemDetail(response)) ?? `Recepttjänsten svarade med status ${response.status}.`);
   }
   // Endpointen svarar 201 utan body.
+}
+
+// Ändrar ett sparat recept. Backend svarar 200 med det uppdaterade receptet,
+// eller 404 om receptet inte finns eller tillhör någon annan.
+export async function updateRecipe(id, recipe) {
+  const body = toRecipeBody(recipe);
+
+  const response = await fetch(`${RECIPE_URL}/${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...(await authHeader()) },
+    body,
+  });
+  if (!response.ok) {
+    throw new Error((await problemDetail(response)) ?? `Kunde inte spara ändringarna (status ${response.status}).`);
+  }
+  return response.json();
 }
 
 // Utan sökord hämtas alla sparade recept, med sökord bara de vars namn matchar.

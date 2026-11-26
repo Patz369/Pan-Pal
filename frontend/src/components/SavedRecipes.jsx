@@ -73,6 +73,11 @@ function SavedRecipes() {
     if (remaining.length === 0) setStatus('empty');
   }
 
+  // Byt ut det ändrade receptet i listan med svaret från backend, utan att hämta om alla recept
+  function handleUpdated(updated) {
+    setRecipes((current) => current.map((recipe) => (recipe.id === updated.id ? updated : recipe)));
+  }
+
   function showAll() {
     setSearchText('');
     setIngredientText('');
@@ -185,6 +190,7 @@ function SavedRecipes() {
                   recipe={recipe}
                   allergensByArticle={allergensByArticle}
                   onDeleted={handleDeleted}
+                  onUpdated={handleUpdated}
                 />
               ))}
             </ul>
