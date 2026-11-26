@@ -1,0 +1,38 @@
+/* Samma reglage som temaknappen (ThemeToggle.css). Knoppen står till höger när animationerna är på. */
+.motion-toggle .theme-toggle__thumb {
+  color: #6b6375;
+}
+
+.motion-toggle.is-on .theme-toggle__track {
+  background: var(--title-color);
+}
+
+.motion-toggle.is-on .theme-toggle__thumb {
+  transform: translateX(1.5rem);
+  color: var(--title-color);
+}
+
+:root[data-theme="dark"] .motion-toggle .theme-toggle__track {
+  background: #2a2b35;
+}
+
+:root[data-theme="dark"] .motion-toggle .theme-toggle__thumb {
+  background: #4a4c5c;
+  color: #e9d5ff;
+}
+
+:root[data-theme="dark"] .motion-toggle.is-on .theme-toggle__track {
+  background: var(--title-color);
+}
+
+:root[data-theme="dark"] .motion-toggle.is-on .theme-toggle__thumb {
+  background: #16171d;
+  color: var(--title-color);
+}
+
+/* Sidokonsten visas bara på breda skärmar, så reglaget behövs bara där */
+@media (max-width: 1499px) {
+  .motion-toggle {
+    display: none;
+  }
+}

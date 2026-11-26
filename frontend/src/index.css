@@ -87,18 +87,30 @@ body {
   margin: 0;
 }
 
-/* Diskret örtmönster i sidornas tomma ytor. Färgen följer temat via --pattern-color. */
+/* Diagonalt randigt mönster i sidornas tomma ytor: streckade "dataströmmar" för AI-känslan.
+   Lagret är större än skärmen och vridet 45 grader. Färgen följer temat via --pattern-color. */
 body::before {
   content: '';
   position: fixed;
-  inset: 0;
+  inset: -50%;
   z-index: -1;
   pointer-events: none;
   background-color: var(--pattern-color);
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cpath d='M18 44c6-16 22-24 38-22-2 16-16 28-34 28-2 0-3-3-4-6z'/%3E%3Cpath d='M22 46c10-6 20-12 30-20' fill='none' stroke='black' stroke-width='1.5'/%3E%3Cpath d='M78 96c4-12 16-18 28-16-1 12-12 21-25 21-2 0-2-2-3-5z'/%3E%3Ccircle cx='92' cy='28' r='3'/%3E%3Ccircle cx='100' cy='36' r='2'/%3E%3Ccircle cx='34' cy='92' r='2.5'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cpath d='M18 44c6-16 22-24 38-22-2 16-16 28-34 28-2 0-3-3-4-6z'/%3E%3Cpath d='M22 46c10-6 20-12 30-20' fill='none' stroke='black' stroke-width='1.5'/%3E%3Cpath d='M78 96c4-12 16-18 28-16-1 12-12 21-25 21-2 0-2-2-3-5z'/%3E%3Ccircle cx='92' cy='28' r='3'/%3E%3Ccircle cx='100' cy='36' r='2'/%3E%3Ccircle cx='34' cy='92' r='2.5'/%3E%3C/svg%3E");
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M0 6 H120' stroke-dasharray='34 26' stroke-dashoffset='0'/%3E%3Cpath d='M0 18 H120' stroke-dasharray='8 12 22 18' stroke-dashoffset='20'/%3E%3Cpath d='M0 30 H120' stroke-dasharray='46 14' stroke-dashoffset='30'/%3E%3Cpath d='M0 42 H120' stroke-dasharray='4 6 4 6 20 20' stroke-dashoffset='10'/%3E%3Cpath d='M0 54 H120' stroke-dasharray='18 22 6 14' stroke-dashoffset='40'/%3E%3Cpath d='M0 66 H120' stroke-dasharray='60 20 10 30' stroke-dashoffset='70'/%3E%3Cpath d='M0 78 H120' stroke-dasharray='12 8 4 36' stroke-dashoffset='5'/%3E%3Cpath d='M0 90 H120' stroke-dasharray='28 12 8 12' stroke-dashoffset='50'/%3E%3Cpath d='M0 102 H120' stroke-dasharray='6 10 30 14' stroke-dashoffset='25'/%3E%3Cpath d='M0 114 H120' stroke-dasharray='40 20' stroke-dashoffset='15'/%3E%3C/g%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M0 6 H120' stroke-dasharray='34 26' stroke-dashoffset='0'/%3E%3Cpath d='M0 18 H120' stroke-dasharray='8 12 22 18' stroke-dashoffset='20'/%3E%3Cpath d='M0 30 H120' stroke-dasharray='46 14' stroke-dashoffset='30'/%3E%3Cpath d='M0 42 H120' stroke-dasharray='4 6 4 6 20 20' stroke-dashoffset='10'/%3E%3Cpath d='M0 54 H120' stroke-dasharray='18 22 6 14' stroke-dashoffset='40'/%3E%3Cpath d='M0 66 H120' stroke-dasharray='60 20 10 30' stroke-dashoffset='70'/%3E%3Cpath d='M0 78 H120' stroke-dasharray='12 8 4 36' stroke-dashoffset='5'/%3E%3Cpath d='M0 90 H120' stroke-dasharray='28 12 8 12' stroke-dashoffset='50'/%3E%3Cpath d='M0 102 H120' stroke-dasharray='6 10 30 14' stroke-dashoffset='25'/%3E%3Cpath d='M0 114 H120' stroke-dasharray='40 20' stroke-dashoffset='15'/%3E%3C/g%3E%3C/svg%3E");
   -webkit-mask-size: 120px 120px;
   mask-size: 120px 120px;
+  transform: rotate(-45deg);
+}
+
+/* Strömmarna glider långsamt längs diagonalen när animationerna är på (MotionToggle) */
+:root[data-motion="on"] body::before {
+  animation: pattern-flow 14s linear infinite;
+}
+
+@keyframes pattern-flow {
+  from { transform: rotate(-45deg) translateX(0); }
+  to   { transform: rotate(-45deg) translateX(-120px); }
 }
 
 #root {
@@ -171,6 +183,14 @@ p {
 .app-controls .theme-toggle,
 .app-controls .user-menu {
   position: static;
+}
+
+/* Temaknappen med animationsreglaget under */
+.app-toggles {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.4rem;
 }
 
 .app-logo {

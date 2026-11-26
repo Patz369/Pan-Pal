@@ -1,0 +1,154 @@
+/* Sidokonsten: kockar till vänster, gäster till höger, i samma stil som Pot Patrol-grytan */
+.side-art {
+  --sa-ink: #246419;
+  --sa-mint: #d3e8d0;
+  --sa-lime: #c8f080;
+  --sa-plate: #ffffff;
+  --sa-steam: rgba(36, 100, 25, 0.35);
+
+  position: fixed;
+  top: 50%;
+  width: clamp(150px, 13vw, 230px);
+  translate: 0 -50%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+:root[data-theme="dark"] .side-art {
+  --sa-ink: #8fca7a;
+  --sa-mint: #22301f;
+  --sa-lime: #5f9a47;
+  --sa-plate: #16171d;
+  --sa-steam: rgba(143, 202, 122, 0.35);
+}
+
+/* Mitt i den tomma ytan på varje sida om innehållet (1126 px brett) */
+.side-art--left  { left:  max(1rem, calc((100vw - 1126px) / 4 - 115px)); }
+
+/* Figurerna flyttas upp lite så att de inte skär in i ramarna under (SidePanels) */
+.side-art--left  { translate: 0 calc(-50% - 40px); }
+.side-art--right { translate: 0 calc(-50% - 20px); }
+.side-art--right { right: max(1rem, calc((100vw - 1126px) / 4 - 115px)); }
+
+.side-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Bara när ytan faktiskt är tom */
+@media (max-width: 1499px) {
+  .side-art { display: none; }
+}
+
+.sa-ol    { stroke: var(--sa-ink); stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
+.sa-mint  { fill: var(--sa-mint); }
+.sa-lime  { fill: var(--sa-lime); }
+.sa-ink   { fill: var(--sa-ink); }
+.sa-plate { fill: var(--sa-plate); }
+.sa-none  { fill: none; }
+.sa-steam { fill: none; stroke: var(--sa-steam); stroke-width: 4; stroke-linecap: round; }
+
+/* Armar ritas som en tjock kontur med ljus insida */
+.sa-arm-outline { fill: none; stroke: var(--sa-ink); stroke-width: 12; stroke-linecap: round; }
+.sa-arm-fill    { fill: none; stroke: var(--sa-mint); stroke-width: 5; stroke-linecap: round; }
+
+/* Stillbild som standard. Hjärtan och gnistor syns bara när de animeras. */
+.sa-heart,
+.sa-sparkle {
+  opacity: 0;
+}
+
+/* Animationerna körs bara när de är påslagna med MotionToggle */
+:root[data-motion="on"] .sa-steam   { animation: sa-steam-rise 2.4s ease-in-out infinite; }
+:root[data-motion="on"] .sa-steam-2 { animation-delay: 0.8s; }
+:root[data-motion="on"] .sa-steam-3 { animation-delay: 1.6s; }
+
+:root[data-motion="on"] .sa-stir {
+  transform-box: view-box;
+  transform-origin: 100px 238px;
+  animation: sa-stir 1.6s ease-in-out infinite;
+}
+
+:root[data-motion="on"] .sa-pan-arm {
+  transform-box: view-box;
+  transform-origin: 100px 535px;
+  animation: sa-pan-toss 2.2s ease-in-out infinite;
+}
+
+:root[data-motion="on"] .sa-flip-food {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sa-food-flip 2.2s ease-in-out infinite;
+}
+
+:root[data-motion="on"] .sa-fork { animation: sa-fork-to-mouth 2.8s ease-in-out infinite; }
+:root[data-motion="on"] .sa-head {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: sa-nod 2.8s ease-in-out infinite;
+}
+
+/* Gästerna äter lite efter varandra, inte i takt */
+:root[data-motion="on"] .sa-diner-elder .sa-fork,
+:root[data-motion="on"] .sa-diner-elder .sa-head { animation-delay: 0.9s; }
+:root[data-motion="on"] .sa-diner-gala .sa-fork,
+:root[data-motion="on"] .sa-diner-gala .sa-head  { animation-delay: 1.8s; }
+
+:root[data-motion="on"] .sa-heart {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sa-heart-float 3.2s ease-out infinite;
+}
+:root[data-motion="on"] .sa-heart-2 { animation-delay: 1.6s; }
+
+:root[data-motion="on"] .sa-sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sa-sparkle 2.6s ease-in-out infinite;
+}
+:root[data-motion="on"] .sa-sparkle-2 { animation-delay: 1.3s; }
+
+@keyframes sa-steam-rise {
+  0%   { opacity: 0; translate: 0 6px; }
+  30%  { opacity: 1; }
+  100% { opacity: 0; translate: 0 -18px; }
+}
+
+@keyframes sa-stir {
+  0%, 100% { rotate: -5deg; }
+  50%      { rotate: 6deg; }
+}
+
+@keyframes sa-pan-toss {
+  0%, 30%, 100% { rotate: 0deg; }
+  12%           { rotate: -10deg; }
+}
+
+@keyframes sa-food-flip {
+  0%, 8%, 70%, 100% { translate: 0 0; rotate: 0deg; }
+  35%               { translate: 0 -46px; rotate: 180deg; }
+  60%               { translate: 0 0; rotate: 360deg; }
+}
+
+@keyframes sa-fork-to-mouth {
+  0%, 15%, 70%, 100% { translate: 0 0; }
+  40%, 50%           { translate: -12px -58px; }
+}
+
+@keyframes sa-nod {
+  0%, 35%, 60%, 100% { rotate: 0deg; }
+  45%                { rotate: 4deg; }
+}
+
+@keyframes sa-heart-float {
+  0%   { opacity: 0; translate: 0 0; scale: 0.6; }
+  20%  { opacity: 1; scale: 1; }
+  100% { opacity: 0; translate: 6px -34px; scale: 1.1; }
+}
+
+@keyframes sa-sparkle {
+  0%, 60%, 100% { opacity: 0; scale: 0.3; }
+  75%           { opacity: 1; scale: 1.1; }
+}
