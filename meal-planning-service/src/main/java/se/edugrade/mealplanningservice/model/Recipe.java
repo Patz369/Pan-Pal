@@ -50,6 +50,12 @@ public class Recipe {
         ingredients.forEach(this::addIngredient);
     }
 
+    public void replaceIngredients(List<RecipeIngredient> newIngredients) {
+        Objects.requireNonNull(newIngredients, "Ingredienslistan saknas");
+        ingredients.clear();
+        newIngredients.forEach(this::addIngredient);
+    }
+
     private void addIngredient(RecipeIngredient ingredient) {
         ingredient.setRecipe(this);
         this.ingredients.add(ingredient);
