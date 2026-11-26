@@ -1,4 +1,5 @@
 import { authHeader } from '../auth/keycloak';
+import i18n, { translateError } from '../i18n';
 
 const MEAL_PLANNING_URL = import.meta.env.VITE_MEAL_PLANNING_SERVICE_URL ?? 'http://localhost:8081';
 const RECIPE_URL = `${MEAL_PLANNING_URL}/api/recipes`;
@@ -20,14 +21,14 @@ export async function fetchNutritionEstimate({ portions, ingredients }) {
     if (response.status === 409) {
       const problem = await response.json().catch(() => null);
       if (problem?.code === 'PRODUCT_LIST_REQUIRED') {
-        throw Object.assign(new Error(problem.detail), { code: problem.code });
+        throw Object.assign(new Error(translateError(problem.code, problem.detail)), { code: problem.code });
       }
     }
-    throw new Error(`Näringsberäkningen svarade med status ${response.status}.`);
+    throw new Error(i18n.t('recipeService.nutritionStatus', { status: response.status }));
   }
   const estimate = await response.json();
   if (!estimate?.perPortion || !Array.isArray(estimate.ingredientIssues)) {
-    throw new Error('Näringssvaret har ett oväntat format.');
+    throw new Error(i18n.t('recipeService.nutritionFormat'));
   }
   return estimate;
 }
@@ -36,13 +37,13 @@ export async function fetchNutritionEstimate({ portions, ingredients }) {
 function toRecipeBody(recipe) {
   if (!hasText(recipe.name) || !Number.isInteger(recipe.portions) || recipe.portions <= 0
     || !hasText(recipe.instructions) || !Array.isArray(recipe.ingredients)) {
-    throw new Error('Receptet saknar giltigt namn, antal portioner, instruktioner eller ingredienslista.');
+    throw new Error(i18n.t('recipeService.invalidRecipe'));
   }
 
   for (const ingredient of recipe.ingredients) {
     if (!ingredient || !hasText(ingredient.articleNumber) || !hasText(ingredient.articleName)
       || !hasText(ingredient.unit) || !nonNegative(ingredient.amount)) {
-      throw new Error('En ingrediens saknar giltigt artikelnummer, namn, mängd eller enhet.');
+      throw new Error(i18n.t('recipeService.invalidIngredient'));
     }
   }
 
@@ -54,11 +55,11 @@ function toRecipeBody(recipe) {
   return JSON.stringify({ name: recipe.name, portions: recipe.portions, instructions: recipe.instructions, ingredients });
 }
 
-// Läser felmeddelandet från backend. Exempelvis en proxy kan svara utan JSON, då blir det undefined.
+// Läser felmeddelandet från backend och översätter det via code. Exempelvis en proxy kan svara utan JSON, då blir det undefined.
 async function problemDetail(response) {
   try {
     const problem = await response.json();
-    return hasText(problem?.detail) ? problem.detail : undefined;
+    return hasText(problem?.detail) ? translateError(problem.code, problem.detail) : undefined;
   } catch {
     return undefined;
   }
@@ -73,7 +74,7 @@ export async function saveRecipe(recipe) {
     body,
   });
   if (!response.ok) {
-    throw new Error((await problemDetail(response)) ?? `Recepttjänsten svarade med status ${response.status}.`);
+    throw new Error((await problemDetail(response)) ?? i18n.t('recipeService.saveStatus', { status: response.status }));
   }
   // Endpointen svarar 201 utan body.
 }
@@ -89,7 +90,7 @@ export async function updateRecipe(id, recipe) {
     body,
   });
   if (!response.ok) {
-    throw new Error((await problemDetail(response)) ?? `Kunde inte spara ändringarna (status ${response.status}).`);
+    throw new Error((await problemDetail(response)) ?? i18n.t('recipeService.updateStatus', { status: response.status }));
   }
   return response.json();
 }
@@ -105,7 +106,7 @@ export async function fetchSavedRecipes(search = '') {
   });
 
   if (!response.ok) {
-    throw new Error(`Kunde inte hämta sparade recept (status ${response.status}).`);
+    throw new Error(i18n.t('recipeService.fetchStatus', { status: response.status }));
   }
 
   return response.json();
@@ -122,7 +123,7 @@ export async function deleteRecipe(id) {
   if (!response.ok) {
     const problem = await response.json().catch(() => null);
     throw new Error(hasText(problem?.detail)
-      ? problem.detail
-      : `Kunde inte ta bort receptet (status ${response.status}).`);
+      ? translateError(problem.code, problem.detail)
+      : i18n.t('recipeService.deleteStatus', { status: response.status }));
   }
 }

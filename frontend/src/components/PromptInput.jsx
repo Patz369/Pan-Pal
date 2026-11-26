@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { sendPrompt } from '../services/aiService';
 import { buildPrompt, DIET_PREFERENCES } from '../services/buildPrompt';
 import AiReply from './AiReply';
@@ -8,6 +9,7 @@ const MIN_PORTIONS = 1;
 const MAX_PORTIONS = 1000;
 
 function PromptInput({ inspirationVisit }) {
+  const { t, i18n } = useTranslation();
   const [wish, setWish] = useState('');
   const [preferences, setPreferences] = useState([]);
   const [portions, setPortions] = useState(4);
@@ -36,11 +38,11 @@ function PromptInput({ inspirationVisit }) {
     setErrorMessage('');
     setReply('');
     try {
-      const data = await sendPrompt(buildPrompt({ wish, preferences, portions }));
+      const data = await sendPrompt(buildPrompt({ wish, preferences, portions, language: i18n.language }));
       setReply(data.response);
     } catch (error) {
       const showDetail = error.code === 'PRODUCT_LIST_REQUIRED' || error.code === 'AI_INPUT_TOO_LARGE';
-      setErrorMessage(showDetail ? error.message : `Kunde inte nå AI-tjänsten: ${error.message}`);
+      setErrorMessage(showDetail ? error.message : t('prompt.aiError', { message: error.message }));
     } finally {
       setIsGenerating(false);
     }
@@ -49,7 +51,7 @@ function PromptInput({ inspirationVisit }) {
   return (
     <>
       <form className="prompt-form" onSubmit={handleSubmit}>
-        <label htmlFor="prompt">Vad vill du laga?</label>
+        <label htmlFor="prompt">{t('prompt.label')}</label>
         <textarea
           id="prompt"
           value={wish}
@@ -59,7 +61,7 @@ function PromptInput({ inspirationVisit }) {
         />
 
         <fieldset className="diet-preferences">
-          <legend>Kostpreferenser och portioner</legend>
+          <legend>{t('prompt.legend')}</legend>
           <div className="diet-options">
             {DIET_PREFERENCES.map((preference) => (
               <label key={preference}>
@@ -68,12 +70,13 @@ function PromptInput({ inspirationVisit }) {
                   checked={preferences.includes(preference)}
                   onChange={() => togglePreference(preference)}
                 />
-                {preference.charAt(0).toUpperCase() + preference.slice(1)}
+                {/* Värdet skickas på svenska till AI:n, bara etiketten översätts */}
+                {t(`prompt.diet.${preference}`)}
               </label>
             ))}
           </div>
           <div className="portions-field">
-            <label htmlFor="portions">Antal portioner</label>
+            <label htmlFor="portions">{t('prompt.portions')}</label>
             <input
               id="portions"
               type="number"
@@ -84,7 +87,7 @@ function PromptInput({ inspirationVisit }) {
             />
           </div>
         </fieldset>
-        <button className="prompt-submit" type="submit" disabled={isGenerating}>Hämta inspiration</button>
+        <button className="prompt-submit" type="submit" disabled={isGenerating}>{t('prompt.submit')}</button>
         <div role="status">
           {isGenerating && (
             <p className="recipe-generation-status">
@@ -94,7 +97,7 @@ function PromptInput({ inspirationVisit }) {
                   <img src="/pot-patrol-polismossa.png" alt="" />
                 </span>
               </span>
-              Genererar receptförslag...
+              {t('prompt.generating')}
             </p>
           )}
           {errorMessage && <p>{errorMessage}</p>}

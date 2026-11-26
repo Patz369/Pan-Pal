@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import './MotionToggle.css';
 
 // Användarens sparade val gäller först, annars datorns inställning för minskad rörelse
@@ -29,6 +30,7 @@ function PauseIcon() {
 
 // Reglage under temaknappen som slår på och av animationerna på sidorna (SideArt)
 function MotionToggle() {
+  const { t } = useTranslation();
   const [motion, setMotion] = useState(getInitialMotion);
   const isOn = motion === 'on';
 
@@ -50,14 +52,14 @@ function MotionToggle() {
       aria-checked={isOn}
       className={isOn ? 'theme-toggle motion-toggle is-on' : 'theme-toggle motion-toggle'}
       onClick={toggleMotion}
-      title="Animationer på sidorna"
+      title={t('motion.toggle')}
     >
       <span className="theme-toggle__track" aria-hidden="true">
         <span className="theme-toggle__thumb">
           {isOn ? <PlayIcon /> : <PauseIcon />}
         </span>
       </span>
-      <span className="visually-hidden">Animationer på sidorna</span>
+      <span className="visually-hidden">{t('motion.toggle')}</span>
     </button>
   );
 }

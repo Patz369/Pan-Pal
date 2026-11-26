@@ -1,37 +1,37 @@
+import { useTranslation } from 'react-i18next';
+import { numberLocale } from '../i18n';
 import AllergenIcon from './AllergenIcon';
 import RecipeTooltip from './RecipeTooltip';
 import './RecipeNutrition.css';
 
+// Namnen finns i språkfilerna under nutrition.nutrients.<nyckel>
 const NUTRIENTS = [
-  ['energyKcal', 'Energi', 'kcal', 0],
-  ['proteinG', 'Protein', 'g', 1],
-  ['carbohydratesG', 'Kolhydrater', 'g', 1],
-  ['fatG', 'Fett', 'g', 1],
+  ['energyKcal', 'kcal', 0],
+  ['proteinG', 'g', 1],
+  ['carbohydratesG', 'g', 1],
+  ['fatG', 'g', 1],
 ];
-const REASONS = {
-  UNKNOWN_ARTICLE: 'Artikeln finns inte i avtalslistan.',
-  ARTICLE_NAME_MISMATCH: 'Artikelnumret har ett annat produktnamn i den aktuella avtalslistan.',
-  UNIT_MISMATCH: 'Receptets enhet stämmer inte med produktens.',
-  MISSING_NUTRITION_ESTIMATE: 'Produkten saknar näringsvärden i avtalslistan.',
-  INCOMPATIBLE_BASIS: 'Produktens näringsvärden går inte att räkna om från receptets enhet.',
-  MISSING_NUTRIENT_VALUES: 'Näringsvärden saknas för',
-};
+// Orsaker från backend som har en egen text under nutrition.reasons
+const REASONS = new Set([
+  'UNKNOWN_ARTICLE', 'ARTICLE_NAME_MISMATCH', 'UNIT_MISMATCH', 'MISSING_NUTRITION_ESTIMATE', 'INCOMPATIBLE_BASIS',
+]);
 
-function issueText(issue) {
+function issueText(issue, t) {
   if (issue.reason === 'MISSING_NUTRIENT_VALUES') {
     const missing = NUTRIENTS.filter(([key]) => issue.missingNutrients.includes(key))
-      .map(([, name]) => name.toLowerCase());
-    return `${REASONS.MISSING_NUTRIENT_VALUES} ${missing.join(', ')}.`;
+      .map(([key]) => t(`nutrition.nutrients.${key}`).toLowerCase());
+    return t('nutrition.reasons.MISSING_NUTRIENT_VALUES', { nutrients: missing.join(', ') });
   }
-  return REASONS[issue.reason] ?? 'Näringsunderlag saknas.';
+  return REASONS.has(issue.reason) ? t(`nutrition.reasons.${issue.reason}`) : t('nutrition.reasons.default');
 }
 
 export default function RecipeNutrition({ estimate, errorMessage, ingredients, Heading = 'h3' }) {
-  const statusLabel = estimate?.status === 'UNAVAILABLE' ? 'Näringsunderlag saknas' : 'Ofullständig uppskattning';
+  const { t } = useTranslation();
+  const statusLabel = estimate?.status === 'UNAVAILABLE' ? t('nutrition.unavailable') : t('nutrition.partial');
   return (
-    <section className="recipe-nutrition" aria-label="Näring per portion · uppskattning" aria-live="polite">
+    <section className="recipe-nutrition" aria-label={t('nutrition.heading')} aria-live="polite">
       <div className="recipe-nutrition-heading">
-        <Heading>Näring per portion · uppskattning</Heading>
+        <Heading>{t('nutrition.heading')}</Heading>
         {estimate && estimate.status !== 'COMPLETE' && (
           <RecipeTooltip className="recipe-nutrition-info" label={statusLabel} describe
             content={(
@@ -40,7 +40,7 @@ export default function RecipeNutrition({ estimate, errorMessage, ingredients, H
                 {estimate.ingredientIssues.map((issue) => (
                   <span className="recipe-nutrition-issue" key={issue.ingredientNumber}>
                     {ingredients[issue.ingredientNumber - 1]?.articleName ?? issue.articleNumber}
-                    {' – '}{issueText(issue)}
+                    {' – '}{issueText(issue, t)}
                   </span>
                 ))}
               </>
@@ -50,21 +50,21 @@ export default function RecipeNutrition({ estimate, errorMessage, ingredients, H
         )}
       </div>
       {errorMessage && <p className="recipe-nutrition-status">{errorMessage}</p>}
-      {!errorMessage && !estimate && <p className="recipe-nutrition-status">Hämtar näringsvärden…</p>}
+      {!errorMessage && !estimate && <p className="recipe-nutrition-status">{t('nutrition.loading')}</p>}
       {estimate && (
         <>
           <dl className="recipe-nutrients">
-            {NUTRIENTS.map(([key, name, unit, decimals]) => {
+            {NUTRIENTS.map(([key, unit, decimals]) => {
               const nutrient = estimate.perPortion[key];
               const value = nutrient?.value;
               const hasValue = typeof value === 'number';
               return (
                 <div key={key}>
-                  <dt>{name}</dt>
-                  <dd>{hasValue ? `${value.toLocaleString('sv-SE', {
+                  <dt>{t(`nutrition.nutrients.${key}`)}</dt>
+                  <dd>{hasValue ? `${value.toLocaleString(numberLocale(), {
                     minimumFractionDigits: decimals, maximumFractionDigits: decimals,
-                  })} ${unit}` : 'Saknas'}</dd>
-                  {hasValue && !nutrient.complete && <dd className="recipe-nutrient-partial">Delsumma</dd>}
+                  })} ${unit}` : t('nutrition.missing')}</dd>
+                  {hasValue && !nutrient.complete && <dd className="recipe-nutrient-partial">{t('nutrition.subtotal')}</dd>}
                 </div>
               );
             })}

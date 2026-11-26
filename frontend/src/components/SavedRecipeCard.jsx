@@ -1,4 +1,6 @@
 import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import i18n, { numberLocale } from '../i18n';
 import { useRecipeNutrition } from '../hooks/useRecipeNutrition';
 import { deleteRecipe, updateRecipe } from '../services/recipeService';
 import { getRecipeAllergens } from '../services/recipeAllergens';
@@ -17,15 +19,16 @@ function printAllergenText(symbols) {
   const declared = namesOfKind('declared');
   const traces = namesOfKind('trace');
   const parts = [];
-  if (declared.length > 0) parts.push(`Innehåller ${declared.join(', ')}.`);
-  if (traces.length > 0) parts.push(`Kan innehålla spår av ${traces.join(', ')}.`);
+  if (declared.length > 0) parts.push(i18n.t('print.contains', { names: declared.join(', ') }));
+  if (traces.length > 0) parts.push(i18n.t('print.traces', { names: traces.join(', ') }));
   if (symbols.some((symbol) => symbol.kind === 'unknown')) {
-    parts.push('Allergeninformation saknas för vissa ingredienser.');
+    parts.push(i18n.t('print.unknown'));
   }
   return parts.join(' ');
 }
 
 function SavedRecipeCard({ recipe, allergensByArticle, onDeleted, onUpdated }) {
+  const { t } = useTranslation();
   const savedPortions = String(recipe.portions);
   const [portionInput, setPortionInput] = useState(savedPortions);
   const requestedPortions = Number(portionInput);
@@ -104,28 +107,28 @@ function SavedRecipeCard({ recipe, allergensByArticle, onDeleted, onUpdated }) {
       <header className="saved-recipe-header">
         <div className="saved-recipe-actions">
           <button type="button" className="saved-recipe-edit" onClick={() => setEditing(true)} disabled={editing || deleting}>
-            Redigera
+            {t('card.edit')}
           </button>
           <button type="button" className="saved-recipe-print" onClick={handlePrint} disabled={editing || deleting}>
-            Skriv ut
+            {t('card.print')}
           </button>
           <button type="button" className="saved-recipe-delete" onClick={() => setConfirmOpen(true)} disabled={editing || deleting}>
-            {deleting ? 'Tar bort…' : 'Ta bort'}
+            {deleting ? t('card.deleting') : t('card.delete')}
           </button>
           {deleteError && <p className="error-message" role="alert">{deleteError}</p>}
         </div>
         <div className="recipe-title-with-allergens">
           <h3>{recipe.name}</h3>
-          <AllergenSymbols symbols={allergens.summary} label="Allergenuppgifter för receptet" />
+          <AllergenSymbols symbols={allergens.summary} label={t('recipe.allergenLabel')} />
         </div>
-        <p>Sparat för {recipe.portions} portioner</p>
+        <p>{t('card.savedFor', { count: recipe.portions })}</p>
         {allergenText && <p className="recipe-print-allergens">{allergenText}</p>}
         {recipe.ingredients?.length > 0 && (
           <RecipeNutrition {...nutrition} ingredients={recipe.ingredients} Heading="h4" />
         )}
         <div className="saved-recipe-portions">
           <label>
-            Visa antal portioner
+            {t('card.showPortions')}
             <input
               type="number"
               min={1}
@@ -139,14 +142,16 @@ function SavedRecipeCard({ recipe, allergensByArticle, onDeleted, onUpdated }) {
             />
           </label>
           <button type="button" onClick={() => setPortionInput(savedPortions)} disabled={portionInput === savedPortions}>
-            Återställ
+            {t('card.reset')}
           </button>
         </div>
         {recipe.totalCost != null && (
           <p>
-            {(Number(recipe.totalCost) * portionScale).toLocaleString('sv-SE', { maximumFractionDigits: 2 })} kr totalt
+            {t('card.total', {
+              amount: (Number(recipe.totalCost) * portionScale).toLocaleString(numberLocale(), { maximumFractionDigits: 2 }),
+            })}
             {recipe.costPerPortion != null
-              && ` · ${Number(recipe.costPerPortion).toLocaleString('sv-SE')} kr/portion`}
+              && t('card.perPortion', { amount: Number(recipe.costPerPortion).toLocaleString(numberLocale()) })}
           </p>
         )}
       </header>
@@ -154,7 +159,7 @@ function SavedRecipeCard({ recipe, allergensByArticle, onDeleted, onUpdated }) {
       {editing ? (
         <>
           <RecipeEditor recipe={recipe} onCancel={closeEditor} onApply={handleApply} />
-          {saving && <p className="saved-recipe-saving" role="status">Sparar ändringar…</p>}
+          {saving && <p className="saved-recipe-saving" role="status">{t('card.savingChanges')}</p>}
           {saveError && <p className="error-message" role="alert">{saveError}</p>}
         </>
       ) : (
@@ -169,9 +174,9 @@ function SavedRecipeCard({ recipe, allergensByArticle, onDeleted, onUpdated }) {
 
       <ConfirmDialog
         open={confirmOpen}
-        title="Är du säker?"
-        message={`”${recipe.name}” tas bort från dina sparade recept. Det går inte att ångra.`}
-        confirmLabel="Ta bort"
+        title={t('card.confirmTitle')}
+        message={t('card.confirmMessage', { name: recipe.name })}
+        confirmLabel={t('card.delete')}
         onConfirm={handleDelete}
         onCancel={() => setConfirmOpen(false)}
       />

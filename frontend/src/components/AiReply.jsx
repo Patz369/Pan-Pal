@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import SaveRecipe from './SaveRecipe';
 import RecipeDetails from './RecipeDetails';
 import RecipeNutrition from './RecipeNutrition';
@@ -19,6 +20,7 @@ function parseRecipe(text) {
 }
 
 function GeneratedRecipe({ recipe: generatedRecipe, inspirationVisit }) {
+  const { t } = useTranslation();
   const [recipe, setRecipe] = useState(generatedRecipe);
   const [editing, setEditing] = useState(false);
   const nutrition = useRecipeNutrition(recipe);
@@ -37,9 +39,9 @@ function GeneratedRecipe({ recipe: generatedRecipe, inspirationVisit }) {
         <div>
           <div className="recipe-title-with-allergens">
             <h2>{recipe.name}</h2>
-            <AllergenSymbols symbols={allergens.summary} label="Allergenuppgifter för receptet" />
+            <AllergenSymbols symbols={allergens.summary} label={t('recipe.allergenLabel')} />
           </div>
-          <p>{recipe.portions} portioner</p>
+          <p>{t('recipe.portions', { count: recipe.portions })}</p>
           {ingredients.length > 0 && (
             <RecipeNutrition {...nutrition} ingredients={ingredients} />
           )}
@@ -62,6 +64,7 @@ function GeneratedRecipe({ recipe: generatedRecipe, inspirationVisit }) {
 }
 
 function AiReply({ text, inspirationVisit }) {
+  const { t } = useTranslation();
   const recipe = useMemo(() => text ? parseRecipe(text) : null, [text]);
   if (!text) return null;
 
@@ -69,7 +72,7 @@ function AiReply({ text, inspirationVisit }) {
   if (!recipe) {
     return (
       <section className="ai-reply">
-        <h2>Receptförslag</h2>
+        <h2>{t('recipe.suggestion')}</h2>
         <p className="ai-reply-text">{text}</p>
       </section>
     );
@@ -78,7 +81,7 @@ function AiReply({ text, inspirationVisit }) {
   if (recipe.error) {
     return (
       <section className="ai-reply">
-        <h2>Receptförslag</h2>
+        <h2>{t('recipe.suggestion')}</h2>
         <p className="error-message">{recipe.error}</p>
       </section>
     );

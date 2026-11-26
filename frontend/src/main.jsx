@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
+import i18n from './i18n'
 import App from './App.jsx'
 import { initAuth } from './auth/keycloak'
 
@@ -16,5 +17,5 @@ initAuth()
   .catch((error) => {
     console.error('Keycloak-inloggningen misslyckades', error)
     document.getElementById('root').textContent =
-      'Kunde inte ansluta till inloggningen. Kontrollera att Keycloak körs.'
+      i18n.t('app.authError')
   })
