@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react';
 import ProductList from './pages/ProductList';
 import PromptInput from './components/PromptInput';
 import SavedRecipes from './components/SavedRecipes';
+import MotionToggle from './components/MotionToggle';
+import SideArt from './components/SideArt';
+import SidePanels from './components/SidePanels';
 import ThemeToggle from './components/ThemeToggle';
 import UserMenu from './components/UserMenu';
 
@@ -33,10 +36,15 @@ function App() {
 
   return (
     <>
+      <SideArt />
+      <SidePanels />
       <header className="app-header">
         <div className="app-controls">
           <UserMenu />
-          <ThemeToggle />
+          <div className="app-toggles">
+            <ThemeToggle />
+            <MotionToggle />
+          </div>
         </div>
         <img className="app-logo" src="/pot-patrol-polismossa.png" alt="" />
         <h1>Pot Patrol</h1>
