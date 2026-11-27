@@ -1,0 +1,20 @@
+{
+  "name": "Veckans matsedel",
+  "weekStartDate": "2026-11-30",
+  "theme": "WINTER",
+  "note": "Stängt på söndag.",
+  "slots": [
+    {
+      "dayOfWeek": "MONDAY",
+      "mealType": "LUNCH",
+      "recipeId": 42,
+      "displayName": "Rostad tomatsoppa",
+      "description": "Serveras med basilika och vitlökskrutonger."
+    },
+    {
+      "dayOfWeek": "SUNDAY",
+      "mealType": "DINNER",
+      "customText": "Stängt"
+    }
+  ]
+}

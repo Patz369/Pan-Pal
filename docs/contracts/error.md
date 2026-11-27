@@ -30,6 +30,7 @@
 | `VALIDATION_FAILED` | 400 | alla | Fält saknas eller är ogiltiga |
 | `INVALID_JSON` | 400 | alla | Anropet går inte att läsa som JSON |
 | `INVALID_PRODUCT_LIST` | 400 | product-service | Den uppladdade avtalslistan går inte att läsa |
+| `WEEKLY_MENU_NOT_FOUND` | 404 | meal-planning-service | Matsedeln saknas eller tillhör en annan användare |
 | `PRODUCT_LIST_REQUIRED` | 409 | ai-service, meal-planning-service | Receptgenerering, sparande eller näringsuppskattning kräver en uppladdad avtalslista och produktkatalogen är tom |
 | `UNKNOWN_ARTICLE` | 422 | meal-planning-service | Artikeln finns inte i avtalslistan |
 | `UNIT_MISMATCH` | 422 | meal-planning-service | Fel enhet för artikeln |
