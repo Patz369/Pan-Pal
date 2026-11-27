@@ -1,6 +1,7 @@
 // Adressen till product-service. Utan VITE_PRODUCT_SERVICE_URL används localhost (lokal utveckling).
 // I produktion sätts den i Railway och läses in när frontenden byggs.
 import { authHeader } from '../auth/keycloak';
+import i18n from '../i18n';
 
 const PRODUCT_SERVICE_URL = import.meta.env.VITE_PRODUCT_SERVICE_URL ?? 'http://localhost:8082';
 
@@ -15,7 +16,7 @@ export async function fetchProducts(search = '') {
   });
 
   if (!response.ok) {
-    throw new Error(`Servern svarade med status ${response.status}.`);
+    throw new Error(i18n.t('products.serverStatus', { status: response.status }));
   }
 
   return response.json();
@@ -35,13 +36,17 @@ export async function importProductList(file) {
 
   if (!response.ok) {
     let detail;
+    let code;
     try {
       const problem = await response.json();
       if (typeof problem?.detail === 'string' && problem.detail.trim()) detail = problem.detail;
+      if (typeof problem?.code === 'string') code = problem.code;
     } catch {
       // Svaret var inte JSON, t.ex. från en proxy. Visa statusen i stället.
     }
-    throw new Error(detail ?? `Importen misslyckades (status ${response.status}).`);
+    // Felkoden översätts om den finns i språkfilen, annars visas backendens egen text
+    if (detail) throw new Error(code ? i18n.t(`errors.${code}`, { defaultValue: detail }) : detail);
+    throw new Error(i18n.t('productImport.serverStatus', { status: response.status }));
   }
 
   return response.json();

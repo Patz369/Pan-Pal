@@ -1,3 +1,6 @@
+import i18n from '../i18n';
+
+// Allergennamnen kommer från produktdatan i avtalslistan och översätts inte
 const ALLERGEN_SYMBOLS = new Map([
   ['Spannmål som innehåller gluten', 'wheat'],
   ['Kräftdjur', 'crustacean'],
@@ -34,16 +37,16 @@ export function groupAllergens(declarations) {
   const symbols = [];
   for (const [name, icon] of ALLERGEN_SYMBOLS) {
     if (declared.has(name)) {
-      symbols.push({ name, icon, kind: 'declared', explanation: 'Deklarerat i produktdata' });
+      symbols.push({ name, icon, kind: 'declared', explanation: i18n.t('allergens.declared') });
     } else if (traces.has(name)) {
-      symbols.push({ name, icon, kind: 'trace', explanation: 'Kan innehålla spår' });
+      symbols.push({ name, icon, kind: 'trace', explanation: i18n.t('allergens.trace') });
     }
   }
   unknown ||= [...declared, ...traces].some((name) => !ALLERGEN_SYMBOLS.has(name));
   if (unknown) {
     symbols.push({
-      name: 'Okänd allergeninformation', icon: 'unknown', kind: 'unknown',
-      explanation: 'Uppgifter saknas eller kan inte tolkas',
+      name: i18n.t('allergens.unknownName'), icon: 'unknown', kind: 'unknown',
+      explanation: i18n.t('allergens.unknownExplanation'),
     });
   }
   return symbols;

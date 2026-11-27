@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 import Keycloak from 'keycloak-js';
 
 // Värdena kommer från keycloak/README.md. Utan VITE_-variabler används lokala standardvärden.
@@ -22,7 +23,7 @@ export async function authHeader() {
     await keycloak.updateToken(30);
   } catch {
     keycloak.login();
-    throw new Error('Inloggningen har gått ut. Logga in igen.');
+    throw new Error(i18n.t('app.sessionExpired'));
   }
   return { Authorization: `Bearer ${keycloak.token}` };
 }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import './ThemeToggle.css';
 
 // Användarens sparade val gäller först, annars datorns inställning
@@ -29,6 +30,7 @@ function MoonIcon() {
 }
 
 function ThemeToggle() {
+  const { t } = useTranslation();
   const [theme, setTheme] = useState(getInitialTheme);
   const isDark = theme === 'dark';
 
@@ -54,7 +56,7 @@ function ThemeToggle() {
           {isDark ? <MoonIcon /> : <SunIcon />}
         </span>
       </span>
-      <span className="visually-hidden">Switch theme, current: </span>
+      <span className="visually-hidden">{t('theme.toggle')}</span>
     </button>
   );
 }

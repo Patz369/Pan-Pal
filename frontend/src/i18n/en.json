@@ -1,0 +1,258 @@
+{
+  "app": {
+    "nav": {
+      "inspiration": "Inspiration",
+      "saved": "Saved recipes",
+      "products": "Product list"
+    },
+    "navLabel": "Main menu",
+    "authError": "Could not connect to the login service. Check that Keycloak is running.",
+    "sessionExpired": "Your session has expired. Please log in again."
+  },
+  "theme": {
+    "toggle": "Switch between light and dark mode"
+  },
+  "motion": {
+    "toggle": "Side animations"
+  },
+  "language": {
+    "toggle": "English"
+  },
+  "user": {
+    "logout": "Log out"
+  },
+  "sidePanels": {
+    "shortcuts": {
+      "title": "Shortcuts",
+      "text": "Space for shortcuts, e.g. to other pages or tools."
+    },
+    "guides": {
+      "title": "Guides",
+      "text": "Space for guides and tutorials, e.g. how the product list works."
+    },
+    "foodData": {
+      "title": "Food data",
+      "text": "Space for data from a food-related API, e.g. seasonal produce."
+    },
+    "about": {
+      "title": "About",
+      "text": "Space for information about Pot Patrol and contact details."
+    }
+  },
+  "products": {
+    "heading": "Product list",
+    "loading": "Loading products…",
+    "empty": "The product list is empty. Upload a product list to get started.",
+    "loadError": "Could not load the products: {{message}}",
+    "unexpectedFormat": "The API returned a response in an unexpected format.",
+    "serverStatus": "The server responded with status {{status}}.",
+    "retry": "Try again",
+    "searchLabel": "Search products",
+    "searchPlaceholder": "Name or article number",
+    "categoryLabel": "Category",
+    "allCategories": "All",
+    "unknownCategory": "Unknown",
+    "showing": "Showing {{visible}} of {{total}} products",
+    "noMatches": "No products matched the search or category.",
+    "columns": {
+      "articleNumber": "Article number",
+      "name": "Product",
+      "category": "Category",
+      "amount": "Amount",
+      "unit": "Unit",
+      "price": "Price (SEK)"
+    }
+  },
+  "productImport": {
+    "open": "Import product list",
+    "close": "Close import",
+    "pickFile": "Choose CSV file",
+    "changeFile": "Change file",
+    "start": "Import",
+    "confirm": "The new list replaces the <strong>entire</strong> product list. Saved recipes are not affected.",
+    "confirmYes": "Yes, replace the list",
+    "cancel": "Cancel",
+    "uploading": "Reading the new product list…",
+    "done_one": "{{count}} product was imported from {{file}}.",
+    "done_other": "{{count}} products were imported from {{file}}.",
+    "serverStatus": "The import failed (status {{status}})."
+  },
+  "prompt": {
+    "tryDifferent": "Suggest a different recipe than: {{name}}",
+    "label": "What do you want to cook?",
+    "legend": "Dietary preferences and servings",
+    "portions": "Servings",
+    "submit": "Get inspiration",
+    "generating": "Generating recipe suggestion...",
+    "aiError": "Could not reach the AI service: {{message}}",
+    "serverStatus": "The AI service responded with status {{status}}",
+    "diet": {
+      "vegetarisk": "Vegetarian",
+      "vegansk": "Vegan",
+      "glutenfri": "Gluten-free",
+      "laktosfri": "Lactose-free"
+    }
+  },
+  "recipe": {
+    "suggestion": "Recipe suggestion",
+    "portions_one": "{{count}} serving",
+    "portions_other": "{{count}} servings",
+    "allergenLabel": "Allergen information for the recipe",
+    "ingredientAllergenLabel": "Allergen information for {{name}}",
+    "ingredients": "Ingredients",
+    "steps": "Method"
+  },
+  "save": {
+    "regenerate": "Search again",
+    "edit": "Edit",
+    "save": "Save recipe",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "progress": "Saving the recipe…",
+    "celebration": "Recipe saved!",
+    "error": "Could not save the recipe: {{message}} Please try again."
+  },
+  "saved": {
+    "heading": "Your saved recipes",
+    "searchLabel": "Saved recipes",
+    "nameLabel": "Recipe name",
+    "namePlaceholder": "E.g. Stew",
+    "ingredientsLabel": "Ingredients",
+    "ingredientsPlaceholder": "E.g. Carrot, Onion",
+    "ingredientsHint": "Separate ingredients with commas to match all of them.",
+    "showAll": "Show all ({{count}})",
+    "hide": "Hide recipes",
+    "noMatches": "No recipes match your filters",
+    "emptyTitle": "You have no saved recipes yet",
+    "emptyHint": "Get inspiration and press “Save recipe” to keep the recipe here.",
+    "unexpected": "The API returned an unexpected response.",
+    "loading": "Searching your recipes",
+    "pagination": {
+      "top": "Recipe pages above the list",
+      "bottom": "Recipe pages below the list",
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {{page}} of {{count}}"
+    }
+  },
+  "card": {
+    "download": "Download",
+    "downloadError": "Could not download the recipe as a PDF. Please try again.",
+    "downloadFilename": "recipe",
+    "edit": "Edit",
+    "print": "Print",
+    "delete": "Delete",
+    "deleting": "Deleting…",
+    "savedFor_one": "Saved for {{count}} serving",
+    "savedFor_other": "Saved for {{count}} servings",
+    "showPortions": "Show servings",
+    "reset": "Reset",
+    "total": "{{amount}} SEK total",
+    "perPortion": " · {{amount}} SEK/serving",
+    "savingChanges": "Saving changes…",
+    "confirmTitle": "Are you sure?",
+    "confirmMessage": "“{{name}}” will be removed from your saved recipes. This cannot be undone."
+  },
+  "print": {
+    "contains": "Contains {{names}}.",
+    "traces": "May contain traces of {{names}}.",
+    "unknown": "Allergen information is missing for some ingredients."
+  },
+  "dialog": {
+    "cancel": "Cancel"
+  },
+  "editor": {
+    "formLabel": "Edit recipe",
+    "name": "Recipe name",
+    "portions": "Servings",
+    "portionsHint": "Amounts are recalculated automatically. Review cooking times and temperatures if needed.",
+    "ingredients": "Ingredients",
+    "amount": "Amount ({{unit}})",
+    "amountLabel": "Amount of {{name}} in {{unit}}",
+    "replace": "Replace ingredient",
+    "replaceLabel": "Replace {{name}}",
+    "remove": "Remove",
+    "removeLabel": "Remove {{name}}",
+    "addIngredient": "Add ingredient",
+    "instructions": "Instructions",
+    "instructionsHint": "Review the instructions when you change the ingredients.",
+    "step": "Step {{number}}",
+    "removeStep": "Remove step {{number}}",
+    "addStep": "Add step",
+    "cancel": "Cancel",
+    "apply": "Apply changes",
+    "picker": {
+      "search": "Search the product list",
+      "placeholder": "Name or article number",
+      "searching": "Searching the product list…",
+      "error": "Could not search the product list. Change the search term to try again.",
+      "noMatches": "No ingredients matched the search.",
+      "choose": "Choose ingredient",
+      "chooseProduct": "Choose product"
+    }
+  },
+  "validation": {
+    "emptyStep": "Enter an instruction for step {{number}}.",
+    "name": "Enter a recipe name of at most 255 characters.",
+    "portions": "Enter a valid positive whole number of servings.",
+    "noIngredients": "The recipe needs at least one ingredient.",
+    "instructions": "Enter instructions of at most 5,000 characters.",
+    "amount": "Enter a positive amount for {{name}} ({{unit}}), with at most seven digits and three decimals."
+  },
+  "recipeService": {
+    "nutritionStatus": "The nutrition calculation responded with status {{status}}.",
+    "nutritionFormat": "The nutrition response has an unexpected format.",
+    "invalidRecipe": "The recipe is missing a valid name, servings, instructions or ingredient list.",
+    "invalidIngredient": "An ingredient is missing a valid article number, name, amount or unit.",
+    "saveStatus": "The recipe service responded with status {{status}}.",
+    "updateStatus": "Could not save the changes (status {{status}}).",
+    "fetchStatus": "Could not load saved recipes (status {{status}}).",
+    "deleteStatus": "Could not delete the recipe (status {{status}})."
+  },
+  "nutrition": {
+    "heading": "Nutrition per serving · estimate",
+    "unavailable": "Nutrition data missing",
+    "partial": "Incomplete estimate",
+    "loading": "Loading nutrition values…",
+    "missing": "Missing",
+    "subtotal": "Subtotal",
+    "fetchError": "Could not load the nutrition estimate.",
+    "nutrients": {
+      "energyKcal": "Energy",
+      "proteinG": "Protein",
+      "carbohydratesG": "Carbohydrates",
+      "fatG": "Fat"
+    },
+    "reasons": {
+      "UNKNOWN_ARTICLE": "The article is not in the product list.",
+      "ARTICLE_NAME_MISMATCH": "The article number has a different product name in the current product list.",
+      "UNIT_MISMATCH": "The recipe's unit does not match the product's.",
+      "MISSING_NUTRITION_ESTIMATE": "The product has no nutrition values in the product list.",
+      "INCOMPATIBLE_BASIS": "The product's nutrition values cannot be converted from the recipe's unit.",
+      "MISSING_NUTRIENT_VALUES": "Nutrition values are missing for {{nutrients}}.",
+      "default": "Nutrition data missing."
+    }
+  },
+  "allergens": {
+    "declared": "Declared in product data",
+    "trace": "May contain traces",
+    "unknownName": "Unknown allergen information",
+    "unknownExplanation": "Information missing or cannot be interpreted"
+  },
+  "errors": {
+    "INVALID_PRODUCT_LIST": "The product list could not be read. The previous list is kept.",
+    "INVALID_PRODUCT_DATA": "The product list contains invalid product data.",
+    "PRODUCT_LIST_REQUIRED": "Upload a product list before using this feature.",
+    "PRODUCT_SERVICE_ERROR": "The product service returned an error. Please try again.",
+    "PRODUCT_SERVICE_TIMEOUT": "The product service took too long to respond. Please try again.",
+    "PRODUCT_SERVICE_UNAVAILABLE": "The product service is unavailable right now. Please try again later.",
+    "AI_INPUT_TOO_LARGE": "The request is too large for the AI service. Shorten your wish and try again.",
+    "AI_INVALID_RECIPE": "The AI returned an invalid recipe. Please try again.",
+    "RECIPE_NOT_FOUND": "The recipe was not found.",
+    "UNKNOWN_ARTICLE": "An ingredient is not in the product list.",
+    "UNIT_MISMATCH": "An ingredient's unit does not match the product list.",
+    "VALIDATION_FAILED": "Some fields are invalid. Check the recipe and try again.",
+    "INVALID_JSON": "The request could not be read.",
+    "INTERNAL_ERROR": "Something went wrong on the server. Please try again."
+  }
+}

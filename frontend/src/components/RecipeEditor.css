@@ -65,7 +65,7 @@
 .recipe-editor input,
 .recipe-editor select,
 .recipe-editor textarea,
-.recipe-editor button {
+.recipe-editor button:where(:not(.recipe-icon-button)) {
   min-width: 0;
   box-sizing: border-box;
   padding: 0.5rem 0.65rem;
@@ -111,15 +111,6 @@
   font-size: 0.9rem;
 }
 
-.recipe-editor-step-heading button {
-  padding: 0.2rem 0.55rem;
-}
-
-.recipe-editor button:disabled {
-  cursor: default;
-  opacity: 0.5;
-}
-
 .recipe-editor-add-step {
   justify-self: start;
 }
@@ -130,13 +121,13 @@
   resize: vertical;
 }
 
-.recipe-editor button {
+.recipe-editor button:where(:not(.recipe-icon-button)) {
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease, filter 0.15s ease;
 }
 
 /* Tydlig hover: knappen fylls med grönt och lyfts lite */
-.recipe-editor button:hover:not(:disabled) {
+.recipe-editor button:where(:not(.recipe-icon-button)):hover:not(:disabled) {
   border-color: var(--title-color);
   background: var(--title-color);
   color: var(--bg);

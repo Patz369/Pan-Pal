@@ -1,4 +1,5 @@
 import { authHeader } from '../auth/keycloak';
+import i18n, { translateError } from '../i18n';
 
 // Adressen till ai-service. Sätts i .env lokalt och i Railway i produktion.
 const AI_SERVICE_URL = import.meta.env.VITE_AI_SERVICE_URL ?? 'http://localhost:8081';
@@ -16,10 +17,10 @@ export async function sendPrompt(text) {
     if (response.status === 409 || response.status === 422) {
       const problem = await response.json().catch(() => null);
       if (problem?.code === 'PRODUCT_LIST_REQUIRED' || problem?.code === 'AI_INPUT_TOO_LARGE') {
-        throw Object.assign(new Error(problem.detail), { code: problem.code });
+        throw Object.assign(new Error(translateError(problem.code, problem.detail)), { code: problem.code });
       }
     }
-    throw new Error(`AI-tjänsten svarade med status ${response.status}`);
+    throw new Error(i18n.t('prompt.serverStatus', { status: response.status }));
   }
 
   return response.json();

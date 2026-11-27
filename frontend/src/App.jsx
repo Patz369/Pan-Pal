@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import ProductList from './pages/ProductList';
 import PromptInput from './components/PromptInput';
 import SavedRecipes from './components/SavedRecipes';
+import LanguageToggle from './components/LanguageToggle';
 import MotionToggle from './components/MotionToggle';
 import SideArt from './components/SideArt';
 import SidePanels from './components/SidePanels';
@@ -9,9 +11,9 @@ import ThemeToggle from './components/ThemeToggle';
 import UserMenu from './components/UserMenu';
 
 const pages = [
-  { id: 'inspiration', label: 'Inspiration' },
-  { id: 'sparade-recept', label: 'Sparade recept' },
-  { id: 'avtalslista', label: 'Avtalslista' },
+  { id: 'inspiration', labelKey: 'app.nav.inspiration' },
+  { id: 'sparade-recept', labelKey: 'app.nav.saved' },
+  { id: 'avtalslista', labelKey: 'app.nav.products' },
 ];
 
 function currentPage() {
@@ -20,6 +22,7 @@ function currentPage() {
 }
 
 function App() {
+  const { t } = useTranslation();
   const [{ page, visit }, setNavigation] = useState(() => ({ page: currentPage(), visit: 0 }));
 
   useEffect(() => {
@@ -42,16 +45,17 @@ function App() {
         <div className="app-controls">
           <UserMenu />
           <div className="app-toggles">
+            <LanguageToggle />
             <ThemeToggle />
             <MotionToggle />
           </div>
         </div>
         <img className="app-logo" src="/pot-patrol-polismossa.png" alt="" />
         <h1>Pot Patrol</h1>
-        <nav className="app-nav" aria-label="Huvudmeny">
-          {pages.map(({ id, label }) => (
+        <nav className="app-nav" aria-label={t('app.navLabel')}>
+          {pages.map(({ id, labelKey }) => (
             <a key={id} href={`#${id}`} aria-current={page === id ? 'page' : undefined}>
-              {label}
+              {t(labelKey)}
             </a>
           ))}
         </nav>

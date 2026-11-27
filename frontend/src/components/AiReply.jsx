@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import SaveRecipe from './SaveRecipe';
 import RecipeDetails from './RecipeDetails';
 import RecipeNutrition from './RecipeNutrition';
@@ -18,7 +19,8 @@ function parseRecipe(text) {
   }
 }
 
-function GeneratedRecipe({ recipe: generatedRecipe, inspirationVisit }) {
+function GeneratedRecipe({ recipe: generatedRecipe, inspirationVisit, onRegenerate }) {
+  const { t } = useTranslation();
   const [recipe, setRecipe] = useState(generatedRecipe);
   const [editing, setEditing] = useState(false);
   const nutrition = useRecipeNutrition(recipe);
@@ -33,13 +35,16 @@ function GeneratedRecipe({ recipe: generatedRecipe, inspirationVisit }) {
         inspirationVisit={inspirationVisit}
         editing={editing}
         onEdit={ingredients.length > 0 ? () => setEditing(true) : undefined}
-      >
-        <div>
+        onRegenerate={() => onRegenerate(generatedRecipe.name)}
+        title={(
           <div className="recipe-title-with-allergens">
             <h2>{recipe.name}</h2>
-            <AllergenSymbols symbols={allergens.summary} label="Allergenuppgifter för receptet" />
+            <AllergenSymbols symbols={allergens.summary} label={t('recipe.allergenLabel')} />
           </div>
-          <p>{recipe.portions} portioner</p>
+        )}
+      >
+        <div>
+          <p>{t('recipe.portions', { count: recipe.portions })}</p>
           {ingredients.length > 0 && (
             <RecipeNutrition {...nutrition} ingredients={ingredients} />
           )}
@@ -61,7 +66,8 @@ function GeneratedRecipe({ recipe: generatedRecipe, inspirationVisit }) {
   );
 }
 
-function AiReply({ text, inspirationVisit }) {
+function AiReply({ text, inspirationVisit, onRegenerate }) {
+  const { t } = useTranslation();
   const recipe = useMemo(() => text ? parseRecipe(text) : null, [text]);
   if (!text) return null;
 
@@ -69,7 +75,7 @@ function AiReply({ text, inspirationVisit }) {
   if (!recipe) {
     return (
       <section className="ai-reply">
-        <h2>Receptförslag</h2>
+        <h2>{t('recipe.suggestion')}</h2>
         <p className="ai-reply-text">{text}</p>
       </section>
     );
@@ -78,13 +84,13 @@ function AiReply({ text, inspirationVisit }) {
   if (recipe.error) {
     return (
       <section className="ai-reply">
-        <h2>Receptförslag</h2>
+        <h2>{t('recipe.suggestion')}</h2>
         <p className="error-message">{recipe.error}</p>
       </section>
     );
   }
 
-  return <GeneratedRecipe key={text} recipe={recipe} inspirationVisit={inspirationVisit} />;
+  return <GeneratedRecipe recipe={recipe} inspirationVisit={inspirationVisit} onRegenerate={onRegenerate} />;
 }
 
 export default AiReply;

@@ -1,0 +1,242 @@
+{
+  "app": {
+    "nav": {
+      "inspiration": "Inspiration",
+      "saved": "Sparade recept",
+      "products": "Avtalslista"
+    },
+    "navLabel": "Huvudmeny",
+    "authError": "Kunde inte ansluta till inloggningen. Kontrollera att Keycloak körs.",
+    "sessionExpired": "Inloggningen har gått ut. Logga in igen."
+  },
+  "theme": {
+    "toggle": "Byt mellan ljust och mörkt läge"
+  },
+  "motion": {
+    "toggle": "Animationer på sidorna"
+  },
+  "language": {
+    "toggle": "Engelska"
+  },
+  "user": {
+    "logout": "Logga ut"
+  },
+  "sidePanels": {
+    "shortcuts": {
+      "title": "Snabblänkar",
+      "text": "Plats för genvägar, t.ex. till andra sidor eller verktyg."
+    },
+    "guides": {
+      "title": "Guider",
+      "text": "Plats för guider och tutorials, t.ex. hur avtalslistan fungerar."
+    },
+    "foodData": {
+      "title": "Matdata",
+      "text": "Plats för data från ett matrelaterat API, t.ex. säsongens råvaror."
+    },
+    "about": {
+      "title": "Om",
+      "text": "Plats för information om Pot Patrol och kontaktuppgifter."
+    }
+  },
+  "products": {
+    "heading": "Avtalslista",
+    "loading": "Hämtar produkterna…",
+    "empty": "Produktlistan är tom. Ladda upp en avtalslista för att börja.",
+    "loadError": "Kunde inte hämta produkterna: {{message}}",
+    "unexpectedFormat": "API:t returnerade ett svar i ett oväntat format.",
+    "serverStatus": "Servern svarade med status {{status}}.",
+    "retry": "Försök igen",
+    "searchLabel": "Sök produkt",
+    "searchPlaceholder": "Namn eller artikelnummer",
+    "categoryLabel": "Kategori",
+    "allCategories": "Alla",
+    "unknownCategory": "Okänd",
+    "showing": "Visar {{visible}} av {{total}} produkter",
+    "noMatches": "Inga produkter matchade sökningen eller kategorin.",
+    "columns": {
+      "articleNumber": "Artikelnummer",
+      "name": "Produkt",
+      "category": "Kategori",
+      "amount": "Mängd",
+      "unit": "Enhet",
+      "price": "Pris (SEK)"
+    }
+  },
+  "productImport": {
+    "open": "Importera avtalslista",
+    "close": "Stäng import",
+    "pickFile": "Välj CSV-fil",
+    "changeFile": "Byt fil",
+    "start": "Importera",
+    "confirm": "Den nya listan ersätter <strong>hela</strong> avtalslistan. Sparade recept påverkas inte.",
+    "confirmYes": "Ja, ersätt listan",
+    "cancel": "Avbryt",
+    "uploading": "Läser in den nya avtalslistan…",
+    "done_one": "{{count}} produkt importerades från {{file}}.",
+    "done_other": "{{count}} produkter importerades från {{file}}.",
+    "serverStatus": "Importen misslyckades (status {{status}})."
+  },
+  "prompt": {
+    "tryDifferent": "Ge ett annat recept än: {{name}}",
+    "label": "Vad vill du laga?",
+    "legend": "Kostpreferenser och portioner",
+    "portions": "Antal portioner",
+    "submit": "Hämta inspiration",
+    "generating": "Genererar receptförslag...",
+    "aiError": "Kunde inte nå AI-tjänsten: {{message}}",
+    "serverStatus": "AI-tjänsten svarade med status {{status}}",
+    "diet": {
+      "vegetarisk": "Vegetarisk",
+      "vegansk": "Vegansk",
+      "glutenfri": "Glutenfri",
+      "laktosfri": "Laktosfri"
+    }
+  },
+  "recipe": {
+    "suggestion": "Receptförslag",
+    "portions_one": "{{count}} portion",
+    "portions_other": "{{count}} portioner",
+    "allergenLabel": "Allergenuppgifter för receptet",
+    "ingredientAllergenLabel": "Allergenuppgifter för {{name}}",
+    "ingredients": "Ingredienser",
+    "steps": "Gör så här"
+  },
+  "save": {
+    "regenerate": "Sök igen",
+    "edit": "Redigera",
+    "save": "Spara recept",
+    "saving": "Sparar…",
+    "saved": "Sparat",
+    "progress": "Sparar receptet…",
+    "celebration": "Recept sparat!",
+    "error": "Kunde inte spara receptet: {{message}} Försök igen."
+  },
+  "saved": {
+    "heading": "Dina sparade recept",
+    "searchLabel": "Sparade recept",
+    "nameLabel": "Receptnamn",
+    "namePlaceholder": "Ex: Gryta",
+    "ingredientsLabel": "Råvaror",
+    "ingredientsPlaceholder": "Ex: Morot, Lök",
+    "ingredientsHint": "Separera råvaror med kommatecken för att matcha alla.",
+    "showAll": "Visa alla ({{count}})",
+    "hide": "Dölj recept",
+    "noMatches": "Inga recept matchar dina filter",
+    "emptyTitle": "Du har inga sparade recept än",
+    "emptyHint": "Hämta inspiration och tryck på ”Spara recept”, så hamnar receptet här.",
+    "unexpected": "API:t returnerade ett oväntat svar.",
+    "loading": "Letar bland dina recept",
+    "pagination": {
+      "top": "Receptsidor ovanför listan",
+      "bottom": "Receptsidor under listan",
+      "previous": "Föregående",
+      "next": "Nästa",
+      "page": "Sida {{page}} av {{count}}"
+    }
+  },
+  "card": {
+    "download": "Ladda ner",
+    "downloadError": "Kunde inte ladda ner receptet som PDF. Försök igen.",
+    "downloadFilename": "recept",
+    "edit": "Redigera",
+    "print": "Skriv ut",
+    "delete": "Ta bort",
+    "deleting": "Tar bort…",
+    "savedFor_one": "Sparat för {{count}} portion",
+    "savedFor_other": "Sparat för {{count}} portioner",
+    "showPortions": "Visa antal portioner",
+    "reset": "Återställ",
+    "total": "{{amount}} kr totalt",
+    "perPortion": " · {{amount}} kr/portion",
+    "savingChanges": "Sparar ändringar…",
+    "confirmTitle": "Är du säker?",
+    "confirmMessage": "”{{name}}” tas bort från dina sparade recept. Det går inte att ångra."
+  },
+  "print": {
+    "contains": "Innehåller {{names}}.",
+    "traces": "Kan innehålla spår av {{names}}.",
+    "unknown": "Allergeninformation saknas för vissa ingredienser."
+  },
+  "dialog": {
+    "cancel": "Avbryt"
+  },
+  "editor": {
+    "formLabel": "Redigera receptförslag",
+    "name": "Receptnamn",
+    "portions": "Antal portioner",
+    "portionsHint": "Mängderna räknas om automatiskt. Se över tillagningstider och temperaturer vid behov.",
+    "ingredients": "Ingredienser",
+    "amount": "Mängd ({{unit}})",
+    "amountLabel": "Mängd för {{name}} i {{unit}}",
+    "replace": "Byt råvara",
+    "replaceLabel": "Byt ut {{name}}",
+    "remove": "Ta bort",
+    "removeLabel": "Ta bort {{name}}",
+    "addIngredient": "Lägg till råvara",
+    "instructions": "Tillagningsinstruktioner",
+    "instructionsHint": "Se över instruktionerna när du ändrar ingredienserna.",
+    "step": "Steg {{number}}",
+    "removeStep": "Ta bort steg {{number}}",
+    "addStep": "Lägg till steg",
+    "cancel": "Avbryt",
+    "apply": "Tillämpa ändringar",
+    "picker": {
+      "search": "Sök råvara i avtalslistan",
+      "placeholder": "Namn eller artikelnummer",
+      "searching": "Söker i avtalslistan…",
+      "error": "Kunde inte söka i avtalslistan. Ändra sökordet för att försöka igen.",
+      "noMatches": "Inga råvaror matchade sökningen.",
+      "choose": "Välj råvara",
+      "chooseProduct": "Välj produkt"
+    }
+  },
+  "validation": {
+    "emptyStep": "Ange en instruktion för steg {{number}}.",
+    "name": "Ange ett receptnamn med högst 255 tecken.",
+    "portions": "Ange ett giltigt positivt heltal för antal portioner.",
+    "noIngredients": "Receptet behöver innehålla minst en råvara.",
+    "instructions": "Ange tillagningsinstruktioner med högst 5 000 tecken.",
+    "amount": "Ange en positiv mängd för {{name}} ({{unit}}), med högst sju heltalssiffror och tre decimaler."
+  },
+  "recipeService": {
+    "nutritionStatus": "Näringsberäkningen svarade med status {{status}}.",
+    "nutritionFormat": "Näringssvaret har ett oväntat format.",
+    "invalidRecipe": "Receptet saknar giltigt namn, antal portioner, instruktioner eller ingredienslista.",
+    "invalidIngredient": "En ingrediens saknar giltigt artikelnummer, namn, mängd eller enhet.",
+    "saveStatus": "Recepttjänsten svarade med status {{status}}.",
+    "updateStatus": "Kunde inte spara ändringarna (status {{status}}).",
+    "fetchStatus": "Kunde inte hämta sparade recept (status {{status}}).",
+    "deleteStatus": "Kunde inte ta bort receptet (status {{status}})."
+  },
+  "nutrition": {
+    "heading": "Näring per portion · uppskattning",
+    "unavailable": "Näringsunderlag saknas",
+    "partial": "Ofullständig uppskattning",
+    "loading": "Hämtar näringsvärden…",
+    "missing": "Saknas",
+    "subtotal": "Delsumma",
+    "fetchError": "Kunde inte hämta näringsuppskattningen.",
+    "nutrients": {
+      "energyKcal": "Energi",
+      "proteinG": "Protein",
+      "carbohydratesG": "Kolhydrater",
+      "fatG": "Fett"
+    },
+    "reasons": {
+      "UNKNOWN_ARTICLE": "Artikeln finns inte i avtalslistan.",
+      "ARTICLE_NAME_MISMATCH": "Artikelnumret har ett annat produktnamn i den aktuella avtalslistan.",
+      "UNIT_MISMATCH": "Receptets enhet stämmer inte med produktens.",
+      "MISSING_NUTRITION_ESTIMATE": "Produkten saknar näringsvärden i avtalslistan.",
+      "INCOMPATIBLE_BASIS": "Produktens näringsvärden går inte att räkna om från receptets enhet.",
+      "MISSING_NUTRIENT_VALUES": "Näringsvärden saknas för {{nutrients}}.",
+      "default": "Näringsunderlag saknas."
+    }
+  },
+  "allergens": {
+    "declared": "Deklarerat i produktdata",
+    "trace": "Kan innehålla spår",
+    "unknownName": "Okänd allergeninformation",
+    "unknownExplanation": "Uppgifter saknas eller kan inte tolkas"
+  }
+}

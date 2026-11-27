@@ -1,16 +1,19 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { fetchProducts } from '../services/productService';
 import {
   buildEditedRecipe, formatRecipeSteps, ingredientFromProduct, isValidRecipePortions,
   MAX_RECIPE_PORTIONS, replaceIngredient, scaleIngredientAmount,
 } from '../services/recipeEdits';
 import { splitRecipeSteps } from '../services/splitRecipeSteps';
+import RecipeIconButton from './RecipeIconButton';
 import './RecipeEditor.css';
 
 const PRODUCT_SEARCH_DELAY_MS = 300;
 const RECIPE_UNITS = new Set(['kg', 'L', 'st']);
 
 function IngredientPicker({ excludedArticleNumber, onSelect }) {
+  const { t } = useTranslation();
   const [search, setSearch] = useState('');
   const [result, setResult] = useState(null);
   const query = search.trim();
@@ -47,25 +50,25 @@ function IngredientPicker({ excludedArticleNumber, onSelect }) {
   return (
     <div className="recipe-editor-picker">
       <label>
-        Sök råvara i avtalslistan
+        {t('editor.picker.search')}
         <input type="search" value={search} onChange={(event) => {
           setSearch(event.target.value);
           if (event.target.value.trim() !== query) setResult(null);
         }} onKeyDown={(event) => {
           if (event.key === 'Enter') event.preventDefault();
-        }} placeholder="Namn eller artikelnummer" />
+        }} placeholder={t('editor.picker.placeholder')} />
       </label>
-      {query && !current && <p role="status">Söker i avtalslistan…</p>}
-      {current?.error && <p role="alert">Kunde inte söka i avtalslistan. Ändra sökordet för att försöka igen.</p>}
-      {current?.products?.length === 0 && <p role="status">Inga råvaror matchade sökningen.</p>}
+      {query && !current && <p role="status">{t('editor.picker.searching')}</p>}
+      {current?.error && <p role="alert">{t('editor.picker.error')}</p>}
+      {current?.products?.length === 0 && <p role="status">{t('editor.picker.noMatches')}</p>}
       {current?.products?.length > 0 && (
         <label>
-          Välj råvara
+          {t('editor.picker.choose')}
           <select value="" onChange={(event) => {
             const product = current.products.find(({ articleNumber }) => articleNumber === event.target.value);
             if (product) onSelect(product);
           }}>
-            <option value="" disabled>Välj produkt</option>
+            <option value="" disabled>{t('editor.picker.chooseProduct')}</option>
             {current.products.map(({ articleNumber, articleName, unit }) => (
               <option key={articleNumber} value={articleNumber}>{articleName} · {articleNumber} ({unit})</option>
             ))}
@@ -77,6 +80,7 @@ function IngredientPicker({ excludedArticleNumber, onSelect }) {
 }
 
 function RecipeEditor({ recipe, onApply, onCancel }) {
+  const { t } = useTranslation();
   const [name, setName] = useState(recipe.name);
   const [portionInput, setPortionInput] = useState(String(recipe.portions));
   const requestedPortions = Number(portionInput);
@@ -150,18 +154,18 @@ function RecipeEditor({ recipe, onApply, onCancel }) {
   }
 
   return (
-    <form className="recipe-editor" aria-label="Redigera receptförslag" onSubmit={handleSubmit}>
-      <h3>Redigera receptförslag</h3>
+    <form className="recipe-editor" aria-label={t('editor.formLabel')} onSubmit={handleSubmit}>
+      <h3>{t('editor.formLabel')}</h3>
       <div className="recipe-editor-metadata">
         <label>
-          Receptnamn
+          {t('editor.name')}
           <input type="text" value={name} maxLength={255} required onChange={(event) => {
             setName(event.target.value);
             setError('');
           }} />
         </label>
         <label>
-          Antal portioner
+          {t('editor.portions')}
           <input
             type="number"
             min={1}
@@ -176,44 +180,43 @@ function RecipeEditor({ recipe, onApply, onCancel }) {
             }}
           />
         </label>
-        <small id="recipe-editor-portions-hint">Mängderna räknas om automatiskt. Se över tillagningstider och temperaturer vid behov.</small>
+        <small id="recipe-editor-portions-hint">{t('editor.portionsHint')}</small>
       </div>
       <fieldset className="recipe-editor-group">
-        <legend>Ingredienser</legend>
+        <legend>{t('editor.ingredients')}</legend>
         <ul className="recipe-editor-ingredients" role="list">
           {scaledIngredients.map((ingredient) => (
             <li key={ingredient.editorId}>
               <div className="recipe-editor-row">
                 <strong>{ingredient.articleName}</strong>
                 <label>
-                  Mängd ({ingredient.unit})
+                  {t('editor.amount', { unit: ingredient.unit })}
                   <input
                     type="text"
                     inputMode="decimal"
                     value={ingredient.amount}
-                    aria-label={`Mängd för ${ingredient.articleName} i ${ingredient.unit}`}
+                    aria-label={t('editor.amountLabel', { name: ingredient.articleName, unit: ingredient.unit })}
                     onChange={(event) => updateIngredient(ingredient.editorId, (current) => ({
                       ...current, amount: event.target.value, amountPortions: portions,
                     }))}
                   />
                 </label>
                 <div className="recipe-editor-row-actions">
-                  <button
-                    type="button"
-                    aria-label={`Byt ut ${ingredient.articleName}`}
+                  <RecipeIconButton
+                    icon="swap"
+                    label={t('editor.replace')}
+                    aria-label={t('editor.replaceLabel', { name: ingredient.articleName })}
                     aria-expanded={ingredientPicker === ingredient.editorId}
                     onClick={() => toggleIngredientPicker(ingredient.editorId)}
-                  >
-                    Byt råvara
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={`Ta bort ${ingredient.articleName}`}
+                  />
+                  <RecipeIconButton
+                    icon="remove"
+                    label={t('editor.remove')}
+                    className="recipe-icon-button--remove"
+                    aria-label={t('editor.removeLabel', { name: ingredient.articleName })}
                     disabled={ingredients.length === 1}
                     onClick={() => removeIngredient(ingredient.editorId)}
-                  >
-                    Ta bort
-                  </button>
+                  />
                 </div>
               </div>
               {ingredientPicker === ingredient.editorId && (
@@ -226,27 +229,30 @@ function RecipeEditor({ recipe, onApply, onCancel }) {
           ))}
         </ul>
         <div>
-          <button type="button" aria-expanded={ingredientPicker === 'new'} onClick={() => toggleIngredientPicker('new')}>
-            Lägg till råvara
-          </button>
+          <RecipeIconButton
+            icon="add"
+            label={t('editor.addIngredient')}
+            aria-expanded={ingredientPicker === 'new'}
+            onClick={() => toggleIngredientPicker('new')}
+          />
           {ingredientPicker === 'new' && <IngredientPicker onSelect={addIngredient} />}
         </div>
       </fieldset>
       <fieldset className="recipe-editor-group recipe-editor-steps" aria-describedby="recipe-editor-instructions-hint">
-        <legend>Tillagningsinstruktioner</legend>
-        <small id="recipe-editor-instructions-hint">Se över instruktionerna när du ändrar ingredienserna.</small>
+        <legend>{t('editor.instructions')}</legend>
+        <small id="recipe-editor-instructions-hint">{t('editor.instructionsHint')}</small>
         {steps.map(({ id, text }, index) => (
           <div className="recipe-editor-step" key={id}>
             <div className="recipe-editor-step-heading">
-              <label htmlFor={`${stepFieldPrefix}-${id}`}>Steg {index + 1}</label>
-              <button
-                type="button"
+              <label htmlFor={`${stepFieldPrefix}-${id}`}>{t('editor.step', { number: index + 1 })}</label>
+              <RecipeIconButton
+                icon="remove"
+                label={t('editor.remove')}
+                className="recipe-icon-button--remove"
                 disabled={steps.length === 1}
-                aria-label={`Ta bort steg ${index + 1}`}
+                aria-label={t('editor.removeStep', { number: index + 1 })}
                 onClick={() => updateSteps((current) => current.filter((step) => step.id !== id))}
-              >
-                Ta bort
-              </button>
+              />
             </div>
             <textarea
               id={`${stepFieldPrefix}-${id}`}
@@ -260,12 +266,12 @@ function RecipeEditor({ recipe, onApply, onCancel }) {
             />
           </div>
         ))}
-        <button className="recipe-editor-add-step" type="button" onClick={addStep}>Lägg till steg</button>
+        <RecipeIconButton icon="add" label={t('editor.addStep')} className="recipe-editor-add-step" onClick={addStep} />
       </fieldset>
       {error && <p className="error-message" role="alert">{error}</p>}
       <div className="recipe-editor-actions">
-        <button type="button" onClick={onCancel}>Avbryt</button>
-        <button type="submit">Tillämpa ändringar</button>
+        <button type="button" onClick={onCancel}>{t('editor.cancel')}</button>
+        <button type="submit">{t('editor.apply')}</button>
       </div>
     </form>
   );
