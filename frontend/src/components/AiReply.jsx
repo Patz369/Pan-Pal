@@ -19,7 +19,7 @@ function parseRecipe(text) {
   }
 }
 
-function GeneratedRecipe({ recipe: generatedRecipe, inspirationVisit }) {
+function GeneratedRecipe({ recipe: generatedRecipe, inspirationVisit, onRegenerate }) {
   const { t } = useTranslation();
   const [recipe, setRecipe] = useState(generatedRecipe);
   const [editing, setEditing] = useState(false);
@@ -35,12 +35,15 @@ function GeneratedRecipe({ recipe: generatedRecipe, inspirationVisit }) {
         inspirationVisit={inspirationVisit}
         editing={editing}
         onEdit={ingredients.length > 0 ? () => setEditing(true) : undefined}
-      >
-        <div>
+        onRegenerate={() => onRegenerate(generatedRecipe.name)}
+        title={(
           <div className="recipe-title-with-allergens">
             <h2>{recipe.name}</h2>
             <AllergenSymbols symbols={allergens.summary} label={t('recipe.allergenLabel')} />
           </div>
+        )}
+      >
+        <div>
           <p>{t('recipe.portions', { count: recipe.portions })}</p>
           {ingredients.length > 0 && (
             <RecipeNutrition {...nutrition} ingredients={ingredients} />
@@ -63,7 +66,7 @@ function GeneratedRecipe({ recipe: generatedRecipe, inspirationVisit }) {
   );
 }
 
-function AiReply({ text, inspirationVisit }) {
+function AiReply({ text, inspirationVisit, onRegenerate }) {
   const { t } = useTranslation();
   const recipe = useMemo(() => text ? parseRecipe(text) : null, [text]);
   if (!text) return null;
@@ -87,7 +90,7 @@ function AiReply({ text, inspirationVisit }) {
     );
   }
 
-  return <GeneratedRecipe key={text} recipe={recipe} inspirationVisit={inspirationVisit} />;
+  return <GeneratedRecipe recipe={recipe} inspirationVisit={inspirationVisit} onRegenerate={onRegenerate} />;
 }
 
 export default AiReply;

@@ -6,6 +6,7 @@ import {
   MAX_RECIPE_PORTIONS, replaceIngredient, scaleIngredientAmount,
 } from '../services/recipeEdits';
 import { splitRecipeSteps } from '../services/splitRecipeSteps';
+import RecipeIconButton from './RecipeIconButton';
 import './RecipeEditor.css';
 
 const PRODUCT_SEARCH_DELAY_MS = 300;
@@ -201,22 +202,21 @@ function RecipeEditor({ recipe, onApply, onCancel }) {
                   />
                 </label>
                 <div className="recipe-editor-row-actions">
-                  <button
-                    type="button"
+                  <RecipeIconButton
+                    icon="swap"
+                    label={t('editor.replace')}
                     aria-label={t('editor.replaceLabel', { name: ingredient.articleName })}
                     aria-expanded={ingredientPicker === ingredient.editorId}
                     onClick={() => toggleIngredientPicker(ingredient.editorId)}
-                  >
-                    {t('editor.replace')}
-                  </button>
-                  <button
-                    type="button"
+                  />
+                  <RecipeIconButton
+                    icon="remove"
+                    label={t('editor.remove')}
+                    className="recipe-icon-button--remove"
                     aria-label={t('editor.removeLabel', { name: ingredient.articleName })}
                     disabled={ingredients.length === 1}
                     onClick={() => removeIngredient(ingredient.editorId)}
-                  >
-                    {t('editor.remove')}
-                  </button>
+                  />
                 </div>
               </div>
               {ingredientPicker === ingredient.editorId && (
@@ -229,9 +229,12 @@ function RecipeEditor({ recipe, onApply, onCancel }) {
           ))}
         </ul>
         <div>
-          <button type="button" aria-expanded={ingredientPicker === 'new'} onClick={() => toggleIngredientPicker('new')}>
-            {t('editor.addIngredient')}
-          </button>
+          <RecipeIconButton
+            icon="add"
+            label={t('editor.addIngredient')}
+            aria-expanded={ingredientPicker === 'new'}
+            onClick={() => toggleIngredientPicker('new')}
+          />
           {ingredientPicker === 'new' && <IngredientPicker onSelect={addIngredient} />}
         </div>
       </fieldset>
@@ -242,14 +245,14 @@ function RecipeEditor({ recipe, onApply, onCancel }) {
           <div className="recipe-editor-step" key={id}>
             <div className="recipe-editor-step-heading">
               <label htmlFor={`${stepFieldPrefix}-${id}`}>{t('editor.step', { number: index + 1 })}</label>
-              <button
-                type="button"
+              <RecipeIconButton
+                icon="remove"
+                label={t('editor.remove')}
+                className="recipe-icon-button--remove"
                 disabled={steps.length === 1}
                 aria-label={t('editor.removeStep', { number: index + 1 })}
                 onClick={() => updateSteps((current) => current.filter((step) => step.id !== id))}
-              >
-                {t('editor.remove')}
-              </button>
+              />
             </div>
             <textarea
               id={`${stepFieldPrefix}-${id}`}
@@ -263,7 +266,7 @@ function RecipeEditor({ recipe, onApply, onCancel }) {
             />
           </div>
         ))}
-        <button className="recipe-editor-add-step" type="button" onClick={addStep}>{t('editor.addStep')}</button>
+        <RecipeIconButton icon="add" label={t('editor.addStep')} className="recipe-editor-add-step" onClick={addStep} />
       </fieldset>
       {error && <p className="error-message" role="alert">{error}</p>}
       <div className="recipe-editor-actions">

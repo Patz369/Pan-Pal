@@ -78,6 +78,7 @@
     "serverStatus": "The import failed (status {{status}})."
   },
   "prompt": {
+    "tryDifferent": "Suggest a different recipe than: {{name}}",
     "label": "What do you want to cook?",
     "legend": "Dietary preferences and servings",
     "portions": "Servings",
@@ -102,6 +103,7 @@
     "steps": "Method"
   },
   "save": {
+    "regenerate": "Search again",
     "edit": "Edit",
     "save": "Save recipe",
     "saving": "Saving…",
@@ -134,6 +136,9 @@
     }
   },
   "card": {
+    "download": "Download",
+    "downloadError": "Could not download the recipe as a PDF. Please try again.",
+    "downloadFilename": "recipe",
     "edit": "Edit",
     "print": "Print",
     "delete": "Delete",

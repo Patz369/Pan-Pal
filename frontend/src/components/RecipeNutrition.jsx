@@ -2,15 +2,9 @@ import { useTranslation } from 'react-i18next';
 import { numberLocale } from '../i18n';
 import AllergenIcon from './AllergenIcon';
 import RecipeTooltip from './RecipeTooltip';
+import { formatNutrient, NUTRIENTS } from '../services/recipeNutritionDisplay';
 import './RecipeNutrition.css';
 
-// Namnen finns i språkfilerna under nutrition.nutrients.<nyckel>
-const NUTRIENTS = [
-  ['energyKcal', 'kcal', 0],
-  ['proteinG', 'g', 1],
-  ['carbohydratesG', 'g', 1],
-  ['fatG', 'g', 1],
-];
 // Orsaker från backend som har en egen text under nutrition.reasons
 const REASONS = new Set([
   'UNKNOWN_ARTICLE', 'ARTICLE_NAME_MISMATCH', 'UNIT_MISMATCH', 'MISSING_NUTRITION_ESTIMATE', 'INCOMPATIBLE_BASIS',
@@ -56,14 +50,11 @@ export default function RecipeNutrition({ estimate, errorMessage, ingredients, H
           <dl className="recipe-nutrients">
             {NUTRIENTS.map(([key, unit, decimals]) => {
               const nutrient = estimate.perPortion[key];
-              const value = nutrient?.value;
-              const hasValue = typeof value === 'number';
+              const hasValue = typeof nutrient?.value === 'number';
               return (
                 <div key={key}>
                   <dt>{t(`nutrition.nutrients.${key}`)}</dt>
-                  <dd>{hasValue ? `${value.toLocaleString(numberLocale(), {
-                    minimumFractionDigits: decimals, maximumFractionDigits: decimals,
-                  })} ${unit}` : t('nutrition.missing')}</dd>
+                  <dd>{formatNutrient(nutrient, unit, decimals, numberLocale(), t('nutrition.missing'))}</dd>
                   {hasValue && !nutrient.complete && <dd className="recipe-nutrient-partial">{t('nutrition.subtotal')}</dd>}
                 </div>
               );
