@@ -65,6 +65,26 @@ public class WeeklyMenuService {
     }
 
     @Transactional
+    public WeeklyMenuResponse updateWeeklyMenu(
+            Long id,
+            SaveWeeklyMenuRequest request,
+            String createdBy
+    ) {
+        WeeklyMenu menu = findWeeklyMenu(id, createdBy);
+        validateRequest(request);
+
+        MenuTheme theme = request.theme();
+        if (theme == null) {
+            theme = menu.getTheme();
+        }
+
+        menu.updateDetails(request.name(), request.weekStartDate(), theme, request.note());
+        fillSlots(menu, request, createdBy);
+
+        return toResponse(menu, createdBy);
+    }
+
+    @Transactional
     public void deleteWeeklyMenu(Long id, String createdBy) {
         WeeklyMenu menu = findWeeklyMenu(id, createdBy);
         weeklyMenuRepository.delete(menu);
@@ -102,34 +122,58 @@ public class WeeklyMenuService {
     }
 
     private void fillSlots(WeeklyMenu menu, SaveWeeklyMenuRequest request, String createdBy) {
-        for (SaveWeeklyMenuRequest.SlotRequest input : request.slots()) {
-            for (MealSlot slot : menu.getSlots()) {
+        for (MealSlot slot : menu.getSlots()) {
+            boolean hasContent = false;
+
+            for (SaveWeeklyMenuRequest.SlotRequest input : request.slots()) {
                 if (slot.getDayOfWeek() == input.dayOfWeek()
                         && slot.getMealType() == input.mealType()) {
                     if (input.recipeId() != null) {
-                        Recipe recipe = recipeRepository.findByIdAndCreatedBy(input.recipeId(), createdBy)
-                                .filter(candidate -> candidate.getStatus() == RecipeStatus.SAVED)
-                                .orElseThrow(() -> new RecipeSaveException(
-                                        HttpStatus.NOT_FOUND,
-                                        "RECIPE_NOT_FOUND",
-                                        "Receptet finns inte."
-                                ));
-
-                        String displayName = input.displayName();
-                        if (displayName == null || displayName.isBlank()) {
-                            displayName = recipe.getName();
-                        }
-
-                        slot.setRecipe(recipe.getId(), displayName, input.description());
+                        setSlotRecipe(slot, input, createdBy);
+                        hasContent = true;
                     } else if (input.customText() != null && !input.customText().isBlank()) {
                         slot.setCustomText(input.customText());
+                        hasContent = true;
                     }
 
                     break;
                 }
             }
+
+            if (!hasContent) {
+                slot.clear();
+            }
         }
     }
+
+    private void setSlotRecipe(
+            MealSlot slot,
+            SaveWeeklyMenuRequest.SlotRequest input,
+            String createdBy
+    ) {
+        boolean sameRecipe = input.recipeId().equals(slot.getRecipeId());
+        String displayName = input.displayName();
+
+        if (sameRecipe) {
+            if (displayName == null || displayName.isBlank()) {
+                displayName = slot.getDisplayName();
+            }
+        } else {
+            Recipe recipe = recipeRepository.findByIdAndCreatedBy(input.recipeId(), createdBy)
+                    .filter(candidate -> candidate.getStatus() == RecipeStatus.SAVED)
+                    .orElseThrow(() -> new RecipeSaveException(
+                            HttpStatus.NOT_FOUND,
+                            "RECIPE_NOT_FOUND",
+                            "Receptet finns inte."
+                    ));
+            if (displayName == null || displayName.isBlank()) {
+                displayName = recipe.getName();
+            }
+        }
+
+        slot.setRecipe(input.recipeId(), displayName, input.description());
+    }
+
 
     private RecipeSaveException invalidWeeklyMenu(String message) {
         return new RecipeSaveException(

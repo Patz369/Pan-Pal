@@ -43,6 +43,15 @@ public class WeeklyMenuController {
         return weeklyMenuService.getWeeklyMenu(id, principal.getName());
     }
 
+    @PutMapping("/{id}")
+    public WeeklyMenuResponse updateWeeklyMenu(
+            @PathVariable Long id,
+            @Valid @RequestBody SaveWeeklyMenuRequest request,
+            Principal principal
+    ) {
+        return weeklyMenuService.updateWeeklyMenu(id, request, principal.getName());
+    }
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteWeeklyMenu(@PathVariable Long id, Principal principal) {
