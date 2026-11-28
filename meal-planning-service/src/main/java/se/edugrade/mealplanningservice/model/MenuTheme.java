@@ -5,5 +5,8 @@ public enum MenuTheme {
     SUMMER,
     AUTUMN,
     WINTER,
-    CLASSIC
+    CLASSIC,
+    RETRO_DINNER,
+    CHALKBOARD,
+    RUSTIC_BISTRO
 }

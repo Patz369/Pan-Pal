@@ -3,11 +3,104 @@
     "nav": {
       "inspiration": "Inspiration",
       "saved": "Sparade recept",
+      "potPlot": "Pot Plot",
       "products": "Avtalslista"
     },
     "navLabel": "Huvudmeny",
     "authError": "Kunde inte ansluta till inloggningen. Kontrollera att Keycloak körs.",
     "sessionExpired": "Inloggningen har gått ut. Logga in igen."
+  },
+  "potPlot": {
+    "defaultTitle": "Veckans matsedel",
+    "sheet": "Matsedel",
+    "recipes": "Sparade recept",
+    "search": "Sök recept …",
+    "noRecipes": "Inga recept hittades.",
+    "open": "Öppna matsedel",
+    "new": "Ny matsedel",
+    "theme": "Tema",
+    "themeValue": "Tema: {{theme}}",
+    "save": "Spara matsedel",
+    "print": "Skriv ut",
+    "download": "Ladda ner PDF",
+    "remove": "Ta bort matsedel",
+    "title": "Matsedelns rubrik",
+    "week": "Välj vecka",
+    "note": "Anteckningar",
+    "selectSlot": "Välj en måltidsruta för receptet.",
+    "addTo": "Lägg till i {{position}}",
+    "editIn": "Redigera {{position}}: {{name}}",
+    "chooseRecipe": "Välj sparat recept",
+    "replaceRecipe": "Välj nytt recept",
+    "writeText": "Skriv egen text",
+    "customText": "Egen menytext",
+    "leftovers": "Rester",
+    "closed": "Stängt",
+    "missing": "Receptet finns inte längre",
+    "linkedRecipe": "Länkat recept:",
+    "linkedLabels": "Märkningen gäller det länkade receptet.",
+    "noCustomLabels": "Kost- och allergenuppgifter för egen text är ej angivna.",
+    "displayName": "Namn på matsedeln",
+    "description": "Beskrivning",
+    "saveSlot": "Spara ändring",
+    "clearSlot": "Töm rutan",
+    "close": "Stäng",
+    "confirmTitle": "Ta bort matsedel?",
+    "keepRecipes": "Sparade recept finns kvar.",
+    "cancel": "Avbryt",
+    "delete": "Ta bort",
+    "loading": "Laddar …",
+    "working": "Bearbetar …",
+    "themes": {
+      "SPRING": "Vår",
+      "SUMMER": "Sommar",
+      "AUTUMN": "Höst",
+      "WINTER": "Vinter",
+      "CLASSIC": "Klassiskt",
+      "RETRO_DINNER": "Retro Dinner",
+      "CHALKBOARD": "Svarta tavlan",
+      "RUSTIC_BISTRO": "Rustik bistro"
+    },
+    "days": {
+      "MONDAY": "Måndag",
+      "TUESDAY": "Tisdag",
+      "WEDNESDAY": "Onsdag",
+      "THURSDAY": "Torsdag",
+      "FRIDAY": "Fredag",
+      "SATURDAY": "Lördag",
+      "SUNDAY": "Söndag"
+    },
+    "meals": {
+      "LUNCH": "Lunch",
+      "DINNER": "Middag"
+    },
+    "dialog": {
+      "pick": "Välj sparat recept",
+      "edit": "Redigera rutan"
+    },
+    "allergenLegend": {
+      "title": "Allergensymboler",
+      "declared": "Deklarerat",
+      "trace": "Möjliga spår",
+      "unknown": "Okänd information"
+    },
+    "messages": {
+      "required": "Ange en rubrik för matsedeln.",
+      "saved": "Matsedeln har sparats.",
+      "deleted": "Matsedeln har tagits bort."
+    },
+    "errors": {
+      "list": "Det gick inte att hämta dina matsedlar.",
+      "recipes": "Det gick inte att hämta dina sparade recept.",
+      "open": "Det gick inte att öppna matsedeln.",
+      "save": "Det gick inte att spara matsedeln.",
+      "remove": "Det gick inte att ta bort matsedeln.",
+      "download": "Det gick inte att ladda ner matsedeln.",
+      "status": "Tjänsten svarade med status {{status}}.",
+      "WEEKLY_MENU_NOT_FOUND": "Matsedeln går inte längre att öppna.",
+      "RECIPE_NOT_FOUND": "Receptet finns inte bland dina sparade recept.",
+      "VALIDATION_FAILED": "Kontrollera rubriken, veckan och måltidsrutorna."
+    }
   },
   "theme": {
     "toggle": "Byt mellan ljust och mörkt läge"

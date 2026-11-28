@@ -10,6 +10,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import se.edugrade.mealplanningservice.model.MenuTheme;
 import se.edugrade.mealplanningservice.model.Recipe;
 import se.edugrade.mealplanningservice.model.RecipeStatus;
 import se.edugrade.mealplanningservice.repository.RecipeRepository;
@@ -84,6 +85,21 @@ class WeeklyMenuControllerIntegrationTest {
 
     @Autowired
     private RecipeRepository recipeRepository;
+
+    @ParameterizedTest
+    @EnumSource(value = MenuTheme.class, names = {"RETRO_DINNER", "CHALKBOARD", "RUSTIC_BISTRO"})
+    void newTheme_canBeCreatedUpdatedAndRead(MenuTheme theme) throws Exception {
+        long createdId = createMenu(ORIGINAL_MENU.replace("AUTUMN", theme.name()));
+        getMenu(createdId).andExpect(jsonPath("$.theme").value(theme.name()));
+
+        long updatedId = createMenu(ORIGINAL_MENU);
+        updateMenu(updatedId, OWNER, ORIGINAL_MENU.replace("AUTUMN", theme.name()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.theme").value(theme.name()));
+        getMenu(updatedId)
+                .andExpect(jsonPath("$.theme").value(theme.name()))
+                .andExpect(jsonPath(MONDAY_LUNCH + " && @.customText == 'Soppa')]", hasSize(1)));
+    }
 
     @Test
     void updateWeeklyMenu_savesDetailsAndSlotsUnderSameId() throws Exception {

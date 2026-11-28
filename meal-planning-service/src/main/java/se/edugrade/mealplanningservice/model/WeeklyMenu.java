@@ -2,6 +2,8 @@ package se.edugrade.mealplanningservice.model;
 
 import jakarta.persistence.*;
 import lombok.Getter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -21,6 +23,9 @@ public class WeeklyMenu {
     private LocalDate weekStartDate;
 
     @Enumerated(EnumType.STRING)
+    // Lagra enumens namn i en textkolumn, så nya teman inte kräver en ny MySQL-enum.
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(length = 32)
     private MenuTheme theme = MenuTheme.CLASSIC;
 
     private String note;

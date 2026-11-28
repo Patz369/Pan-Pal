@@ -21,7 +21,7 @@ autentiseringen. Att ta bort en matsedel lämnar sparade recept kvar.
 |---|---|---|
 | `name` | text | Obligatoriskt, högst 255 tecken |
 | `weekStartDate` | datum | Obligatoriskt, en måndag i formatet `YYYY-MM-DD` |
-| `theme` | text | Valfritt. `SPRING`, `SUMMER`, `AUTUMN`, `WINTER` eller `CLASSIC` |
+| `theme` | text | Valfritt. `SPRING`, `SUMMER`, `AUTUMN`, `WINTER`, `CLASSIC`, `RETRO_DINNER`, `CHALKBOARD` eller `RUSTIC_BISTRO` |
 | `note` | text | Valfri anteckning, högst 255 tecken |
 | `slots` | lista | Obligatorisk, får vara tom och får innehålla högst 14 rutor |
 
