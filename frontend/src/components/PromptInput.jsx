@@ -30,7 +30,8 @@ function PromptInput({ inspirationVisit }) {
     setPortions(Math.min(MAX_PORTIONS, Math.max(MIN_PORTIONS, value)));
   }
 
-  async function generateRecipe(prompt, previousRecipeName) {
+  // dietPreferences följer med till ai-service, som tar bort produkter som inte passar ur avtalslistan
+  async function generateRecipe(prompt, dietPreferences, previousRecipeName) {
     if (isGenerating) return;
 
     setIsGenerating(true);
@@ -40,8 +41,8 @@ function PromptInput({ inspirationVisit }) {
       const message = previousRecipeName
         ? `${prompt}\n${t('prompt.tryDifferent', { name: previousRecipeName.slice(0, 45) })}`
         : prompt;
-      const data = await sendPrompt(message);
-      setReply((current) => ({ text: data.response, prompt, id: (current?.id ?? 0) + 1 }));
+      const data = await sendPrompt(message, dietPreferences);
+      setReply((current) => ({ text: data.response, prompt, preferences: dietPreferences, id: (current?.id ?? 0) + 1 }));
     } catch (error) {
       const showDetail = error.code === 'PRODUCT_LIST_REQUIRED' || error.code === 'AI_INPUT_TOO_LARGE';
       setErrorMessage(showDetail ? error.message : t('prompt.aiError', { message: error.message }));
@@ -52,7 +53,7 @@ function PromptInput({ inspirationVisit }) {
 
   function handleSubmit(event) {
     event.preventDefault();
-    if (wish.trim()) generateRecipe(buildPrompt({ wish, preferences, portions, language: i18n.language }));
+    if (wish.trim()) generateRecipe(buildPrompt({ wish, preferences, portions, language: i18n.language }), preferences);
   }
 
   return (
@@ -116,7 +117,7 @@ function PromptInput({ inspirationVisit }) {
             key={reply.id}
             text={reply.text}
             inspirationVisit={inspirationVisit}
-            onRegenerate={(recipeName) => generateRecipe(reply.prompt, recipeName)}
+            onRegenerate={(recipeName) => generateRecipe(reply.prompt, reply.preferences, recipeName)}
           />
         </div>
       )}

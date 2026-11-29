@@ -9,8 +9,8 @@ Ett receptförslag som inte är sparat. Samma form gäller för AI:ns svar, för
 
 | Tjänst | Endpoint | Roll |
 |---|---|---|
-| ai-service | `POST /api/ai/recipes` | Skickar ett (1) `Recipe`. Anropet är `{ "message": "..." }`. |
-| ai-service | `POST /api/ai/chat` | AI:ns svar i `response` har samma form, men som text |
+| ai-service | `POST /api/ai/recipes` | Skickar ett (1) `Recipe`. Anropet beskrivs under [Anrop till AI-tjänsten](#anrop-till-ai-tjänsten). |
+| ai-service | `POST /api/ai/chat` | AI:ns svar i `response` har samma form, men som text. Samma anrop som ovan. |
 | meal-planning-service | anropar `POST /api/ai/recipes` | Läser alla fält |
 | meal-planning-service | `POST /api/recipes` | Tar emot ett `Recipe` och sparar det |
 | meal-planning-service | `POST /api/recipes/nutrition-estimate` | Beräknar [uppskattade näringsvärden](nutrition-estimate.md) för både osparade och sparade recept |
@@ -34,6 +34,36 @@ Ett receptförslag som inte är sparat. Samma form gäller för AI:ns svar, för
 | `amount` | number | ja | Större än 0, i `unit`. Max 7 siffror före och 3 efter decimaltecknet. |
 | `unit` | string | ja | Samma enhet som produkten: `"kg"`, `"L"` eller `"st"` |
 
+## Anrop till AI-tjänsten
+
+Gäller både `POST /api/ai/recipes` och `POST /api/ai/chat`.
+
+```json
+{
+  "message": "Lasagne\nKostpreferenser: vegansk, glutenfri\nAntal portioner: 4\nSvarsspråk: svenska",
+  "preferences": ["vegansk", "glutenfri"]
+}
+```
+
+| Fält | Typ | Obligatoriskt | Regel |
+|---|---|---|---|
+| `message` | string | ja | Användarens önskemål, max 4000 tecken |
+| `preferences` | lista av string | nej | Tillåtna värden: `"vegetarisk"`, `"vegansk"`, `"glutenfri"`, `"laktosfri"`. Saknas fältet eller är listan tom filtreras inget. Ett okänt värde ger `400 VALIDATION_FAILED` (se [error.md](error.md)). |
+
+### Filtrering av avtalslistan
+
+ai-service hämtar avtalslistan från product-service och tar bort produkter innan listan skickas till AI-modellen. Reglerna bygger på fälten i [Product](product.md).
+
+- Förbrukningsvaror (`allergens.status` = `NOT_FOOD`) skickas aldrig.
+- `vegetarisk`: inga produkter i kategorierna Nötkött, Lamm, Kyckling, Fläskkött, Viltkött, Chark och färdig produkt eller Fisk och skaldjur. Inga produkter med allergenet Fisk, Kräftdjur eller Blötdjur i `contains`. Inga kött- eller kycklingbaserade buljonger och fonder.
+- `vegansk`: samma som `vegetarisk`, plus inga produkter i kategorierna Mejeri, Mejeri storhushåll, Mejeri och ost eller Ägg, inga med allergenet Mjölk eller Ägg i `contains`, och ingen honung.
+- `glutenfri`: inga produkter med Spannmål som innehåller gluten i `contains` eller `mayContain`.
+- `laktosfri`: inga produkter med allergenet Mjölk i `contains`.
+- Flera värden kombineras. En produkt skickas bara om den passar alla valda preferenser.
+- Om inga produkter återstår svarar AI:n med sitt felformat. Det ger aldrig `409 PRODUCT_LIST_REQUIRED`, som bara gäller en tom avtalslista.
+
+`message` kan fortfarande innehålla raden "Kostpreferenser: …" så att AI:n förstår önskemålet. Det är `preferences` som styr filtreringen.
+
 ## Regler
 
 - Inget fält är `null`.
@@ -41,7 +71,7 @@ Ett receptförslag som inte är sparat. Samma form gäller för AI:ns svar, för
 - Fältordningen spelar ingen roll.
 - En mottagare får läsa färre fält, men aldrig döpa om eller tolka om ett fält.
 - `articleName` och `unit` kopieras från produkten i avtalslistan. När receptet sparas hämtar meal-planning-service namn, enhet och pris från avtalslistan, och fel enhet ger `UNIT_MISMATCH` (se [error.md](error.md)).
-- AI-tjänsten skickar hela produktlistan inom sin konfigurerade gräns (`AI_MAX_PROMPT_BYTES`, normalt 64 000 UTF-8-byte för meddelandetexterna). Överskrids gränsen får anropet `422 AI_INPUT_TOO_LARGE`. Vid modellbyte ska gränsen lämna plats för svar och modellens interna format.
+- AI-tjänsten skickar produktlistan, filtrerad enligt `preferences`, inom sin konfigurerade gräns (`AI_MAX_PROMPT_BYTES`, normalt 64 000 UTF-8-byte för meddelandetexterna). Överskrids gränsen får anropet `422 AI_INPUT_TOO_LARGE`. Vid modellbyte ska gränsen lämna plats för svar och modellens interna format.
 
 ## Avvikelser idag
 

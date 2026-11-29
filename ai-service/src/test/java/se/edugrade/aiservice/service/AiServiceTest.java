@@ -55,7 +55,7 @@ class AiServiceTest {
 
         ChatRequest request = new ChatRequest();
         request.setMessage("Välj den sista varan");
-        assertThat(new AiController(service, products).chat(request).getBody().getResponse()).isEqualTo("AVT-0432");
+        assertThat(new AiController(service, products, new ProductFilter()).chat(request).getBody().getResponse()).isEqualTo("AVT-0432");
     }
 
     @Test

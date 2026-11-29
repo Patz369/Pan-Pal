@@ -8,7 +8,7 @@
 | Tjänst | Endpoint | Läser |
 |---|---|---|
 | product-service | `GET /api/products`, `GET /api/products?search=` | Skickar alla fält |
-| ai-service | anropar `GET /api/products` | De sex ursprungliga produktfälten |
+| ai-service | anropar `GET /api/products` | Artikelnummer, namn och enhet till prompten. `productCategory`, `allergens` och namn för att filtrera bort produkter enligt valda kostpreferenser, se [recipe.md](recipe.md#filtrering-av-avtalslistan). Laktosfri tolkas som allergenet `Mjölk`, inte som laktosinnehåll. |
 | meal-planning-service | anropar `GET /api/products` | Artikelnummer, namn, enhet, förpackningsmängd, pris och `nutritionEstimate` |
 | frontend | anropar `GET /api/products` | Befintliga produktfält och `allergens`. Receptvyerna använder allergenuppgifterna när både artikelnummer och produktnamn stämmer. |
 
