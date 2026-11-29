@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import ProductList from './pages/ProductList';
+import PotPlot from './pages/potPlot/PotPlot';
+import CalendarIcon from './pages/potPlot/CalendarIcon';
 import PromptInput from './components/PromptInput';
 import SavedRecipes from './components/SavedRecipes';
 import LanguageToggle from './components/LanguageToggle';
@@ -13,6 +15,7 @@ import UserMenu from './components/UserMenu';
 const pages = [
   { id: 'inspiration', labelKey: 'app.nav.inspiration' },
   { id: 'sparade-recept', labelKey: 'app.nav.saved' },
+  { id: 'pot-plot', labelKey: 'app.nav.potPlot', icon: CalendarIcon },
   { id: 'avtalslista', labelKey: 'app.nav.products' },
 ];
 
@@ -53,8 +56,9 @@ function App() {
         <img className="app-logo" src="/pot-patrol-polismossa.png" alt="" />
         <h1>Pot Patrol</h1>
         <nav className="app-nav" aria-label={t('app.navLabel')}>
-          {pages.map(({ id, labelKey }) => (
+          {pages.map(({ id, labelKey, icon: Icon }) => (
             <a key={id} href={`#${id}`} aria-current={page === id ? 'page' : undefined}>
+              {Icon && <Icon />}
               {t(labelKey)}
             </a>
           ))}
@@ -65,6 +69,7 @@ function App() {
           <PromptInput inspirationVisit={page === 'inspiration' ? visit : null} />
         </div>
         {page === 'sparade-recept' && <SavedRecipes />}
+        {page === 'pot-plot' && <PotPlot />}
         {page === 'avtalslista' && <ProductList />}
       </main>
     </>

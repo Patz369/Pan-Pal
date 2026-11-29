@@ -1,0 +1,413 @@
+@font-face {
+  font-family: 'Contrail One';
+  src: url('./art/contrail-one.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Caveat;
+  src: url('./art/caveat.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+.pot-sheet.pot-illustrated-sheet {
+  --day-gap: .46em;
+  --meal-target-height: 3.1em;
+}
+.pot-illustrated-sheet .pot-sheet-heading { position: relative; }
+.pot-illustrated-sheet .pot-sheet-heading h2,
+.pot-illustrated-sheet .pot-date { position: relative; z-index: 1; }
+.pot-theme-cover, .pot-theme-note-art, .pot-chalk-mushrooms {
+  position: absolute;
+  pointer-events: none;
+  height: auto;
+}
+.pot-illustrated-sheet .pot-title-input::placeholder { color: inherit; opacity: .77; }
+.pot-themed-week {
+  flex: 1 0 auto;
+  display: grid;
+  gap: var(--day-gap);
+  font-size: var(--sheet-table-size, clamp(.7rem, 2.8cqw, 1.05rem));
+}
+.pot-themed-day {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  break-inside: avoid;
+}
+.pot-themed-day .pot-day-marker { min-height: 0; margin: 0; overflow-wrap: anywhere; }
+.pot-themed-day .pot-slot { display: flex; min-width: 0; flex-direction: column; }
+.pot-themed-day .pot-slot-edit,
+.pot-themed-day .pot-slot-copy { min-height: var(--meal-target-height); padding: .2em .35em; }
+.pot-themed-day .pot-slot-edit { flex: 1 0 auto; }
+.pot-themed-day .pot-slot[data-empty='false'] .pot-slot-edit { display: flex; flex-direction: column; justify-content: center; min-height: 0; }
+.pot-themed-day .pot-slot[data-empty='false']:has(.pot-meal-label) .pot-slot-edit { justify-content: start; }
+.pot-themed-day .pot-slot[data-empty='false']:has(.pot-meal-label) .pot-slot-copy { min-height: 0; }
+.pot-themed-day .pot-slot-allergens { margin: .05em .35em .26em; }
+.pot-themed-day .pot-slot-allergens .allergen-dot { width: 1.15em; height: 1.15em; }
+.pot-themed-day .pot-slot-allergens svg { width: .76em; height: .76em; }
+.pot-meal-label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: .5em;
+  color: var(--ink);
+  padding-inline: .35em;
+  pointer-events: none;
+}
+.pot-meal-label + .pot-slot-edit .pot-slot-plus { inset-block-start: 1.3em; }
+.pot-illustrated-sheet .pot-note { margin: .73em 2% 0; }
+
+/* Retro Dinner */
+.pot-sheet[data-menu-theme='RETRO_DINNER'] {
+  --paper: #fff1c3;
+  --paper-edge: #efcd81;
+  --ink: #9c1721;
+  --body-ink: #164640;
+  --ornament: #11665b;
+  --line: #39817a;
+  --cover-rule: #9c1721;
+  --tint: #f6e3a6;
+  --meal-paper: #fff5d6;
+  --meal-empty: #fff3cb;
+  --meal-hover: #ffedb2;
+  --meal-selected: #e0f1cf;
+  --meal-line: #9c1721;
+  --meal-rule: #9c1721;
+  --meal-radius: .96em;
+  --sign: #b51d2b;
+  --mint: #b8dbc3;
+  --rose: #f4bca9;
+  --retro-type: 'Contrail One', 'Arial Narrow', sans-serif;
+  padding-inline: 2.35%;
+}
+[data-menu-theme='RETRO_DINNER'] .pot-sheet-heading {
+  margin-inline: -1%;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-height: var(--retro-cover-height, 25cqw);
+  padding: .8em 26% .95em 3%;
+  isolation: isolate;
+}
+[data-menu-theme='RETRO_DINNER'] .pot-sheet-heading::before {
+  content: '';
+  position: absolute;
+  inset: 0 25% .52em 1%;
+  z-index: -1;
+  border: .27em solid #188978;
+  border-radius: 2.6em 1.6em 1.1em 1.75em;
+  background: var(--sign);
+}
+[data-menu-theme='RETRO_DINNER'] .pot-sheet-heading::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -.2em;
+  height: .85em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath fill='%23a51624' d='M0 0h8v8H0zM8 8h8v8H8z'/%3E%3C/svg%3E") repeat;
+  background-size: .85em .85em;
+}
+[data-menu-theme='RETRO_DINNER'] .pot-theme-cover { right: 0; bottom: .13em; width: 26%; }
+.pot-diner-sparks::before, .pot-diner-sparks::after {
+  content: '';
+  position: absolute;
+  width: 6cqw;
+  height: 6cqw;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='54' height='54' viewBox='0 0 54 54'%3E%3Cpath fill='%23a51624' d='M27 0 30 21 46 8 34 24 54 27 33 30 45 47 30 34 27 54 24 34 7 46 20 30 0 27 21 24 8 8 24 21Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  pointer-events: none;
+}
+.pot-diner-sparks::before { top: -1.2cqw; left: -.6cqw; }
+.pot-diner-sparks::after { bottom: 2.7cqw; right: 23.5%; width: 3.4cqw; height: 3.4cqw; }
+[data-menu-theme='RETRO_DINNER'] .pot-sheet-heading h2 {
+  max-width: 100%;
+  color: #fff3c7;
+  font: 400 var(--sheet-title-size, clamp(1.55rem, 14cqw, 5.2rem))/.99 var(--retro-type);
+  letter-spacing: -.03em;
+}
+[data-menu-theme='RETRO_DINNER'] .pot-date {
+  color: #114e45;
+  border: 0;
+  border-radius: 2em;
+  margin-top: .25em;
+  background: #fff1bf;
+  font: 400 clamp(.75rem, 3.6cqw, 1.22rem)/1.1 var(--retro-type);
+}
+[data-menu-theme='RETRO_DINNER'] .pot-date:not([data-typing='true']) { outline-color: #fff1bf; }
+[data-menu-theme='RETRO_DINNER'] .pot-themed-day {
+  grid-template-columns: minmax(0, .82fr) repeat(2, minmax(0, 1fr));
+  gap: .34em;
+  padding: var(--retro-day-padding, .31em);
+  border: 1px solid #b8423e40;
+  border-radius: 1.12em;
+  background: var(--rose);
+}
+[data-menu-theme='RETRO_DINNER'] .pot-themed-day:nth-child(even) { background: var(--mint); border-color: #388b6748; }
+[data-menu-theme='RETRO_DINNER'] .pot-day-marker {
+  align-self: stretch;
+  border: 1px solid #fff1bf;
+  border-radius: 2em;
+  background: var(--sign);
+  color: #fff3ce;
+  font: 400 clamp(.82rem, 5.05cqw, 2rem)/1.04 var(--retro-type);
+  text-align: center;
+}
+[data-menu-theme='RETRO_DINNER'] .pot-themed-day:nth-child(even) .pot-day-marker { background: #0e6559; }
+[data-menu-theme='RETRO_DINNER'] .pot-slot { padding: var(--retro-cell-padding, .37em) .51em; }
+[data-menu-theme='RETRO_DINNER'] .pot-slot::before { inset: 0; border-width: 2px; }
+[data-menu-theme='RETRO_DINNER'] .pot-meal-label { font: 400 1.05em/1.1 var(--retro-type); }
+[data-menu-theme='RETRO_DINNER'] .pot-meal-label::after { content: ''; width: 37%; height: 1px; background: var(--meal-rule); }
+[data-menu-theme='RETRO_DINNER'] .pot-slot strong { color: var(--body-ink); font: 400 1.15em/1.13 var(--retro-type); }
+[data-menu-theme='RETRO_DINNER'] .pot-slot em { font: italic .92em/1.22 'Arial Narrow', Arial, sans-serif; margin-top: .08em; }
+[data-menu-theme='RETRO_DINNER'] .pot-note {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 1em;
+  margin-inline: 0;
+  padding: .58em .8em;
+  border: 2px solid var(--sign);
+  border-radius: 1.1em;
+  background: var(--meal-paper);
+}
+[data-menu-theme='RETRO_DINNER'] .pot-note label {
+  display: block;
+  padding: .27em .55em;
+  border: 2px solid #fff0c7;
+  border-radius: .6em 1.25em;
+  box-shadow: -.18em .16em 0 var(--sign);
+  background: var(--ornament);
+  color: #fff2c6;
+  font: 400 1.3em/1.1 var(--retro-type);
+}
+[data-menu-theme='RETRO_DINNER'] .pot-note label::after { content: none; }
+[data-menu-theme='RETRO_DINNER'] .pot-note :is(textarea, .pot-note-copy) { min-height: 3em; }
+
+/* Svarta tavlan */
+.pot-sheet[data-menu-theme='CHALKBOARD'] {
+  --paper: #222523;
+  --paper-edge: #4e5143;
+  --ink: #fff0d0;
+  --body-ink: #f3e6cc;
+  --ornament: #bcca89;
+  --line: #999188;
+  --cover-rule: #969e78;
+  --tint: #3d4334;
+  --meal-paper: transparent;
+  --meal-empty: transparent;
+  --meal-hover: #353c31;
+  --meal-selected: #454e38;
+  --meal-line: #6d735c;
+  --meal-rule: #9cab77;
+  --meal-radius: .3em;
+  --day-gap: 0;
+  --chalk-type: Caveat, 'Segoe Print', cursive;
+  background-color: var(--paper);
+  background-image: url('./art/paper-grain.png'), radial-gradient(ellipse at 50% 28%, #2d2e2a, #1d1e1c 80%);
+  color-scheme: dark;
+}
+[data-menu-theme='CHALKBOARD'] .pot-sheet-heading { padding: .16em 16% .7em; }
+[data-menu-theme='CHALKBOARD'] .pot-sheet-heading h2 {
+  max-width: 100%;
+  font: 700 var(--sheet-title-size, clamp(2rem, 12.2cqw, 4.75rem))/1 var(--chalk-type);
+  letter-spacing: -.025em;
+}
+[data-menu-theme='CHALKBOARD'] .pot-sheet-heading h2::after {
+  content: '';
+  display: block;
+  width: 48%;
+  height: .08em;
+  margin: .01em auto .04em;
+  border-radius: 60% 38% 36% 25%;
+  background: var(--ornament);
+}
+[data-menu-theme='CHALKBOARD'] .pot-date {
+  border: 0;
+  color: #e3e1c1;
+  font: 600 clamp(.93rem, 4.1cqw, 1.45rem)/1.06 var(--chalk-type);
+  padding: .06em .6em .2em;
+}
+.pot-chalk-tomatoes { left: .25%; top: .1em; width: 15.4%; }
+.pot-chalk-herb { right: .4%; top: .4em; width: 14%; }
+.pot-chalk-mushrooms { left: -1.4%; top: 30%; width: 6%; opacity: .67; }
+[data-menu-theme='CHALKBOARD'] .pot-themed-day:has(.pot-chalk-mushrooms) .pot-slot:first-of-type { padding-inline-start: 1.5em; }
+.pot-themed-week-heading,
+[data-menu-theme='CHALKBOARD'] .pot-themed-day {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 22%) minmax(0, 1fr);
+}
+.pot-themed-week-heading { position: relative; display: grid; place-items: start center; padding-bottom: .22em; }
+.pot-themed-week-heading span {
+  color: var(--ink);
+  font: 700 clamp(1.22rem, 6.1cqw, 2.5rem)/1 var(--chalk-type);
+  border-bottom: 2px solid var(--ornament);
+  border-radius: 0 0 23% 27%;
+  padding-inline: .22em;
+}
+.pot-themed-week-heading span:last-child { grid-column: 3; }
+.pot-themed-week-heading::before,
+[data-menu-theme='CHALKBOARD'] .pot-themed-day::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 calc(50% - .5px);
+  width: 1.5px;
+  background: #e0cfad;
+  opacity: .72;
+}
+[data-menu-theme='CHALKBOARD'] .pot-day-marker {
+  grid-area: 1 / 2;
+  align-self: center;
+  z-index: 1;
+  justify-self: stretch;
+  margin-inline: .2em;
+  padding: .1em .12em .15em;
+  border: 1px solid #b7a990;
+  border-radius: 15% 9% 12% 8% / 18% 25% 17% 14%;
+  color: var(--ink);
+  background: #2b2c27;
+  font: 600 clamp(.86rem, 4.65cqw, 1.65rem)/1.02 var(--chalk-type);
+  text-align: center;
+  transform: rotate(-2deg);
+}
+[data-menu-theme='CHALKBOARD'] .pot-slot { grid-row: 1; grid-column: 1; padding: .31em .16em .5em; }
+[data-menu-theme='CHALKBOARD'] .pot-slot + .pot-slot { grid-column: 3; }
+[data-menu-theme='CHALKBOARD'] .pot-slot::before { inset: .2em .12em; border-color: transparent; }
+[data-menu-theme='CHALKBOARD'] .pot-slot::after {
+  content: '';
+  position: relative;
+  align-self: center;
+  width: 25%;
+  margin-top: .22em;
+  height: .12em;
+  border-radius: 52% 35% 29% 21%;
+  background: var(--ornament);
+  opacity: .7;
+  pointer-events: none;
+}
+[data-menu-theme='CHALKBOARD'] .pot-slot-allergens { align-self: center; }
+[data-menu-theme='CHALKBOARD'] .pot-slot :is(.pot-slot-edit, .pot-slot-copy) { text-align: center; }
+[data-menu-theme='CHALKBOARD'] .pot-slot strong { font-size: 1.17em; }
+[data-menu-theme='CHALKBOARD'] .pot-slot em { margin-top: .12em; font-style: normal; }
+[data-menu-theme='CHALKBOARD'] .pot-slot-plus > span { background: #2c3227; }
+[data-menu-theme='CHALKBOARD'] .pot-missing { color: #ffbaac; }
+[data-menu-theme='CHALKBOARD'] .pot-note { margin-inline: 11%; }
+[data-menu-theme='CHALKBOARD'] .pot-note label { justify-content: center; font: 700 1.8em/1 var(--chalk-type); }
+[data-menu-theme='CHALKBOARD'] .pot-note label::before,
+[data-menu-theme='CHALKBOARD'] .pot-note label::after { content: ''; flex: 1; align-self: center; margin: 0; height: 1px; background: var(--ornament); }
+[data-menu-theme='CHALKBOARD'] .pot-theme-note-art { width: 15%; right: -13%; bottom: 0; opacity: .83; }
+[data-menu-theme='CHALKBOARD'] .pot-export-symbols { justify-content: center; }
+
+/* Rustik bistro */
+.pot-sheet[data-menu-theme='RUSTIC_BISTRO'] {
+  --paper: #f2dfc4;
+  --paper-edge: #d5b89a;
+  --ink: #731f2d;
+  --body-ink: #462128;
+  --ornament: #8f3539;
+  --line: #ad7f6d;
+  --cover-rule: #b68475;
+  --tint: #f3dec7;
+  --meal-paper: transparent;
+  --meal-empty: transparent;
+  --meal-hover: #f1ddc1;
+  --meal-selected: #eed1af;
+  --meal-rule: #a86462;
+  --meal-radius: .64em;
+  --day-gap: var(--bistro-card-gap, .58em);
+  --meal-target-height: 2.8em;
+  background-image: url('./art/paper-grain.png'), linear-gradient(135deg, #f8ebd4, #e9ceb0);
+  background-size: 7rem 7rem, 100% 100%;
+  padding-inline: 3%;
+}
+[data-menu-theme='RUSTIC_BISTRO'] .pot-sheet-heading {
+  min-height: var(--bistro-cover-height, 22cqw);
+  margin-inline: 1.5%;
+  padding: 2cqw 32% 1.1em 1%;
+  text-align: start;
+}
+[data-menu-theme='RUSTIC_BISTRO'] .pot-sheet-heading h2 {
+  max-width: none;
+  font: 700 var(--bistro-title-size, clamp(1.55rem, 10.5cqw, 4.05rem))/1.02 Georgia, serif;
+  letter-spacing: -.053em;
+}
+[data-menu-theme='RUSTIC_BISTRO'] :is(.pot-title-input, .pot-title-sizer) { text-align: start; }
+[data-menu-theme='RUSTIC_BISTRO'] .pot-date { margin: .14em 0 0; padding: .12em .16em .3em; border-top: 0; }
+[data-menu-theme='RUSTIC_BISTRO'] .pot-theme-cover { right: -2.9%; bottom: -.6em; width: 41%; opacity: .94; }
+[data-menu-theme='RUSTIC_BISTRO'] .pot-themed-day {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid #d5b594;
+  border-radius: 1.1em;
+  padding: var(--bistro-card-start, .4em) 2% var(--bistro-card-end, .5em);
+  background: #fff2dcd4;
+  box-shadow: 0 .12em .28em #68412320;
+}
+[data-menu-theme='RUSTIC_BISTRO'] .pot-day-marker {
+  grid-column: 1 / -1;
+  border: 0;
+  background: none;
+  font: 700 1.04em/1.1 Georgia, serif;
+  letter-spacing: .17em;
+  text-transform: uppercase;
+}
+[data-menu-theme='RUSTIC_BISTRO'] .pot-slot { padding: .12em 6%; }
+[data-menu-theme='RUSTIC_BISTRO'] .pot-slot + .pot-slot { border-inline-start: 1px solid #b78477; }
+[data-menu-theme='RUSTIC_BISTRO'] .pot-slot::before { inset: 0 .3em; border-color: transparent; }
+[data-menu-theme='RUSTIC_BISTRO'] .pot-meal-label { font: italic 700 .95em/1.12 Georgia, serif; }
+[data-menu-theme='RUSTIC_BISTRO'] .pot-slot strong { color: var(--body-ink); font-size: 1.1em; }
+[data-menu-theme='RUSTIC_BISTRO'] .pot-slot em { margin-top: .1em; }
+[data-menu-theme='RUSTIC_BISTRO'] .pot-slot-plus > span { background: #fff2dc; }
+[data-menu-theme='RUSTIC_BISTRO'] .pot-note { margin-inline-start: 15%; }
+[data-menu-theme='RUSTIC_BISTRO'] .pot-note label { font: italic 700 1.22em/1.1 Georgia, serif; }
+[data-menu-theme='RUSTIC_BISTRO'] .pot-theme-note-art { left: -17%; bottom: .2em; width: 16%; transform: rotate(-39deg); }
+
+[data-menu-theme='RUSTIC_BISTRO'] .pot-slot-copy:has(.pot-export-symbols) {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: .35em;
+}
+[data-menu-theme='RUSTIC_BISTRO'] .pot-slot-copy em { grid-row: 2; grid-column: 1 / -1; }
+[data-menu-theme='RUSTIC_BISTRO'] .pot-slot-copy .pot-export-symbols {
+  grid-row: 1;
+  grid-column: 2;
+  max-width: 6.2em;
+  justify-content: end;
+}
+
+/* Gemensamma mått för A4. Utskrift och den nedladdade PDF-filen använder samma bredd. */
+.pot-illustrated-sheet.pot-pdf-sheet {
+  --meal-target-height: 2.1em;
+  --sheet-title-size: 3.4rem;
+  --sheet-table-size: 14px;
+  --retro-cover-height: 18cqw;
+  --retro-day-padding: .21em;
+  --retro-cell-padding: .24em;
+  --bistro-cover-height: 16cqw;
+  --bistro-title-size: 2.9rem;
+  --bistro-card-gap: .35em;
+  --bistro-card-start: .12em;
+  --bistro-card-end: .15em;
+  padding: 5mm 5mm 5mm;
+}
+.pot-pdf-sheet.pot-illustrated-sheet .pot-sheet-heading { break-inside: avoid; }
+.pot-pdf-sheet[data-menu-theme='RUSTIC_BISTRO'] .pot-slot-copy:has(.pot-export-symbols) { display: grid; }
+
+@media print {
+  .pot-sheet.pot-illustrated-sheet {
+    --meal-target-height: 2.1em;
+    --sheet-title-size: 3.4rem;
+    --sheet-table-size: 14px;
+    --retro-cover-height: 18cqw;
+    --retro-day-padding: .21em;
+    --retro-cell-padding: .24em;
+    --bistro-cover-height: 16cqw;
+    --bistro-title-size: 2.9rem;
+    --bistro-card-gap: .35em;
+    --bistro-card-start: .12em;
+    --bistro-card-end: .15em;
+    padding: 5mm 5mm 5mm;
+  }
+  .pot-illustrated-sheet .pot-sheet-heading { break-inside: avoid; }
+  .pot-illustrated-sheet .pot-themed-week { display: block; }
+  .pot-illustrated-sheet .pot-themed-day { margin-bottom: var(--day-gap); }
+  .pot-themed-week-heading { break-after: avoid; }
+  [data-menu-theme='RUSTIC_BISTRO'] .pot-slot-copy.pot-export-only:has(.pot-export-symbols) { display: grid; }
+}
