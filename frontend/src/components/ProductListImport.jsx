@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { importProductList } from '../services/productService';
+import ProductListGuide from './ProductListGuide';
 import './ProductListImport.css';
 
 // Liten knapp som öppnar en panel där användaren kan ladda upp en ny avtalslista (CSV)
@@ -64,6 +65,10 @@ function ProductListImport({ onImported }) {
 
       {open && (
         <div id="product-import-panel" className="product-import-panel">
+          <p className="product-import-help">
+            {t('guide.importHint')}
+            <ProductListGuide />
+          </p>
           <div className="product-import-row">
             <label className="product-import-pick" htmlFor="product-import-file">
               {file ? t('productImport.changeFile') : t('productImport.pickFile')}
