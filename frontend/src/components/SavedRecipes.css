@@ -143,6 +143,29 @@
   cursor: default;
 }
 
+/* Sorteringen: samma rundade gröna stil som Visa alla */
+.saved-recipes-sort {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.saved-recipes-sort select {
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--title-color);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--text-h);
+  font: inherit;
+  cursor: pointer;
+}
+
+.saved-recipes-sort select:hover {
+  background-color: var(--pattern-color);
+}
+
+.saved-recipes-sort select:focus-visible,
 .saved-recipes-show-all:focus-visible,
 .saved-recipes-pagination button:focus-visible {
   outline: 2px solid var(--accent);

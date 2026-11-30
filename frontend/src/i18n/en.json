@@ -220,6 +220,13 @@
     "emptyHint": "Get inspiration and press “Save recipe” to keep the recipe here.",
     "unexpected": "The API returned an unexpected response.",
     "loading": "Searching your recipes",
+    "sortLabel": "Sort",
+    "sort": {
+      "newest": "Newest first",
+      "oldest": "Oldest first",
+      "name": "Name A–Z",
+      "costPerPortion": "Lowest cost per serving"
+    },
     "pagination": {
       "top": "Recipe pages above the list",
       "bottom": "Recipe pages below the list",
