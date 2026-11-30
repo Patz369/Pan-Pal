@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18n from '../i18n';
 import ProductListImport from '../components/ProductListImport';
+import ProductListGuide from '../components/ProductListGuide';
 import { fetchProducts } from '../services/productService';
 import { nextSort, sortProducts } from '../services/sortProducts';
 
@@ -95,7 +96,13 @@ function ProductList() {
       <ProductListImport onImported={retry} />
 
       {status === 'loading' && <p role="status">{t('products.loading')}</p>}
-      {status === 'empty' && <p role="status">{t('products.empty')}</p>}
+      {/* En ny användare börjar med tom lista: visa direkt var guiden finns */}
+      {status === 'empty' && (
+        <div className="products-empty">
+          <p role="status">{t('products.empty')}</p>
+          <ProductListGuide />
+        </div>
+      )}
       {status === 'error' && (
         <>
           <p className="error-message" role="alert">{t('products.loadError', { message: error })}</p>
