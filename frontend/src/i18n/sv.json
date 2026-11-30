@@ -124,8 +124,17 @@
       "text": "Plats för guider och tutorials, t.ex. hur avtalslistan fungerar."
     },
     "foodData": {
-      "title": "Matdata",
-      "text": "Plats för data från ett matrelaterat API, t.ex. säsongens råvaror."
+      "title": "Matfakta och skämt",
+      "loading": "Hämtar innehåll …",
+      "error": "Kunde inte hämta nytt innehåll.",
+      "facts": {
+        "label": "Visste du att?",
+        "roll": "Slumpa ny matfakta"
+      },
+      "jokes": {
+        "label": "Food Puns",
+        "roll": "Slumpa ett nytt skämt"
+      }
     },
     "about": {
       "title": "Om",

@@ -38,6 +38,7 @@
 | `AI_INPUT_TOO_LARGE` | 422 | ai-service | Meddelandena, inklusive eventuell avtalslista, överstiger AI-tjänstens gräns för underlaget |
 | `INVALID_PRODUCT_DATA` | 502 | meal-planning-service | Avtalslistan innehåller ogiltig data |
 | `PRODUCT_SERVICE_ERROR` | 502 | meal-planning-service, ai-service | product-service svarade med fel |
+| `FOOD_CONTENT_UNAVAILABLE` | 502 eller 503 | ai-service | Spoonacular gav ett fel eller ett ogiltigt svar, eller nyckeln saknas |
 | `PRODUCT_SERVICE_UNAVAILABLE` | 503 | meal-planning-service | product-service gick inte att nå |
 | `PRODUCT_SERVICE_TIMEOUT` | 504 | meal-planning-service | product-service svarade inte i tid |
 | `INTERNAL_ERROR` | 500 | alla | Oväntat fel |
