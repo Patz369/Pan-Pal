@@ -37,9 +37,9 @@ public class ProductControllerTest {
     @DisplayName("GET /api/products returns 200 with the list of products")
     void getAll_return200WithProducts() throws Exception {
         ProductResource resource = legacyProduct();
-        when(productService.findAll()).thenReturn(List.of(resource));
+        when(productService.findAll("alice")).thenReturn(List.of(resource));
 
-        mockMvc.perform(get("/api/products").with(jwt()))
+        mockMvc.perform(get("/api/products").with(jwt().jwt(token -> token.subject("alice"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].articleName").value("Nötfärs 10 %, kyld"))
@@ -53,9 +53,9 @@ public class ProductControllerTest {
     @Test
     @DisplayName("GET /api/products returns 200 with an empty list when there are no products")
     void getAll_noProducts_returnsEmptyList() throws Exception {
-        when(productService.findAll()).thenReturn(List.of());
+        when(productService.findAll("alice")).thenReturn(List.of());
 
-        mockMvc.perform(get("/api/products").with(jwt()))
+        mockMvc.perform(get("/api/products").with(jwt().jwt(token -> token.subject("alice"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(0));
     }
@@ -64,9 +64,9 @@ public class ProductControllerTest {
     @DisplayName("GET /api/products?search=... returns matching products")
     void getAll_withSearch_returnsMatches() throws Exception {
         ProductResource resource = legacyProduct();
-        when(productService.search("nöt")).thenReturn(List.of(resource));
+        when(productService.search("alice", "nöt")).thenReturn(List.of(resource));
 
-        mockMvc.perform(get("/api/products").param("search", "nöt").with(jwt()))
+        mockMvc.perform(get("/api/products").param("search", "nöt").with(jwt().jwt(token -> token.subject("alice"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].articleName").value("Nötfärs 10 %, kyld"))
@@ -76,9 +76,9 @@ public class ProductControllerTest {
     @Test
     @DisplayName("GET /api/products?search=... returns an empty list when nothing matches")
     void getAll_withSearchNoMatches_returnsEmptyList() throws Exception {
-        when(productService.search("xyz")).thenReturn(List.of());
+        when(productService.search("alice", "xyz")).thenReturn(List.of());
 
-        mockMvc.perform(get("/api/products").param("search", "xyz").with(jwt()))
+        mockMvc.perform(get("/api/products").param("search", "xyz").with(jwt().jwt(token -> token.subject("alice"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(0));
     }
@@ -87,9 +87,9 @@ public class ProductControllerTest {
     @DisplayName("GET /api/products with blank search returns all products")
     void getAll_blankSearch_returnsAll() throws Exception {
         ProductResource resource = legacyProduct();
-        when(productService.search("")).thenReturn(List.of(resource));
+        when(productService.search("alice", "")).thenReturn(List.of(resource));
 
-        mockMvc.perform(get("/api/products").param("search", "").with(jwt()))
+        mockMvc.perform(get("/api/products").param("search", "").with(jwt().jwt(token -> token.subject("alice"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1));
     }
@@ -98,9 +98,9 @@ public class ProductControllerTest {
     @DisplayName("GET /api/products?search=AVT-0001 returns the exact product")
     void getAll_withExactArticleNumber_returnsMatch() throws Exception {
         ProductResource resource = legacyProduct();
-        when(productService.search("AVT-0001")).thenReturn(List.of(resource));
+        when(productService.search("alice", "AVT-0001")).thenReturn(List.of(resource));
 
-        mockMvc.perform(get("/api/products").param("search", "AVT-0001").with(jwt()))
+        mockMvc.perform(get("/api/products").param("search", "AVT-0001").with(jwt().jwt(token -> token.subject("alice"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].articleNumber").value("AVT-0001"));
@@ -109,9 +109,9 @@ public class ProductControllerTest {
     @Test
     @DisplayName("GET /api/products?search=0001 returns an empty list for a partial article number")
     void getAll_withPartialArticleNumber_returnsEmptyList() throws Exception {
-        when(productService.search("0001")).thenReturn(List.of());
+        when(productService.search("alice", "0001")).thenReturn(List.of());
 
-        mockMvc.perform(get("/api/products").param("search", "0001").with(jwt()))
+        mockMvc.perform(get("/api/products").param("search", "0001").with(jwt().jwt(token -> token.subject("alice"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(0));
     }
@@ -127,9 +127,9 @@ public class ProductControllerTest {
                         .findFirst().orElseThrow())
                 .map(ProductResource::from)
                 .toList();
-        when(productService.findAll()).thenReturn(resources);
+        when(productService.findAll("alice")).thenReturn(resources);
 
-        mockMvc.perform(get("/api/products").with(jwt()))
+        mockMvc.perform(get("/api/products").with(jwt().jwt(token -> token.subject("alice"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].nutritionEstimate.basis").value("per_100_g"))
                 .andExpect(jsonPath("$[0].nutritionEstimate.energyKcal").value(554))

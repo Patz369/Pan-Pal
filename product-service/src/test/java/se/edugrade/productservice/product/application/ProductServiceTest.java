@@ -35,9 +35,9 @@ public class ProductServiceTest {
                 "Nötfärs 10 %, kyld", "AVT-0001",
                 ProductCategory.NOTKOTT, UnitType.KILOGRAM,
                 new BigDecimal("10"), new BigDecimal("1040.00"));
-        when(productRepository.findAll()).thenReturn(List.of(product));
+        when(productRepository.findAllByOwnerSubject("alice")).thenReturn(List.of(product));
 
-        List<ProductResource> result = productService.findAll();
+        List<ProductResource> result = productService.findAll("alice");
 
         assertThat(result).hasSize(1);
         ProductResource resource = result.get(0);
@@ -51,19 +51,19 @@ public class ProductServiceTest {
     @Test
     @DisplayName("findAll returns an empty list when there are no products")
     void findAll_noProduct_returnEmptyList() {
-        when(productRepository.findAll()).thenReturn(List.of());
+        when(productRepository.findAllByOwnerSubject("alice")).thenReturn(List.of());
 
-        assertThat(productService.findAll()).isEmpty();
+        assertThat(productService.findAll("alice")).isEmpty();
     }
 
     @Test
     @DisplayName("search returns a product on an exact article number")
     void search_exactArticleNumber_returnsMatch() {
         Product product = createProduct("Nötfärs 10 %, kyld", "AVT-0001");
-        when(productRepository.findByArticleNumberIgnoreCase("AVT-0001"))
+        when(productRepository.findByOwnerSubjectAndArticleNumberIgnoreCase("alice", "AVT-0001"))
                 .thenReturn(Optional.of(product));
 
-        List<ProductResource> result = productService.search(" AVT-0001 ");
+        List<ProductResource> result = productService.search("alice", " AVT-0001 ");
 
         assertThat(result).hasSize(1);
         assertThat(result.get(0).articleNumber()).isEqualTo("AVT-0001");
@@ -73,11 +73,11 @@ public class ProductServiceTest {
     @DisplayName("search returns products when the name contains the term")
     void search_nameContains_returnsMatches() {
         Product product = createProduct("Nötfärs 10 %, kyld", "AVT-0001");
-        when(productRepository.findByArticleNumberIgnoreCase("nöt")).thenReturn(Optional.empty());
-        when(productRepository.findByArticleNameContainingIgnoreCase("nöt"))
+        when(productRepository.findByOwnerSubjectAndArticleNumberIgnoreCase("alice", "nöt")).thenReturn(Optional.empty());
+        when(productRepository.findByOwnerSubjectAndArticleNameContainingIgnoreCase("alice", "nöt"))
                 .thenReturn(List.of(product));
 
-        List<ProductResource> result = productService.search(" nöt ");
+        List<ProductResource> result = productService.search("alice", " nöt ");
 
         assertThat(result).hasSize(1);
         assertThat(result.get(0).articleName()).isEqualTo("Nötfärs 10 %, kyld");
@@ -86,19 +86,19 @@ public class ProductServiceTest {
     @Test
     @DisplayName("search does not match a partial article number")
     void search_partialArticleNumber_returnsEmptyList() {
-        when(productRepository.findByArticleNumberIgnoreCase("0001")).thenReturn(Optional.empty());
-        when(productRepository.findByArticleNameContainingIgnoreCase("0001")).thenReturn(List.of());
+        when(productRepository.findByOwnerSubjectAndArticleNumberIgnoreCase("alice", "0001")).thenReturn(Optional.empty());
+        when(productRepository.findByOwnerSubjectAndArticleNameContainingIgnoreCase("alice", "0001")).thenReturn(List.of());
 
-        assertThat(productService.search("0001")).isEmpty();
+        assertThat(productService.search("alice", "0001")).isEmpty();
     }
 
     @Test
     @DisplayName("search with a blank term returns all products")
     void search_blank_returnsAllProducts() {
         Product product = createProduct("Nötfärs 10 %, kyld", "AVT-0001");
-        when(productRepository.findAll()).thenReturn(List.of(product));
+        when(productRepository.findAllByOwnerSubject("alice")).thenReturn(List.of(product));
 
-        List<ProductResource> result = productService.search("   ");
+        List<ProductResource> result = productService.search("alice", "   ");
 
         assertThat(result).hasSize(1);
         assertThat(result.get(0).articleNumber()).isEqualTo("AVT-0001");
@@ -107,10 +107,10 @@ public class ProductServiceTest {
     @Test
     @DisplayName("search returns an empty list when nothing matches")
     void search_noMatches_returnsEmptyList() {
-        when(productRepository.findByArticleNumberIgnoreCase("xyz")).thenReturn(Optional.empty());
-        when(productRepository.findByArticleNameContainingIgnoreCase("xyz")).thenReturn(List.of());
+        when(productRepository.findByOwnerSubjectAndArticleNumberIgnoreCase("alice", "xyz")).thenReturn(Optional.empty());
+        when(productRepository.findByOwnerSubjectAndArticleNameContainingIgnoreCase("alice", "xyz")).thenReturn(List.of());
 
-        assertThat(productService.search("xyz")).isEmpty();
+        assertThat(productService.search("alice", "xyz")).isEmpty();
     }
 
     private Product createProduct(String articleName, String articleNumber) {

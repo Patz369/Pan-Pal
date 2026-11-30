@@ -14,22 +14,22 @@ public class ProductService {
 
     private final ProductRepository productRepository;
 
-    public List<ProductResource> findAll() {
-        return productRepository.findAll()
+    public List<ProductResource> findAll(String ownerSubject) {
+        return productRepository.findAllByOwnerSubject(ownerSubject)
                 .stream()
                 .map(ProductResource::from)
                 .toList();
     }
 
-    public List<ProductResource> search(String search) {
+    public List<ProductResource> search(String ownerSubject, String search) {
         if (search == null || search.isBlank()) {
-            return findAll();
+            return findAll(ownerSubject);
         }
 
         String term = search.trim();
-        List<Product> matches = productRepository.findByArticleNumberIgnoreCase(term)
+        List<Product> matches = productRepository.findByOwnerSubjectAndArticleNumberIgnoreCase(ownerSubject, term)
                 .map(product -> List.of(product))
-                .orElseGet(() -> productRepository.findByArticleNameContainingIgnoreCase(term));
+                .orElseGet(() -> productRepository.findByOwnerSubjectAndArticleNameContainingIgnoreCase(ownerSubject, term));
 
         return matches.stream()
                 .map(ProductResource::from)

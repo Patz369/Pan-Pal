@@ -1,20 +1,22 @@
 package se.edugrade.productservice.product.persistence;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import se.edugrade.productservice.product.domain.Product;
-import se.edugrade.productservice.product.domain.ProductCategory;
 
 import java.util.List;
 import java.util.Optional;
 
 public interface ProductRepository extends JpaRepository<Product, Long> {
 
-    Optional<Product> findByArticleNumber(String articleNumber);
+    List<Product> findAllByOwnerSubject(String ownerSubject);
 
-    List<Product> findByArticleNumberIn(List<String> articleNumbers);
+    Optional<Product> findByOwnerSubjectAndArticleNumberIgnoreCase(String ownerSubject, String articleNumber);
 
-    List<Product> findByProductCategory(ProductCategory category);
+    List<Product> findByOwnerSubjectAndArticleNameContainingIgnoreCase(String ownerSubject, String articleName);
 
-    Optional<Product> findByArticleNumberIgnoreCase(String articleNumber);
-
-    List<Product> findByArticleNameContainingIgnoreCase(String articleName);
+    @Modifying
+    @Query("delete from Product p where p.ownerSubject = :ownerSubject")
+    void deleteAllByOwnerSubjectInBatch(@Param("ownerSubject") String ownerSubject);
 }

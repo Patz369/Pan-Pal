@@ -70,6 +70,8 @@ Inloggning i admin-gränssnittet bekräftar att Keycloak och adminkontot fungera
 
 Keycloak-data sparas i volymen `keycloak-data`. Uppstartsimporten hoppar över ett realm som redan finns. Att ändra JSON-filen och starta om skriver alltså inte över befintlig konfiguration.
 
+För att aktivera personliga avtalslistor i ett befintligt realm, öppna **Clients → meal-planner-frontend → Client scopes** och lägg till **basic** som **Default** om det saknas. Det lägger in användarens `sub` i access-tokenen. Användare behöver logga ut och in igen för att få en ny token.
+
 För att prova en uppdaterad import kan du, i admin-gränssnittet, radera **enbart utvecklingsrealmet `meal-planner`** och därefter köra:
 
 ```powershell
