@@ -228,6 +228,13 @@
     "emptyHint": "Hämta inspiration och tryck på ”Spara recept”, så hamnar receptet här.",
     "unexpected": "API:t returnerade ett oväntat svar.",
     "loading": "Letar bland dina recept",
+    "sortLabel": "Sortera",
+    "sort": {
+      "newest": "Nyast först",
+      "oldest": "Äldst först",
+      "name": "Namn A–Ö",
+      "costPerPortion": "Lägst kostnad per portion"
+    },
     "pagination": {
       "top": "Receptsidor ovanför listan",
       "bottom": "Receptsidor under listan",

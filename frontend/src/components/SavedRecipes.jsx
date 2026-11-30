@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import i18n from '../i18n';
 import { fetchSavedRecipes } from '../services/recipeService';
 import { useAllergenCatalog } from '../hooks/useAllergenCatalog';
+import { RECIPE_SORTS, sortRecipes } from '../services/sortRecipes';
 import SavedRecipeCard from './SavedRecipeCard';
 import RecipeSearchLoader from './RecipeSearchLoader';
 import './SavedRecipes.css';
@@ -39,6 +40,7 @@ function SavedRecipes() {
   const [ingredientText, setIngredientText] = useState('');
   const [allOpen, setAllOpen] = useState(false);
   const [page, setPage] = useState(1);
+  const [sortBy, setSortBy] = useState('newest');
   const allergensByArticle = useAllergenCatalog(status === 'success');
 
   useEffect(() => {
@@ -101,11 +103,13 @@ function SavedRecipes() {
   const hasFilter = Boolean(nameQuery || ingredientTerms.length);
   const showResults = hasFilter || allOpen;
   const showEmpty = status === 'empty' || (status === 'success' && visibleRecipes.length === 0);
-  const pageCount = Math.ceil(visibleRecipes.length / RECIPES_PER_PAGE);
+  // Sortera efter filtreringen och före sidindelningen, så att ordningen gäller över alla sidor
+  const sortedRecipes = sortRecipes(visibleRecipes, sortBy);
+  const pageCount = Math.ceil(sortedRecipes.length / RECIPES_PER_PAGE);
   // Om sista receptet på sista sidan tas bort ska vi inte stå kvar på en tom sida
   const currentPage = Math.min(page, Math.max(pageCount, 1));
   const firstResult = (currentPage - 1) * RECIPES_PER_PAGE;
-  const pageRecipes = visibleRecipes.slice(firstResult, firstResult + RECIPES_PER_PAGE);
+  const pageRecipes = sortedRecipes.slice(firstResult, firstResult + RECIPES_PER_PAGE);
 
   return (
     <section className="saved-recipes" aria-labelledby="saved-recipes-heading">
@@ -157,6 +161,22 @@ function SavedRecipes() {
           >
             {allOpen && !hasFilter ? t('saved.hide') : t('saved.showAll', { count: recipes.length })}
           </button>
+          {showResults && visibleRecipes.length > 1 && (
+            <label className="saved-recipes-sort">
+              {t('saved.sortLabel')}
+              <select
+                value={sortBy}
+                onChange={(event) => {
+                  setSortBy(event.target.value);
+                  setPage(1);
+                }}
+              >
+                {RECIPE_SORTS.map((key) => (
+                  <option key={key} value={key}>{t(`saved.sort.${key}`)}</option>
+                ))}
+              </select>
+            </label>
+          )}
         </div>
       )}
 
