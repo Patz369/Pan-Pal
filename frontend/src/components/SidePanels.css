@@ -197,6 +197,45 @@
   transform: rotate(225deg);
 }
 
+/* Butikslänkar som små knappar i samma stil som Logga ut. Radbryts när raden är full, så att de får plats i alla bredder. */
+.side-panel__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.side-panel__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--title-depth);
+  border-radius: 999px;
+  background: var(--green-button-bg);
+  color: var(--green-button-text);
+  font-size: 0.7rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.side-panel__link:hover {
+  filter: brightness(1.08);
+}
+
+.side-panel__link:focus-visible {
+  outline: 2px solid var(--title-color);
+  outline-offset: 2px;
+}
+
+.side-panel__link svg {
+  inline-size: 0.9em;
+  block-size: 0.9em;
+  flex-shrink: 0;
+}
+
 /* Samma gräns som sidokonsten: bara när ytan faktiskt är tom */
 @media (max-width: 1499px) {
   .side-panel {

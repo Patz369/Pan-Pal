@@ -116,8 +116,7 @@
   },
   "sidePanels": {
     "shortcuts": {
-      "title": "Snabblänkar",
-      "text": "Plats för genvägar, t.ex. till andra sidor eller verktyg."
+      "title": "Slut på råvaror?"
     },
     "guides": {
       "title": "Guider",
@@ -139,7 +138,8 @@
     "about": {
       "title": "Om",
       "text": "Plats för information om Pot Patrol och kontaktuppgifter."
-    }
+    },
+    "newTab": "öppnas i ny flik"
   },
   "products": {
     "heading": "Avtalslista",
