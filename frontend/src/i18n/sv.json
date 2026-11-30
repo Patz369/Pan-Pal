@@ -129,7 +129,10 @@
     },
     "about": {
       "title": "Om",
-      "text": "Plats för information om Pot Patrol och kontaktuppgifter."
+      "text": "Med Pot Patrol kan du få receptidéer, spara recept och planera veckans matsedel.",
+      "emailLabel": "E-post",
+      "exampleAddress": "Påhittad adress · Slevslingan 7, 000 00 Grytvik",
+      "examplePhone": "Exempelnummer · 000-00 00 00"
     }
   },
   "products": {

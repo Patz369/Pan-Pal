@@ -91,6 +91,22 @@
   color: var(--text);
 }
 
+.side-panel__contact {
+  margin-top: 0.6rem;
+  padding-bottom: 0.7rem;
+  font-size: 0.8rem;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.side-panel__contact p {
+  margin: 0.2rem 0 0;
+}
+
+.side-panel__contact a {
+  color: var(--title-color);
+}
+
 /* Samma gräns som sidokonsten: bara när ytan faktiskt är tom */
 @media (max-width: 1499px) {
   .side-panel {

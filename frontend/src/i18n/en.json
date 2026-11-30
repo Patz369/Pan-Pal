@@ -129,7 +129,10 @@
     },
     "about": {
       "title": "About",
-      "text": "Space for information about Pot Patrol and contact details."
+      "text": "Use Pot Patrol to find recipe ideas, save recipes, and plan your weekly menu.",
+      "emailLabel": "Email",
+      "exampleAddress": "Fictional address · 7 Ladle Lane, 000 00 Potwick",
+      "examplePhone": "Example phone · 000-00 00 00"
     }
   },
   "products": {
