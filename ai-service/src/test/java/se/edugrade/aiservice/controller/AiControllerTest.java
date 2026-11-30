@@ -14,6 +14,7 @@ import se.edugrade.aiservice.client.ProductServiceClient;
 import se.edugrade.aiservice.client.ProductServiceException;
 import se.edugrade.aiservice.dto.ProductDto;
 import se.edugrade.aiservice.dto.ChatResponse;
+import se.edugrade.aiservice.dto.HomeRecipeDto;
 import se.edugrade.aiservice.service.AiService;
 import se.edugrade.aiservice.service.ProductFilter;
 
@@ -57,6 +58,51 @@ class AiControllerTest {
                 .andExpect(jsonPath("$.code").value("PRODUCT_LIST_REQUIRED"))
                 .andExpect(jsonPath("$.detail").value("Ladda upp en avtalslista i Produktlista först."));
         verifyNoInteractions(aiService);
+    }
+
+    @Test
+    void chatWithStudentModeOffStillRequiresCatalog() throws Exception {
+        when(productServiceClient.fetchProducts()).thenReturn(List.of());
+        mockMvc.perform(post("/api/ai/chat").with(jwt()).contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"message":"Gör en gryta","studentMode":false}
+                                """))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("PRODUCT_LIST_REQUIRED"));
+        verifyNoInteractions(aiService);
+    }
+
+    @Test
+    void studentRequestsSkipCatalogForBothEndpoints() throws Exception {
+        String body = """
+                {"message":"Jag har pasta, tomater och ägg","studentMode":true,"portions":2,"language":"sv"}
+                """;
+        when(aiService.chat(argThat(request -> request.isStudentMode() && request.getPortions() == 2
+                && "sv".equals(request.getLanguage()) && request.getContext() == null)))
+                .thenReturn(new ChatResponse("{\"name\":\"Tomatpasta\"}", "test"));
+        when(aiService.generateHomeRecipe(argThat(request -> request.isStudentMode() && request.getPortions() == 2)))
+                .thenReturn(new HomeRecipeDto("Tomatpasta", 2, "Koka pastan.", List.of(
+                        new HomeRecipeDto.Ingredient("Pasta", BigDecimal.valueOf(200), "g", HomeRecipeDto.Source.AT_HOME))));
+
+        mockMvc.perform(post("/api/ai/chat").with(jwt()).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.response").value("{\"name\":\"Tomatpasta\"}"));
+        mockMvc.perform(post("/api/ai/recipes").with(jwt()).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ingredients[0].name").value("Pasta"))
+                .andExpect(jsonPath("$.ingredients[0].articleNumber").doesNotExist());
+        verifyNoInteractions(productServiceClient);
+    }
+
+    @Test
+    void studentRequestRejectsInvalidPortionsAndLanguageBeforeGeneration() throws Exception {
+        mockMvc.perform(post("/api/ai/chat").with(jwt()).contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"message":"Jag har pasta","studentMode":true,"portions":0,"language":"fr"}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
+        verifyNoInteractions(aiService, productServiceClient);
     }
 
     @Test

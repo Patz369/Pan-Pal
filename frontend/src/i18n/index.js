@@ -49,8 +49,8 @@ i18n.on('languageChanged', (language) => {
 });
 
 // Talformat för valt språk, t.ex. 0,5 på svenska och 0.5 på engelska
-export function numberLocale() {
-  return i18n.language === 'en' ? 'en-GB' : 'sv-SE';
+export function numberLocale(language = i18n.language) {
+  return language === 'en' ? 'en-GB' : 'sv-SE';
 }
 
 // Översätter ett fel från backend via dess code. Saknas koden i språkfilen visas backendens egen text.

@@ -173,6 +173,10 @@
   "prompt": {
     "tryDifferent": "Suggest a different recipe than: {{name}}",
     "label": "What do you want to cook?",
+    "studentMode": "Student Mode",
+    "studentHelpLabel": "About Student Mode",
+    "studentHelp": "Tell us what ingredients you have at home and we’ll suggest a recipe. No product list needed.",
+    "studentPlaceholder": "Enter what you have at home, for example pasta, tomatoes and eggs.",
     "legend": "Dietary preferences and servings",
     "portions": "Servings",
     "submit": "Get inspiration",
@@ -193,7 +197,11 @@
     "allergenLabel": "Allergen information for the recipe",
     "ingredientAllergenLabel": "Allergen information for {{name}}",
     "ingredients": "Ingredients",
-    "steps": "Method"
+    "steps": "Method",
+    "source": {
+      "REQUIRED_EXTRA": "Required extra",
+      "OPTIONAL_EXTRA": "Optional extra"
+    }
   },
   "save": {
     "regenerate": "Search again",
@@ -230,6 +238,7 @@
   },
   "card": {
     "download": "Download",
+    "downloadPdf": "Download PDF",
     "downloadError": "Could not download the recipe as a PDF. Please try again.",
     "downloadFilename": "recipe",
     "edit": "Edit",

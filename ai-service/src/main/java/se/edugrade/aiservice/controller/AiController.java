@@ -11,7 +11,6 @@ import se.edugrade.aiservice.client.ProductServiceClient;
 import se.edugrade.aiservice.dto.ChatRequest;
 import se.edugrade.aiservice.dto.ChatResponse;
 import se.edugrade.aiservice.dto.ProductDto;
-import se.edugrade.aiservice.dto.RecipeDto;
 import se.edugrade.aiservice.service.AiService;
 import se.edugrade.aiservice.service.ProductFilter;
 
@@ -37,7 +36,9 @@ public class AiController {
 
     @PostMapping("/chat")
     public ResponseEntity<ChatResponse> chat(@Valid @RequestBody ChatRequest request) {
-        request.setContext(withProductList(request.getContext(), request.getPreferences()));
+        if (!request.isStudentMode()) {
+            request.setContext(withProductList(request.getContext(), request.getPreferences()));
+        }
         long start = System.nanoTime();
         ChatResponse response = aiService.chat(request);
         log.info("AI-svar efter {} ms", (System.nanoTime() - start) / 1_000_000);
@@ -45,14 +46,16 @@ public class AiController {
     }
 
     @PostMapping("/recipes")
-    public ResponseEntity<RecipeDto> recipes(@Valid @RequestBody ChatRequest request) {
+    public ResponseEntity<?> recipes(@Valid @RequestBody ChatRequest request) {
         if (request.getMessage() == null || request.getMessage().isBlank()) {
             return ResponseEntity.badRequest().build();
         }
+        if (!request.isStudentMode()) {
+            request.setContext(withProductList(request.getContext(), request.getPreferences()));
+        }
 
-        request.setContext(withProductList(request.getContext(), request.getPreferences()));
         long start = System.nanoTime();
-        RecipeDto recipe = aiService.generateRecipe(request);
+        var recipe = request.isStudentMode() ? aiService.generateHomeRecipe(request) : aiService.generateRecipe(request);
         log.info("AI-recept efter {} ms", (System.nanoTime() - start) / 1_000_000);
         return ResponseEntity.ok(recipe);
     }

@@ -3,6 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { sendPrompt } from '../services/aiService';
 import { buildPrompt, DIET_PREFERENCES } from '../services/buildPrompt';
 import AiReply from './AiReply';
+import AllergenIcon from './AllergenIcon';
+import RecipeTooltip from './RecipeTooltip';
+import studentHelpStill from './student-help-still.webp';
 import './PromptInput.css';
 
 const MIN_PORTIONS = 1;
@@ -11,6 +14,7 @@ const MAX_PORTIONS = 1000;
 function PromptInput({ inspirationVisit }) {
   const { t, i18n } = useTranslation();
   const [wish, setWish] = useState('');
+  const [studentMode, setStudentMode] = useState(false);
   const [preferences, setPreferences] = useState([]);
   const [portions, setPortions] = useState(4);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -31,7 +35,7 @@ function PromptInput({ inspirationVisit }) {
   }
 
   // dietPreferences följer med till ai-service, som tar bort produkter som inte passar ur avtalslistan
-  async function generateRecipe(prompt, dietPreferences, previousRecipeName) {
+  async function generateRecipe(prompt, dietPreferences, studentOptions, previousRecipeName) {
     if (isGenerating) return;
 
     setIsGenerating(true);
@@ -41,10 +45,12 @@ function PromptInput({ inspirationVisit }) {
       const message = previousRecipeName
         ? `${prompt}\n${t('prompt.tryDifferent', { name: previousRecipeName.slice(0, 45) })}`
         : prompt;
-      const data = await sendPrompt(message, dietPreferences);
-      setReply((current) => ({ text: data.response, prompt, preferences: dietPreferences, id: (current?.id ?? 0) + 1 }));
+      const data = await sendPrompt(message, dietPreferences, studentOptions);
+      setReply((current) => ({
+        text: data.response, prompt, preferences: dietPreferences, studentOptions, id: (current?.id ?? 0) + 1,
+      }));
     } catch (error) {
-      const showDetail = error.code === 'PRODUCT_LIST_REQUIRED' || error.code === 'AI_INPUT_TOO_LARGE';
+      const showDetail = ['PRODUCT_LIST_REQUIRED', 'AI_INPUT_TOO_LARGE', 'AI_INVALID_RECIPE'].includes(error.code);
       setErrorMessage(showDetail ? error.message : t('prompt.aiError', { message: error.message }));
     } finally {
       setIsGenerating(false);
@@ -53,20 +59,29 @@ function PromptInput({ inspirationVisit }) {
 
   function handleSubmit(event) {
     event.preventDefault();
-    if (wish.trim()) generateRecipe(buildPrompt({ wish, preferences, portions, language: i18n.language }), preferences);
+    if (!wish.trim()) return;
+    const language = i18n.language;
+    if (studentMode) {
+      generateRecipe(wish.trim(), preferences, { portions, language });
+    } else {
+      generateRecipe(buildPrompt({ wish, preferences, portions, language }), preferences);
+    }
   }
 
   return (
     <>
       <form className="prompt-form" onSubmit={handleSubmit}>
-        <label htmlFor="prompt">{t('prompt.label')}</label>
-        <textarea
-          id="prompt"
-          value={wish}
-          onChange={(event) => setWish(event.target.value)}
-          rows={3}
-          maxLength={3800}
-        />
+        <div className="prompt-wish">
+          <label htmlFor="prompt">{t('prompt.label')}</label>
+          <textarea
+            id="prompt"
+            value={wish}
+            onChange={(event) => setWish(event.target.value)}
+            placeholder={studentMode ? t('prompt.studentPlaceholder') : undefined}
+            rows={3}
+            maxLength={3800}
+          />
+        </div>
 
         <fieldset className="diet-preferences">
           <legend>{t('prompt.legend')}</legend>
@@ -82,6 +97,20 @@ function PromptInput({ inspirationVisit }) {
                 {t(`prompt.diet.${preference}`)}
               </label>
             ))}
+            <div className="student-mode">
+              <label>
+                <input type="checkbox" checked={studentMode} onChange={(event) => setStudentMode(event.target.checked)} />
+                {t('prompt.studentMode')}
+              </label>
+              <RecipeTooltip className="student-help-button" label={t('prompt.studentHelpLabel')} describe allowAbove content={(
+                <>
+                  <span>{t('prompt.studentHelp')}</span>
+                  <img className="student-help-image" src={studentHelpStill} width="220" height="176" alt="" />
+                </>
+              )}>
+                <AllergenIcon icon="unknown" />
+              </RecipeTooltip>
+            </div>
           </div>
           <div className="portions-field">
             <label htmlFor="portions">{t('prompt.portions')}</label>
@@ -116,8 +145,10 @@ function PromptInput({ inspirationVisit }) {
           <AiReply
             key={reply.id}
             text={reply.text}
+            studentMode={Boolean(reply.studentOptions)}
+            recipeLanguage={reply.studentOptions?.language}
             inspirationVisit={inspirationVisit}
-            onRegenerate={(recipeName) => generateRecipe(reply.prompt, reply.preferences, recipeName)}
+            onRegenerate={(recipeName) => generateRecipe(reply.prompt, reply.preferences, reply.studentOptions, recipeName)}
           />
         </div>
       )}

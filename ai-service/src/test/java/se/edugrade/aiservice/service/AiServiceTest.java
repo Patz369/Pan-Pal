@@ -3,6 +3,8 @@ package se.edugrade.aiservice.service;
 import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.Message;
@@ -34,6 +36,61 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class AiServiceTest {
+
+    private static final String HOME_RECIPE = """
+            {
+              "name":"Tomatpasta med ägg",
+              "portions":2,
+              "instructions":"1. Koka pastan. 2. Stek tomaterna och äggen.",
+              "ingredients":[
+                {"name":"Pasta","amount":200,"unit":"g","source":"AT_HOME"},
+                {"name":"Olja","amount":1,"unit":"msk","source":"REQUIRED_EXTRA"},
+                {"name":"Basilika","amount":0.5,"unit":"dl","source":"OPTIONAL_EXTRA"}
+              ]
+            }
+            """;
+
+    @Test
+    void studentChatUsesHomePromptAndReturnsValidatedHomeRecipe() {
+        ChatModel chatModel = mock(ChatModel.class);
+        when(chatModel.getOptions()).thenReturn(ChatOptions.builder().build());
+        when(chatModel.call(any(Prompt.class)))
+                .thenReturn(new ChatResponse(List.of(new Generation(new AssistantMessage(HOME_RECIPE)))));
+        var parser = new RecipeContentParser(JsonMapper.builder().build());
+        RecipeValidator contractValidator = mock(RecipeValidator.class);
+        AiService service = new AiService(chatModel, parser, contractValidator);
+        ChatRequest request = new ChatRequest();
+        request.setStudentMode(true);
+        request.setPortions(2);
+        request.setLanguage("en");
+        request.setMessage("Jag har pasta, tomater och ägg");
+        request.setContext("AVT-0001;Avtalsvara;kg");
+        request.setPreferences(List.of("vegetarisk"));
+
+        var response = service.chat(request);
+        assertThat(parser.parseHomeRecipe(response.getResponse(), 2).ingredients()).hasSize(3);
+
+        ArgumentCaptor<Prompt> prompt = ArgumentCaptor.forClass(Prompt.class);
+        verify(chatModel).call(prompt.capture());
+        List<Message> messages = prompt.getValue().getInstructions();
+        assertThat(messages).hasSize(2);
+        assertThat(messages.getFirst().getText()).contains("Antal portioner: 2", "Svarsspråk: engelska",
+                "Kostpreferenser: vegetarisk", "REQUIRED_EXTRA", "OPTIONAL_EXTRA");
+        assertThat(messages.getLast().getText()).isEqualTo(request.getMessage());
+        verify(contractValidator, never()).validate(any());
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', textBlock = """
+            "portions":2 | "portions":3
+            "unit":"g" | "unit":"g","articleNumber":"AVT-9999"
+            "source":"AT_HOME" | "source":"REQUIRED_EXTRA"
+            """)
+    void homeRecipeValidationRejectsWrongPortionsArticleNumbersAndMissingHomeIngredients(String from, String to) {
+        var parser = new RecipeContentParser(JsonMapper.builder().build());
+        String recipe = HOME_RECIPE.replace(from, to);
+        assertThatThrownBy(() -> parser.parseHomeRecipe(recipe, 2)).isInstanceOf(RecipeValidationException.class);
+    }
 
     @Test
     void chatCanSelectTheLastProductBeyondThePreviousContextLimit() {

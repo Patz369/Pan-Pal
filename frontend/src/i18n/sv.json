@@ -173,6 +173,10 @@
   "prompt": {
     "tryDifferent": "Ge ett annat recept än: {{name}}",
     "label": "Vad vill du laga?",
+    "studentMode": "Studentläge",
+    "studentHelpLabel": "Om Studentläge",
+    "studentHelp": "Skriv vad du har hemma så föreslår vi ett recept. Du behöver ingen avtalslista.",
+    "studentPlaceholder": "Skriv vad du har hemma, till exempel pasta, tomater och ägg.",
     "legend": "Kostpreferenser och portioner",
     "portions": "Antal portioner",
     "submit": "Hämta inspiration",
@@ -193,7 +197,11 @@
     "allergenLabel": "Allergenuppgifter för receptet",
     "ingredientAllergenLabel": "Allergenuppgifter för {{name}}",
     "ingredients": "Ingredienser",
-    "steps": "Gör så här"
+    "steps": "Gör så här",
+    "source": {
+      "REQUIRED_EXTRA": "Behövs utöver det du har",
+      "OPTIONAL_EXTRA": "Valfritt tillägg"
+    }
   },
   "save": {
     "regenerate": "Sök igen",
@@ -230,6 +238,7 @@
   },
   "card": {
     "download": "Ladda ner",
+    "downloadPdf": "Ladda ner PDF",
     "downloadError": "Kunde inte ladda ner receptet som PDF. Försök igen.",
     "downloadFilename": "recept",
     "edit": "Redigera",

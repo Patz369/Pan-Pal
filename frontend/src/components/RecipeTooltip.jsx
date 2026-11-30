@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from 'react';
 import './AllergenSymbols.css';
 
-export default function RecipeTooltip({ className, label, content, describe = false, children }) {
+export default function RecipeTooltip({ className, label, content, describe = false, allowAbove = false, children }) {
   const id = useId();
   const tooltip = useRef(null);
   const [pinned, setPinned] = useState(false);
@@ -10,9 +10,14 @@ export default function RecipeTooltip({ className, label, content, describe = fa
   function positionTooltip() {
     const tip = tooltip.current;
     tip.style.removeProperty('--tip-shift');
+    tip.removeAttribute('data-opens-up');
     const bounds = tip.getBoundingClientRect();
     const shift = Math.max(8 - bounds.left, 0) - Math.max(bounds.right + 8 - document.documentElement.clientWidth, 0);
     tip.style.setProperty('--tip-shift', `${shift}px`);
+    if (allowAbove && bounds.bottom > document.documentElement.clientHeight - 8
+        && tip.parentElement.getBoundingClientRect().top >= bounds.height + 8) {
+      tip.dataset.opensUp = 'true';
+    }
   }
 
   function show() {

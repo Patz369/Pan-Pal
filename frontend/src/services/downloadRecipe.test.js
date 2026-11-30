@@ -61,3 +61,41 @@ it.each([
     await i18n.changeLanguage('sv');
   }
 });
+
+it('downloads a student recipe under its title and keeps the language of the recipe', async () => {
+  const link = { click: vi.fn(), remove: vi.fn() };
+  const createUrl = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:student-recipe');
+  vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+  vi.stubGlobal('document', { documentElement: {}, createElement: () => link, body: { append: vi.fn() } });
+  vi.useFakeTimers();
+
+  try {
+    await i18n.changeLanguage('en');
+    await downloadRecipe({
+      name: 'Tomatpasta / stekt ägg',
+      portions: 2,
+      ingredients: [
+        { name: 'Pasta', amount: 200, unit: 'g', source: 'AT_HOME' },
+        { name: 'Olja', amount: 0.5, unit: 'msk', source: 'REQUIRED_EXTRA' },
+        { name: 'Basilika', amount: 1, unit: 'tsk', source: 'OPTIONAL_EXTRA' },
+      ],
+      instructions: '1. Koka pastan. 2. Vänd ner tomaterna.',
+    }, { studentMode: true, language: 'sv' });
+
+    expect(link.download).toBe('Tomatpasta - stekt ägg.pdf');
+    expect(link.click).toHaveBeenCalledOnce();
+    const [file] = createUrl.mock.calls[0];
+    const content = Buffer.from(await file.arrayBuffer()).toString('latin1');
+    expect(content).toContain('(2 portioner)');
+    expect(content).toContain('(200 g  Pasta)');
+    expect(content).toContain('0,5 msk  Olja \\(Behövs utöver det du har\\)');
+    expect(content).toContain('1 tsk  Basilika \\(Valfritt tillägg\\)');
+    expect(content).toContain('(Vänd ner tomaterna.)');
+    vi.runAllTimers();
+  } finally {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    await i18n.changeLanguage('sv');
+  }
+});

@@ -1,3 +1,85 @@
+.prompt-wish {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.prompt-form .diet-options {
+  column-gap: 0.5rem;
+}
+
+.student-mode {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.student-mode > label { white-space: nowrap; }
+
+.prompt-form .student-help-button {
+  display: grid;
+  place-items: center;
+  inline-size: 1.35rem;
+  block-size: 1.35rem;
+  padding: 0;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: var(--code-bg);
+  color: var(--text-h);
+  box-shadow: none;
+}
+
+.prompt-form .student-help-button:hover:not(:disabled) {
+  transform: none;
+}
+
+.student-help-button svg {
+  display: block;
+  translate: 0 0.5px;
+}
+
+.student-mode .recipe-tooltip-content {
+  z-index: 3;
+  inline-size: 400px;
+  max-inline-size: calc(100vw - 2rem);
+  box-sizing: border-box;
+  padding: 0.6rem;
+  text-align: start;
+  font-size: 0.85rem;
+}
+
+.student-mode .recipe-tooltip-content[data-opens-up] {
+  inset-block-start: auto;
+  inset-block-end: 100%;
+}
+
+.student-mode .recipe-tooltip-content[data-opens-up]::before {
+  inset-block-start: auto;
+  inset-block-end: -0.23rem;
+  transform: rotate(225deg);
+}
+
+.student-help-image {
+  display: block;
+  width: min(100%, 306.25px);
+  height: auto;
+  margin: 0.5rem auto 0;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-motion='on'] .student-mode .recipe-tooltip[data-pinned='true'] .student-help-image,
+  :root[data-motion='on'] .student-mode .recipe-tooltip[data-dismissed='false'] > button:focus-visible + .recipe-tooltip-content .student-help-image {
+    content: url('./student-help.gif');
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :root[data-motion='on'] .student-mode .recipe-tooltip[data-dismissed='false']:hover .student-help-image {
+    content: url('./student-help.gif');
+  }
+}
+
 .recipe-generation-status {
   display: flex;
   flex-direction: column;

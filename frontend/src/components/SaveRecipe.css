@@ -30,6 +30,17 @@
   gap: 0.25rem;
 }
 
+@media screen and (max-width: 480px) {
+  .student-recipe .recipe-card-header {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .student-recipe .recipe-card-actions {
+    grid-row: 1;
+    justify-self: end;
+  }
+}
+
 .recipe-icon-button.recipe-save-button {
   border-color: var(--title-color);
 }
