@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import ProductList from './pages/ProductList';
 import PotPlot from './pages/potPlot/PotPlot';
 import CalendarIcon from './pages/potPlot/CalendarIcon';
+import { InspirationIcon, ProductListIcon, SavedRecipesIcon } from './components/NavIcons';
 import PromptInput from './components/PromptInput';
 import SavedRecipes from './components/SavedRecipes';
 import LanguageToggle from './components/LanguageToggle';
@@ -13,10 +14,10 @@ import ThemeToggle from './components/ThemeToggle';
 import UserMenu from './components/UserMenu';
 
 const pages = [
-  { id: 'inspiration', labelKey: 'app.nav.inspiration' },
-  { id: 'sparade-recept', labelKey: 'app.nav.saved' },
+  { id: 'inspiration', labelKey: 'app.nav.inspiration', icon: InspirationIcon },
+  { id: 'sparade-recept', labelKey: 'app.nav.saved', icon: SavedRecipesIcon },
   { id: 'pot-plot', labelKey: 'app.nav.potPlot', icon: CalendarIcon },
-  { id: 'avtalslista', labelKey: 'app.nav.products' },
+  { id: 'avtalslista', labelKey: 'app.nav.products', icon: ProductListIcon },
 ];
 
 function currentPage() {
