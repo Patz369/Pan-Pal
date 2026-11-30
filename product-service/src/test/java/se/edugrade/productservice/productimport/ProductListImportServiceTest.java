@@ -41,10 +41,10 @@ class ProductListImportServiceTest {
         when(productImportService.importProducts(any(InputStream.class)))
                 .thenReturn(List.of(createNotfars(), createKyckling()));
 
-        var result = productListImportService.replaceProductList(createFile("innehåll"));
+        var result = productListImportService.replaceProductList("alice", createFile("innehåll"));
 
         assertThat(result.getImportedProducts()).isEqualTo(2);
-        verify(productRepository).deleteAllInBatch();
+        verify(productRepository).deleteAllByOwnerSubjectInBatch("alice");
         verify(productRepository).saveAll(anyList());
     }
 
@@ -54,10 +54,10 @@ class ProductListImportServiceTest {
         when(productImportService.importProducts(any(InputStream.class)))
                 .thenThrow(new CsvParsingException("rad 4 (AVT-0003): ogiltigt tal", null));
 
-        assertThatThrownBy(() -> productListImportService.replaceProductList(createFile("innehåll")))
+        assertThatThrownBy(() -> productListImportService.replaceProductList("alice", createFile("innehåll")))
                 .isInstanceOf(CsvParsingException.class);
 
-        verify(productRepository, never()).deleteAllInBatch();
+        verify(productRepository, never()).deleteAllByOwnerSubjectInBatch("alice");
         verify(productRepository, never()).saveAll(anyList());
     }
 
@@ -65,7 +65,7 @@ class ProductListImportServiceTest {
     void replaceProductList_invalidNutrition_keepsOldProducts() {
         var importService = new ProductListImportService(new ProductImportService(), productRepository);
 
-        assertThatThrownBy(() -> importService.replaceProductList(createFile(ProductImportServiceTest.csvWithNutrition("{"))))
+        assertThatThrownBy(() -> importService.replaceProductList("alice", createFile(ProductImportServiceTest.csvWithNutrition("{"))))
                 .isInstanceOf(CsvParsingException.class).hasMessageContaining("ogiltig JSON");
 
         verifyNoInteractions(productRepository);
@@ -80,7 +80,7 @@ class ProductListImportServiceTest {
                 avt-1;Lök;Färska grönsaker;kg;1;18
                 """);
 
-        assertThatThrownBy(() -> importService.replaceProductList(csv))
+        assertThatThrownBy(() -> importService.replaceProductList("alice", csv))
                 .isInstanceOf(CsvParsingException.class)
                 .hasMessageContaining("rad 3 (avt-1): dubbelt artikelnummer");
         verifyNoInteractions(productRepository);
@@ -89,7 +89,7 @@ class ProductListImportServiceTest {
     @Test
     @DisplayName("En tom fil stoppas innan något läses")
     void replaceProductList_emptyFile_throwsException() {
-        assertThatThrownBy(() -> productListImportService.replaceProductList(createFile("")))
+        assertThatThrownBy(() -> productListImportService.replaceProductList("alice", createFile("")))
                 .isInstanceOf(CsvParsingException.class)
                 .hasMessage("filen är tom");
 

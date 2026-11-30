@@ -32,9 +32,9 @@ class ProductImportControllerTest {
     @Test
     @DisplayName("POST /api/products/import returnerar antal importerade produkter")
     void importProductList_returns200WithCount() throws Exception {
-        when(productListImportService.replaceProductList(any())).thenReturn(new ImportResponse(395));
+        when(productListImportService.replaceProductList(eq("alice"), any())).thenReturn(new ImportResponse(395));
 
-        mockMvc.perform(multipart("/api/products/import").file(createFile()).with(jwt()))
+        mockMvc.perform(multipart("/api/products/import").file(createFile()).with(jwt().jwt(token -> token.subject("alice"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.importedProducts").value(395));
     }
@@ -42,10 +42,10 @@ class ProductImportControllerTest {
     @Test
     @DisplayName("POST /api/products/import med ogiltig fil returnerar 400")
     void importProductList_invalidFile_returns400() throws Exception {
-        when(productListImportService.replaceProductList(any()))
+        when(productListImportService.replaceProductList(eq("alice"), any()))
                 .thenThrow(new CsvParsingException("rad 4 (AVT-0003): ogiltigt tal", null));
 
-        mockMvc.perform(multipart("/api/products/import").file(createFile()).with(jwt()))
+        mockMvc.perform(multipart("/api/products/import").file(createFile()).with(jwt().jwt(token -> token.subject("alice"))))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("INVALID_PRODUCT_LIST"))
                 .andExpect(jsonPath("$.detail").value(

@@ -6,10 +6,13 @@ import org.hibernate.type.SqlTypes;
 import java.math.BigDecimal;
 
 @Entity
+@Table(indexes = @Index(name = "idx_product_owner", columnList = "owner_subject"))
 public class Product {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(name = "owner_subject")
+    private String ownerSubject;
     private String articleName;
     private String articleNumber;
     @Enumerated(EnumType.STRING)
@@ -49,6 +52,10 @@ public class Product {
 
     public Long getId() {
         return id;
+    }
+
+    public void assignToOwner(String ownerSubject) {
+        this.ownerSubject = ownerSubject;
     }
 
     public String getArticleName() {
