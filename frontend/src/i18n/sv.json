@@ -121,7 +121,7 @@
     },
     "guides": {
       "title": "Guider",
-      "text": "Plats för guider och tutorials, t.ex. hur avtalslistan fungerar."
+      "text": "Allt om din avtalslista: hur du laddar upp den och hur filen ska se ut."
     },
     "foodData": {
       "title": "Matfakta och skämt",
@@ -144,7 +144,7 @@
   "products": {
     "heading": "Avtalslista",
     "loading": "Hämtar produkterna…",
-    "empty": "Produktlistan är tom. Ladda upp en avtalslista för att börja.",
+    "empty": "Avtalslistan är tom. Ladda upp din avtalslista för att börja – guiden visar hur filen ska se ut.",
     "loadError": "Kunde inte hämta produkterna: {{message}}",
     "unexpectedFormat": "API:t returnerade ett svar i ett oväntat format.",
     "serverStatus": "Servern svarade med status {{status}}.",
@@ -278,6 +278,15 @@
   },
   "dialog": {
     "cancel": "Avbryt"
+  },
+  "guide": {
+    "open": "Läs guiden",
+    "title": "Guide: Din avtalslista",
+    "close": "Stäng",
+    "loading": "Hämtar guiden…",
+    "error": "Kunde inte hämta guiden. Stäng och försök igen.",
+    "template": "Ladda ner mall (CSV)",
+    "importHint": "Hur ska filen se ut?"
   },
   "editor": {
     "formLabel": "Redigera receptförslag",

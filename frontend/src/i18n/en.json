@@ -121,7 +121,7 @@
     },
     "guides": {
       "title": "Guides",
-      "text": "Space for guides and tutorials, e.g. how the product list works."
+      "text": "All about your product list: how to upload it and what the file should look like."
     },
     "foodData": {
       "title": "Food facts and jokes",
@@ -144,7 +144,7 @@
   "products": {
     "heading": "Product list",
     "loading": "Loading products…",
-    "empty": "The product list is empty. Upload a product list to get started.",
+    "empty": "The product list is empty. Upload your product list to get started – the guide shows what the file should look like.",
     "loadError": "Could not load the products: {{message}}",
     "unexpectedFormat": "The API returned a response in an unexpected format.",
     "serverStatus": "The server responded with status {{status}}.",
@@ -278,6 +278,15 @@
   },
   "dialog": {
     "cancel": "Cancel"
+  },
+  "guide": {
+    "open": "Read the guide",
+    "title": "Guide: Your product list",
+    "close": "Close",
+    "loading": "Loading the guide…",
+    "error": "Could not load the guide. Close it and try again.",
+    "template": "Download template (CSV)",
+    "importHint": "What should the file look like?"
   },
   "editor": {
     "formLabel": "Edit recipe",

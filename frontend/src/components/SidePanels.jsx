@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import FoodTidbits from './FoodTidbits';
+import ProductListGuide from './ProductListGuide';
 import './SidePanels.css';
 
 // Två kort på varje sida, mellan de gröna kilarna (SideArt).
@@ -27,6 +28,7 @@ function SidePanels() {
                 <>
                   <h2>{title}</h2>
                   <p className="side-panel__placeholder">{t(`sidePanels.${textKey}.text`)}</p>
+                  {textKey === 'guides' && <ProductListGuide />}
                 </>
               )}
             </div>
