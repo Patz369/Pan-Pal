@@ -12,6 +12,7 @@ import se.edugrade.aiservice.dto.RecipeDto;
 import se.edugrade.aiservice.dto.RecipeIngredientDto;
 import se.edugrade.aiservice.exception.GlobalExceptionHandler;
 import se.edugrade.aiservice.service.AiService;
+import se.edugrade.aiservice.service.ProductFilter;
 import se.edugrade.aiservice.service.RecipeValidationException;
 
 import java.math.BigDecimal;
@@ -33,7 +34,7 @@ class RecipeControllerTest {
 
     private final AiService aiService = mock(AiService.class);
     private final ProductServiceClient productServiceClient = mock(ProductServiceClient.class);
-    private final AiController controller = new AiController(aiService, productServiceClient);
+    private final AiController controller = new AiController(aiService, productServiceClient, new ProductFilter());
     private final GlobalExceptionHandler handler = new GlobalExceptionHandler();
 
     @Test

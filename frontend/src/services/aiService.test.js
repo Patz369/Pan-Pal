@@ -29,6 +29,17 @@ describe('sendPrompt', () => {
     );
   });
 
+  it('skickar med ikryssade kostpreferenser så att ai-service kan filtrera avtalslistan', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify({ response: 'ok' }), { status: 200 })
+    );
+
+    await sendPrompt('Lasagne', ['vegansk', 'glutenfri']);
+
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(body).toEqual({ message: 'Lasagne', preferences: ['vegansk', 'glutenfri'] });
+  });
+
   it('kastar ett fel när ai-service svarar med felstatus', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       new Response('', { status: 400 })

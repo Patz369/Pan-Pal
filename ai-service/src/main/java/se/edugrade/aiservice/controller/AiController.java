@@ -1,6 +1,8 @@
 package se.edugrade.aiservice.controller;
 
 import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -11,7 +13,9 @@ import se.edugrade.aiservice.dto.ChatResponse;
 import se.edugrade.aiservice.dto.ProductDto;
 import se.edugrade.aiservice.dto.RecipeDto;
 import se.edugrade.aiservice.service.AiService;
+import se.edugrade.aiservice.service.ProductFilter;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -19,18 +23,25 @@ import java.util.stream.Collectors;
 @RequestMapping("/api/ai")
 public class AiController {
 
+    private static final Logger log = LoggerFactory.getLogger(AiController.class);
+
     private final AiService aiService;
     private final ProductServiceClient productServiceClient;
+    private final ProductFilter productFilter;
 
-    public AiController(AiService aiService, ProductServiceClient productServiceClient) {
+    public AiController(AiService aiService, ProductServiceClient productServiceClient, ProductFilter productFilter) {
         this.aiService = aiService;
         this.productServiceClient = productServiceClient;
+        this.productFilter = productFilter;
     }
 
     @PostMapping("/chat")
     public ResponseEntity<ChatResponse> chat(@Valid @RequestBody ChatRequest request) {
-        request.setContext(withProductList(request.getContext()));
-        return ResponseEntity.ok(aiService.chat(request));
+        request.setContext(withProductList(request.getContext(), request.getPreferences()));
+        long start = System.nanoTime();
+        ChatResponse response = aiService.chat(request);
+        log.info("AI-svar efter {} ms", (System.nanoTime() - start) / 1_000_000);
+        return ResponseEntity.ok(response);
     }
 
     @PostMapping("/recipes")
@@ -39,16 +50,19 @@ public class AiController {
             return ResponseEntity.badRequest().build();
         }
 
-        request.setContext(withProductList(request.getContext()));
-
-        return ResponseEntity.ok(aiService.generateRecipe(request));
+        request.setContext(withProductList(request.getContext(), request.getPreferences()));
+        long start = System.nanoTime();
+        RecipeDto recipe = aiService.generateRecipe(request);
+        log.info("AI-recept efter {} ms", (System.nanoTime() - start) / 1_000_000);
+        return ResponseEntity.ok(recipe);
     }
     /*
      * CLOUD CODE
      * Lägger avtalslistan från product-service först i underlaget,
      * följd av eventuellt underlag som skickats med i anropet.
+     * Produkter som inte passar valda kostpreferenser tas bort först (ProductFilter).
      */
-    private String withProductList(String requestContext) {
+    private String withProductList(String requestContext, List<String> preferences) {
         List<ProductDto> products = productServiceClient.fetchProducts();
         if (products.isEmpty()) {
             var error = new ResponseStatusException(HttpStatus.CONFLICT,
@@ -57,10 +71,20 @@ public class AiController {
             throw error;
         }
 
-        String productList = products.stream()
-                .map(p -> p.articleNumber() + ";" + p.articleName() + ";" + p.unit())
-                .collect(Collectors.joining("\n"));
-        String section = "Avtalslista (artikelnummer;namn;enhet). Använd endast dessa produkter:\n" + productList;
+        List<ProductDto> filtered = productFilter.filter(products, preferences);
+        String section;
+        if (filtered.isEmpty()) {
+            // Ger AI:ns felformat, inte PRODUCT_LIST_REQUIRED, som bara gäller en tom avtalslista
+            section = "Avtalslista: inga produkter i avtalslistan passar valda kostpreferenser.";
+        } else {
+            String productList = filtered.stream()
+                    .map(p -> p.articleNumber() + ";" + p.articleName() + ";" + p.unit())
+                    .collect(Collectors.joining("\n"));
+            section = "Avtalslista (artikelnummer;namn;enhet). Använd endast dessa produkter:\n" + productList;
+        }
+        log.info("Avtalslista till AI: {} av {} produkter, {} byte, kostpreferenser {}",
+                filtered.size(), products.size(), section.getBytes(StandardCharsets.UTF_8).length,
+                preferences == null ? List.of() : preferences);
         return (requestContext == null || requestContext.isBlank())
                 ? section
                 : section + "\n\n" + requestContext;

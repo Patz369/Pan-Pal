@@ -15,6 +15,7 @@ import se.edugrade.aiservice.client.ProductServiceException;
 import se.edugrade.aiservice.dto.ProductDto;
 import se.edugrade.aiservice.dto.ChatResponse;
 import se.edugrade.aiservice.service.AiService;
+import se.edugrade.aiservice.service.ProductFilter;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -29,7 +30,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 
-@Import(SecurityConfig.class)
+@Import({SecurityConfig.class, ProductFilter.class})
 @WebMvcTest(AiController.class)
 class AiControllerTest {
 
@@ -72,6 +73,35 @@ class AiControllerTest {
                                 """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.response").value("Receptförslag"));
+    }
+
+    @Test
+    void veganPreferenceRemovesMeatBeforeTheAiCall() throws Exception {
+        when(productServiceClient.fetchProducts()).thenReturn(List.of(
+                new ProductDto("Morot", "AVT-0100", "Färska grönsaker", "kg", BigDecimal.ONE, BigDecimal.TEN),
+                new ProductDto("Kycklingfilé", "AVT-0200", "Kyckling", "kg", BigDecimal.ONE, BigDecimal.TEN)));
+        when(aiService.chat(argThat(request -> request.getContext().contains("AVT-0100;Morot;kg")
+                && !request.getContext().contains("Kycklingfilé"))))
+                .thenReturn(new ChatResponse("Receptförslag", "test"));
+
+        mockMvc.perform(post("/api/ai/chat").with(jwt()).contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"message":"Gör en gryta","preferences":["vegansk"]}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.response").value("Receptförslag"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"/api/ai/chat", "/api/ai/recipes"})
+    void unknownPreferenceIsRejected(String path) throws Exception {
+        mockMvc.perform(post(path).with(jwt()).contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"message":"Gör en gryta","preferences":["keto"]}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
+        verifyNoInteractions(aiService, productServiceClient);
     }
 
     @Test

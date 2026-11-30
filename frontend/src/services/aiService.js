@@ -6,11 +6,13 @@ const AI_SERVICE_URL = import.meta.env.VITE_AI_SERVICE_URL ?? 'http://localhost:
 
 const PROMPT_ENDPOINT = '/api/ai/chat';
 
-export async function sendPrompt(text) {
+// preferences är de ikryssade kostpreferenserna. ai-service filtrerar avtalslistan efter dem
+// innan den skickas till AI-modellen (docs/contracts/recipe.md, Anrop till AI-tjänsten).
+export async function sendPrompt(text, preferences = []) {
   const response = await fetch(`${AI_SERVICE_URL}${PROMPT_ENDPOINT}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...(await authHeader()) },
-    body: JSON.stringify({ message: text }),
+    body: JSON.stringify(preferences.length > 0 ? { message: text, preferences } : { message: text }),
   });
 
   if (!response.ok) {
