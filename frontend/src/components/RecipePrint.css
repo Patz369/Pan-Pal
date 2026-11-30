@@ -1,5 +1,5 @@
 /*
- * Utskrift av ett enskilt sparat recept.
+ * Utskrift av ett enskilt recept.
  *
  * Knappen "Skriv ut" sätter klassen is-printing på kortet och printing-recipe
  * på body. Då gäller reglerna nedan: bara det kortet syns, i ljust tema.
@@ -58,8 +58,29 @@
     display: none !important;
   }
 
-  body.printing-recipe main > :not(.saved-recipes) {
+  body.printing-recipe main > :not(.saved-recipes, :has(.student-recipe.is-printing)) {
     display: none !important;
+  }
+
+  body.printing-recipe .app-content:has(.student-recipe.is-printing) {
+    padding: 0;
+  }
+
+  body.printing-recipe main:has(.student-recipe.is-printing) .prompt-form,
+  body.printing-recipe .student-recipe .recipe-card-actions {
+    display: none !important;
+  }
+
+  body.printing-recipe .student-recipe.is-printing {
+    width: auto;
+    margin: 0;
+    padding: 0;
+    border: none;
+  }
+
+  body.printing-recipe .student-recipe h2 {
+    font-size: 20pt;
+    break-after: avoid;
   }
 
   body.printing-recipe .saved-recipes-heading,
@@ -138,5 +159,9 @@
   body.printing-recipe .recipe-nutrients,
   body.printing-recipe .recipe-details > div {
     break-inside: avoid-page;
+  }
+
+  body.printing-recipe .student-recipe .recipe-details > div {
+    break-inside: auto;
   }
 }

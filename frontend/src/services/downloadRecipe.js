@@ -2,9 +2,11 @@ import { splitRecipeSteps } from './splitRecipeSteps';
 import { formatNutrient, NUTRIENTS } from './recipeNutritionDisplay';
 import i18n, { numberLocale } from '../i18n';
 
-export async function downloadRecipe(recipe, { portions, allergenText, estimate, costText }) {
-  const t = i18n.getFixedT(i18n.language);
-  const locale = numberLocale();
+export async function downloadRecipe(recipe, {
+  portions = recipe.portions, allergenText, estimate, costText, language = i18n.language, studentMode = false,
+} = {}) {
+  const t = i18n.getFixedT(language);
+  const locale = numberLocale(language);
   const { jsPDF } = await import('jspdf');
   const pdf = new jsPDF({ format: 'a4', unit: 'mm' });
   const margin = 14;
@@ -20,11 +22,18 @@ export async function downloadRecipe(recipe, { portions, allergenText, estimate,
     y += height;
   }
 
-  function write(text, { size = 11, bold = false, prefix, indent = 0, greenPrefix = false } = {}) {
+  function write(text, { size = 11, bold = false, prefix, indent = 0, greenPrefix = false, keepTogether = false } = {}) {
     pdf.setFont('helvetica', bold ? 'bold' : 'normal');
     pdf.setFontSize(size);
-    pdf.splitTextToSize(text, textWidth - indent).forEach((line, index) => {
-      nextLine(size * 0.45);
+    const lines = pdf.splitTextToSize(text, textWidth - indent);
+    const lineHeight = size * 0.45;
+    const blockHeight = lines.length * lineHeight;
+    if (keepTogether && blockHeight <= bottom - margin && y + blockHeight > bottom) {
+      pdf.addPage();
+      y = margin;
+    }
+    lines.forEach((line, index) => {
+      nextLine(lineHeight);
       if (prefix && index === 0) {
         pdf.setFont('helvetica', 'bold');
         if (greenPrefix) pdf.setTextColor('#24512b');
@@ -83,7 +92,15 @@ export async function downloadRecipe(recipe, { portions, allergenText, estimate,
   const ingredients = recipe.ingredients ?? [];
   ingredients.forEach((ingredient, index) => {
     const amount = (Number(ingredient.amount) * scale).toLocaleString(locale, amountFormat);
-    write(ingredient.articleName ?? ingredient.articleNumber, { prefix: `${amount} ${ingredient.unit}`, indent: 26 });
+    const quantity = `${amount} ${ingredient.unit}`;
+    if (studentMode) {
+      const sourceLabel = ['REQUIRED_EXTRA', 'OPTIONAL_EXTRA'].includes(ingredient.source)
+        ? ` (${t(`recipe.source.${ingredient.source}`)})`
+        : '';
+      write(`${quantity}  ${ingredient.name}${sourceLabel}`);
+    } else {
+      write(ingredient.articleName ?? ingredient.articleNumber, { prefix: quantity, indent: 26 });
+    }
     if (index < ingredients.length - 1) divider();
   });
   const steps = splitRecipeSteps(recipe.instructions ?? '');
@@ -91,16 +108,17 @@ export async function downloadRecipe(recipe, { portions, allergenText, estimate,
     y += 4;
     write(t('recipe.steps'), { size: 13, bold: true });
     steps.forEach((step, index) => {
-      write(step, { prefix: `${index + 1}.`, indent: 9, greenPrefix: true });
+      write(step, { prefix: `${index + 1}.`, indent: 9, greenPrefix: true, keepTogether: studentMode });
       y += 2;
     });
   }
 
   const url = URL.createObjectURL(pdf.output('blob'));
   const link = document.createElement('a');
-  const filename = recipe.name.replace(/[<>:"/\\|?*]/g, '-').trim().slice(0, 80);
+  const filename = recipe.name.replace(/[<>:"/\\|?*]/g, '-').trim().slice(0, studentMode ? 251 : 80);
+  const defaultName = t('card.downloadFilename');
   link.href = url;
-  link.download = filename ? `${filename}-${t('card.downloadFilename')}.pdf` : `${t('card.downloadFilename')}.pdf`;
+  link.download = filename && !studentMode ? `${filename}-${defaultName}.pdf` : `${filename || defaultName}.pdf`;
   document.body.append(link);
   link.click();
   link.remove();

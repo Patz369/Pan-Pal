@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import se.edugrade.aiservice.dto.ChatRequest;
 import se.edugrade.aiservice.dto.ChatResponse;
+import se.edugrade.aiservice.dto.HomeRecipeDto;
 import se.edugrade.aiservice.dto.RecipeDto;
 
 import java.io.InputStream;
@@ -33,6 +34,26 @@ public class AiService {
             "Du är en receptassistent. Svara endast med ett JSON-objekt med name, portions, "
                     + "instructions och ingredients (articleNumber, articleName, amount, unit), "
                     + "eller { \"error\": \"förklaring\" }.";
+
+    private static final String HOME_SYSTEM_PROMPT = """
+            Du ger receptförslag för hemmakök. Utgå från ingredienserna som användaren säger sig ha hemma.
+            Följ antal portioner, svarsspråk och kostpreferenser i underlaget. Anpassa ingrediensernas mängder.
+            Använd vanliga ingrediensnamn och hushållsmått (t.ex. st, dl, tsk, msk, g eller motsvarande på svarsspråket).
+            Ange mängden som ett positivt JSON-tal, t.ex. 0.5. Håll nödvändiga extra ingredienser få.
+            Märk varje ingrediens med AT_HOME om användaren har den, REQUIRED_EXTRA om den behöver läggas till,
+            eller OPTIONAL_EXTRA om rätten fungerar utan den. Tillagningsstegen ska visa när valfria tillägg kan användas.
+            Använd inga artikelnummer, produktlistor, priser, näringsvärden eller allergendeklarationer.
+            Skriv namn, instruktioner, ingrediensnamn, enheter och eventuella fel på angivet svarsspråk.
+            Svara med ett JSON-objekt med exakt dessa fält. Exemplet visar bara formatet:
+            {
+              "name": "Tomatpasta",
+              "portions": 2,
+              "instructions": "1. Koka pastan. 2. Vänd ner de stekta tomaterna.",
+              "ingredients": [{"name": "Pasta", "amount": 200, "unit": "g", "source": "AT_HOME"}]
+            }
+            Om du inte kan ge ett recept, även vid en fråga som inte gäller mat, svara med {"error": "Kort förklaring"}.
+            Skriv ingen text utanför JSON-objektet.
+            """;
 
     private final ChatClient chatClient;
     private final ChatModel chatModel;
@@ -84,6 +105,9 @@ public class AiService {
     }
 
     public ChatResponse chat(ChatRequest request) {
+        if (request.isStudentMode()) {
+            return new ChatResponse(recipeContentParser.toJson(generateHomeRecipe(request)), model);
+        }
         String userMessage = request.getMessage() == null ? "" : request.getMessage();
         if (maxMessageLength > 0 && userMessage.length() > maxMessageLength) {
             userMessage = userMessage.substring(0, maxMessageLength);
@@ -134,6 +158,22 @@ public class AiService {
         }
     }
 
+    public HomeRecipeDto generateHomeRecipe(ChatRequest request) {
+        int portions = request.getPortions() == null ? 4 : request.getPortions();
+        String language = "en".equals(request.getLanguage()) ? "engelska" : "svenska";
+        var preferences = request.getPreferences();
+        String settings = "Antal portioner: " + portions + "\nSvarsspråk: " + language;
+        if (preferences != null && !preferences.isEmpty()) {
+            settings += "\nKostpreferenser: " + String.join(", ", preferences);
+        }
+        List<Message> messages = List.of(
+                new SystemMessage(HOME_SYSTEM_PROMPT + "\n" + settings),
+                new UserMessage(request.getMessage().trim()));
+        checkPromptSize(messages, "Receptunderlaget är för stort för AI-tjänsten.");
+        String content = chatClient.prompt().messages(messages).call().content();
+        return recipeContentParser.parseHomeRecipe(content, portions);
+    }
+
     /**
      * Ber AI:n om ett recept som JSON och returnerar det validerat.
      * Svaret följer docs/contracts: ett (1) Recipe, ingen lista.
@@ -181,11 +221,14 @@ public class AiService {
     }
 
     private void checkPromptSize(List<Message> messages) {
+        checkPromptSize(messages, "Avtalslistan och receptunderlaget är tillsammans för stora för AI-tjänsten.");
+    }
+
+    private void checkPromptSize(List<Message> messages, String errorDetail) {
         // Katalogen skickas i sin helhet. Ett för stort underlag ska ge ett fel innan modellen anropas.
         long promptBytes = messages.stream().mapToLong(message -> message.getText().getBytes(StandardCharsets.UTF_8).length).sum();
         if (promptBytes > maxPromptBytes) {
-            var error = new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,
-                    "Avtalslistan och receptunderlaget är tillsammans för stora för AI-tjänsten.");
+            var error = new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, errorDetail);
             error.getBody().setProperty("code", "AI_INPUT_TOO_LARGE");
             throw error;
         }

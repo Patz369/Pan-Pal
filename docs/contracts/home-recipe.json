@@ -1,0 +1,13 @@
+{
+  "name": "Tomatpasta med stekt ägg",
+  "portions": 2,
+  "instructions": "1. Koka pastan i saltat vatten. 2. Stek tomaterna och äggen i olja. 3. Blanda pastan med tomaterna, toppa med äggen och strö över basilika om du har det.",
+  "ingredients": [
+    { "name": "Pasta", "amount": 200, "unit": "g", "source": "AT_HOME" },
+    { "name": "Tomater", "amount": 3, "unit": "st", "source": "AT_HOME" },
+    { "name": "Ägg", "amount": 2, "unit": "st", "source": "AT_HOME" },
+    { "name": "Salt", "amount": 1, "unit": "tsk", "source": "REQUIRED_EXTRA" },
+    { "name": "Olja", "amount": 1, "unit": "msk", "source": "REQUIRED_EXTRA" },
+    { "name": "Basilika", "amount": 1, "unit": "msk", "source": "OPTIONAL_EXTRA" }
+  ]
+}

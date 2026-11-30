@@ -4,7 +4,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
-import org.springframework.http.ResponseEntity;
 import se.edugrade.aiservice.client.ProductServiceClient;
 import se.edugrade.aiservice.dto.ChatRequest;
 import se.edugrade.aiservice.dto.ProductDto;
@@ -48,12 +47,10 @@ class RecipeControllerTest {
         ChatRequest request = new ChatRequest();
         request.setMessage("Ge mig ett recept på köttfärssås");
 
-        ResponseEntity<RecipeDto> response = controller.recipes(request);
+        var response = controller.recipes(request);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody().name()).isEqualTo("Köttfärssås");
-        assertThat(response.getBody().ingredients().getFirst().articleNumber())
-                .isEqualTo("AVT-0001");
+        assertThat(response.getBody()).isEqualTo(recipe());
     }
 
     @Test
@@ -62,7 +59,7 @@ class RecipeControllerTest {
         ChatRequest request = new ChatRequest();
         request.setMessage("   ");
 
-        ResponseEntity<RecipeDto> response = controller.recipes(request);
+        var response = controller.recipes(request);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
     }

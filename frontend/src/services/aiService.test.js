@@ -24,7 +24,7 @@ describe('sendPrompt', () => {
       expect.objectContaining({
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer test-token' },
-        body: JSON.stringify({ message: 'Vad kan jag laga med kyckling?' }),
+        body: JSON.stringify({ message: 'Vad kan jag laga med kyckling?', studentMode: false }),
       })
     );
   });
@@ -37,7 +37,20 @@ describe('sendPrompt', () => {
     await sendPrompt('Lasagne', ['vegansk', 'glutenfri']);
 
     const body = JSON.parse(fetchMock.mock.calls[0][1].body);
-    expect(body).toEqual({ message: 'Lasagne', preferences: ['vegansk', 'glutenfri'] });
+    expect(body).toEqual({ message: 'Lasagne', studentMode: false, preferences: ['vegansk', 'glutenfri'] });
+  });
+
+  it('skickar Studentläge, portioner och språk som egna fält', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ response: '{}' }));
+    await sendPrompt('Jag har pasta, tomater och ägg', ['vegetarisk'], { portions: 2, language: 'sv' });
+
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
+      message: 'Jag har pasta, tomater och ägg',
+      preferences: ['vegetarisk'],
+      studentMode: true,
+      portions: 2,
+      language: 'sv',
+    });
   });
 
   it('kastar ett fel när ai-service svarar med felstatus', async () => {

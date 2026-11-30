@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import i18n, { numberLocale } from '../i18n';
 import { useRecipeNutrition } from '../hooks/useRecipeNutrition';
 import { downloadRecipe } from '../services/downloadRecipe';
+import { printRecipe } from '../services/printRecipe';
 import { deleteRecipe, updateRecipe } from '../services/recipeService';
 import { getRecipeAllergens } from '../services/recipeAllergens';
 import AllergenSymbols from './AllergenSymbols';
@@ -86,25 +87,6 @@ function SavedRecipeCard({ recipe, allergensByArticle, onDeleted, onUpdated }) {
     }
   }
 
-  // Skriver ut bara det här kortet. Klasserna styr utskriftsreglerna i RecipePrint.css.
-  function handlePrint() {
-    const card = cardRef.current;
-    if (!card) return;
-    // Städa bort en markering som blev kvar om webbläsaren inte skickade afterprint
-    card.parentElement
-      ?.querySelectorAll('.is-printing')
-      .forEach((element) => element.classList.remove('is-printing'));
-    card.classList.add('is-printing');
-    document.body.classList.add('printing-recipe');
-    const cleanup = () => {
-      card.classList.remove('is-printing');
-      document.body.classList.remove('printing-recipe');
-      window.removeEventListener('afterprint', cleanup);
-    };
-    window.addEventListener('afterprint', cleanup);
-    window.print();
-  }
-
   // Körs först när användaren har bekräftat i rutan, eftersom borttagningen inte går att ångra
   async function handleDelete() {
     setConfirmOpen(false);
@@ -129,7 +111,8 @@ function SavedRecipeCard({ recipe, allergensByArticle, onDeleted, onUpdated }) {
           </div>
           <div className="saved-recipe-actions">
             <RecipeIconButton icon="edit" label={t('card.edit')} onClick={() => setEditing(true)} disabled={editing || deleting} />
-            <RecipeIconButton icon="print" label={t('card.print')} onClick={handlePrint} disabled={editing || deleting} />
+            <RecipeIconButton icon="print" label={t('card.print')} onClick={() => printRecipe(cardRef.current)}
+              disabled={editing || deleting} />
             <RecipeIconButton
               icon="download"
               label={t('card.download')}

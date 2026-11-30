@@ -1,8 +1,10 @@
 package se.edugrade.aiservice.service;
 
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Service;
+import se.edugrade.aiservice.dto.HomeRecipeDto;
 import se.edugrade.aiservice.dto.RecipeDto;
 
 import java.util.ArrayList;
@@ -45,6 +47,67 @@ public class RecipeContentParser {
                     exception
             );
         }
+    }
+
+    public HomeRecipeDto parseHomeRecipe(String content, int portions) {
+        if (content == null || content.isBlank()) {
+            throw new RecipeValidationException("AI returnerade inget recept");
+        }
+
+        String json = stripCodeFence(content.trim());
+        HomeRecipeDto recipe;
+        try {
+            JsonNode root = objectMapper.readTree(json);
+            if (hasError(root.get("error"))) {
+                throw new RecipeValidationException(root.get("error").asText().trim());
+            }
+            if (!root.path("portions").isIntegralNumber() || !root.path("ingredients").isArray()) {
+                throw new RecipeValidationException("Hemmareceptet saknar giltiga portioner eller ingredienser");
+            }
+            for (JsonNode ingredient : root.path("ingredients")) {
+                if (!ingredient.path("amount").isNumber() || !ingredient.path("source").isTextual()) {
+                    throw new RecipeValidationException("Hemmareceptet innehåller en ogiltig ingrediens");
+                }
+            }
+            recipe = objectMapper.readerFor(HomeRecipeDto.class)
+                    .with(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+                    .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+                    .readValue(json);
+        } catch (RecipeValidationException exception) {
+            throw exception;
+        } catch (Exception exception) {
+            throw new RecipeValidationException("Kunde inte läsa hemmareceptet från AI-svaret");
+        }
+
+        validateHomeRecipe(recipe, portions);
+        return recipe;
+    }
+
+    public String toJson(HomeRecipeDto recipe) {
+        return objectMapper.writeValueAsString(recipe);
+    }
+
+    private void validateHomeRecipe(HomeRecipeDto recipe, int portions) {
+        if (recipe == null || !validText(recipe.name(), 255) || !validText(recipe.instructions(), 5000)
+                || recipe.portions() != portions || recipe.ingredients() == null || recipe.ingredients().isEmpty()) {
+            throw new RecipeValidationException("Hemmareceptet saknar giltiga receptuppgifter eller har fel antal portioner");
+        }
+
+        boolean hasIngredientAtHome = false;
+        for (HomeRecipeDto.Ingredient ingredient : recipe.ingredients()) {
+            if (ingredient == null || !validText(ingredient.name(), 255) || !validText(ingredient.unit(), 40)
+                    || ingredient.amount() == null || ingredient.amount().signum() <= 0 || ingredient.source() == null) {
+                throw new RecipeValidationException("Hemmareceptet innehåller en ogiltig ingrediens");
+            }
+            hasIngredientAtHome |= ingredient.source() == HomeRecipeDto.Source.AT_HOME;
+        }
+        if (!hasIngredientAtHome) {
+            throw new RecipeValidationException("Hemmareceptet måste använda minst en ingrediens som användaren har hemma");
+        }
+    }
+
+    private boolean validText(String text, int maxLength) {
+        return text != null && !text.isBlank() && text.length() <= maxLength;
     }
 
     private List<RecipeDto> parseRoot(JsonNode root) {
