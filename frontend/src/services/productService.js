@@ -22,16 +22,47 @@ export async function fetchProducts(search = '') {
   return response.json();
 }
 
-// Skickar en ny avtalslista (CSV) som ersätter hela produktlistan. Svarar med { importedProducts }.
-export async function importProductList(file) {
+export async function createProductList(file, { supplier, category }) {
   const formData = new FormData();
   formData.append('file', file);
+  formData.append('supplier', supplier);
+  formData.append('category', category);
+  return sendListRequest('/api/product-lists', { method: 'POST', body: formData });
+}
 
-  // Ingen Content-Type här: webbläsaren sätter multipart/form-data med rätt boundary själv
-  const response = await fetch(`${PRODUCT_SERVICE_URL}/api/products/import`, {
-    method: 'POST',
-    headers: await authHeader(),
+export async function fetchProductLists() {
+  return sendListRequest('/api/product-lists');
+}
+
+export async function fetchProductListProducts(id) {
+  return sendListRequest(`/api/product-lists/${encodeURIComponent(id)}/products`);
+}
+
+export async function replaceProductListProducts(id, file) {
+  const formData = new FormData();
+  formData.append('file', file);
+  return sendListRequest(`/api/product-lists/${encodeURIComponent(id)}/products`, {
+    method: 'PUT',
     body: formData,
+  });
+}
+
+export async function updateProductList(id, details) {
+  return sendListRequest(`/api/product-lists/${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(details),
+  });
+}
+
+export async function deleteProductList(id) {
+  return sendListRequest(`/api/product-lists/${encodeURIComponent(id)}`, { method: 'DELETE' });
+}
+
+async function sendListRequest(path, { headers, ...options } = {}) {
+  const response = await fetch(`${PRODUCT_SERVICE_URL}${path}`, {
+    ...options,
+    headers: { ...(await authHeader()), ...headers },
   });
 
   if (!response.ok) {
@@ -46,8 +77,9 @@ export async function importProductList(file) {
     }
     // Felkoden översätts om den finns i språkfilen, annars visas backendens egen text
     if (detail) throw new Error(code ? i18n.t(`errors.${code}`, { defaultValue: detail }) : detail);
-    throw new Error(i18n.t('productImport.serverStatus', { status: response.status }));
+    const statusKey = options.method === 'POST' ? 'productImport.serverStatus' : 'productLists.serverStatus';
+    throw new Error(i18n.t(statusKey, { status: response.status }));
   }
 
-  return response.json();
+  return response.status === 204 ? undefined : response.json();
 }

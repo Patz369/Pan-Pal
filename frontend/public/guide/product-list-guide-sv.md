@@ -13,15 +13,15 @@ Pot Patrol bygger sina recept på **din avtalslista** – produkterna och priser
 ## Din lista är personlig
 
 - **Bara du ser din avtalslista.** Andra användare har sina egna listor, och du kan inte se deras.
-- När du laddar upp en ny lista **ersätts bara din egen lista**. Andra användare påverkas inte.
-- Två användare kan ha produkter med samma artikelnummer – varje lista är separat.
+- Varje ny CSV-import lägger till en separat avtalslista på ditt konto.
+- Artikelnummer ska vara unika bland dina egna listor. Två olika konton kan använda samma artikelnummer.
 
 ## Så laddar du upp
 
 1. Gå till **Avtalslista**.
 2. Klicka på **Importera avtalslista**.
-3. Klicka på **Välj CSV-fil** och välj din fil.
-4. Klicka på **Importera** och bekräfta med **Ja, ersätt listan**.
+3. Ange leverantör och kategori och klicka på **Välj CSV-fil**.
+4. Klicka på **Importera** och bekräfta med **Ja, lägg till listan**.
 
 När importen är klar ser du hur många produkter som lästes in.
 
@@ -48,10 +48,10 @@ Kolumner som Pot Patrol inte använder kan ligga kvar i filen. De ignoreras.
 
 ## Bra att veta
 
-- **Den nya listan ersätter hela din avtalslista.** Produkter som inte finns i den nya filen tas bort från din lista.
-- **Om en rad är fel läses ingenting in.** Din tidigare lista finns kvar oförändrad. Rätta filen och försök igen.
+- **För att uppdatera en lista**, klicka på leverantörens namn och välj **Ersätt CSV**. Då byts produkterna i just den listan ut.
+- **Om en rad är fel läses ingenting in.** Befintliga listor finns kvar. Rätta filen och försök igen.
 
-## Dina sparade recept när du laddar upp en ny lista
+## Dina sparade recept när du ersätter eller tar bort en lista
 
 - **Dina sparade recept finns kvar.** De visar fortfarande produkterna, mängderna och priserna från när de sparades.
 - **Om en produkt inte längre finns i din lista** visas den ändå i receptet. Näringsuppskattningen säger då att artikeln inte finns i avtalslistan.

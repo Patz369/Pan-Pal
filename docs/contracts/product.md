@@ -16,7 +16,7 @@
 
 | Fält | Typ | Obligatoriskt | Regel |
 |---|---|---|---|
-| `articleNumber` | string | ja | Unik nyckel, t.ex. `AVT-0001` |
+| `articleNumber` | string | ja | Unik bland användarens samtliga avtalslistor, t.ex. `AVT-0001` |
 | `articleName` | string | ja | Max 255 tecken |
 | `productCategory` | string | ja | Visningsnamn, t.ex. `"Nötkött"`, aldrig enum-namnet |
 | `unit` | string | ja | Exakt ett av `"kg"`, `"L"`, `"st"` |
@@ -33,11 +33,28 @@
 
 ### Import
 
-Importen läser kolumnerna `Näringsvärden (fiktiva uppskattningar)` och `Allergener (EU 14, utifrån projektets ingrediensdata)` efter rubrik. Äldre filer utan kolumnerna accepteras med okända uppgifter. En ifylld näringscell för en livsmedelsartikel ska vara ett JSON-objekt med de fem fälten ovan. En förbrukningsvara kan ha `Ej livsmedel` eller tomt näringsfält. En ogiltig uppladdning ger `400 INVALID_PRODUCT_LIST` innan katalogen ersätts.
+Importen läser kolumnerna `Näringsvärden (fiktiva uppskattningar)` och `Allergener (EU 14, utifrån projektets ingrediensdata)` efter rubrik. Äldre filer utan kolumnerna accepteras med okända uppgifter. En ifylld näringscell för en livsmedelsartikel ska vara ett JSON-objekt med de fem fälten ovan. En förbrukningsvara kan ha `Ej livsmedel` eller tomt näringsfält. En ogiltig uppladdning ger `400 INVALID_PRODUCT_LIST` före skrivning till katalogen.
 
-En ny produktdatabas börjar tom. Ladda upp en CSV via **Produktlista** i appen (`POST /api/products/import`). En uppladdad lista sparas i produktdatabasen och finns kvar efter omstart. `GET /api/products` returnerar `[]` när katalogen är tom. Receptfunktioner som behöver katalogen svarar då med [`409 PRODUCT_LIST_REQUIRED`](error.md).
+Ett nytt konto börjar med en tom katalog. **Avtalslista** i appen lägger till separata leverantörslistor via `POST /api/product-lists`. `GET /api/products` och sökning läser alla listor som tillhör det inloggade kontot. `GET /api/products` returnerar `[]` när katalogen är tom. Receptfunktioner som behöver katalogen svarar då med [`409 PRODUCT_LIST_REQUIRED`](error.md).
 
-Dubbla artikelnummer avvisas före katalogbytet, även om stora och små bokstäver skiljer sig.
+Dubbla artikelnummer inom kontot avvisas före importen, även om stora och små bokstäver skiljer sig.
+
+### Leverantörslistor
+
+| Anrop | Begäran | Svar |
+|---|---|---|
+| `GET /api/product-lists` | | `200` med användarens listor |
+| `GET /api/product-lists/{id}/products` | | `200` med produkterna i den valda listan, i samma format som `GET /api/products` |
+| `PUT /api/product-lists/{id}/products` | Multipart med `file` (CSV) | `200` med listans metadata och nya radantal |
+| `POST /api/product-lists` | Multipart med `file` (CSV), `supplier` och `category` | `201` med den nya listan |
+| `PUT /api/product-lists/{id}` | JSON med `supplier` och `category` | `200` med den uppdaterade listan |
+| `DELETE /api/product-lists/{id}` | | `204` utan innehåll |
+
+Varje listsvar innehåller `id` (string), `supplier` (string), `category` (string) och `rowCount` (heltal, antal importerade produkter). Leverantör och kategori är obligatoriska vid skrivning och får vara högst 120 tecken vardera. Kategorin beskriver hela listan. Produktens `productCategory` hämtas fortfarande från CSV:n. Radantalet beräknas av servern utifrån sparade produktposter. En lista som saknas eller tillhör ett annat konto ger `404 PRODUCT_LIST_NOT_FOUND`.
+
+Vid CSV-byte behåller listan sitt id, sin leverantör och sin kategori. Artikelnummer från den gamla versionen av samma lista kan återanvändas. Krockar med andra listor eller en ogiltig CSV ger `400 INVALID_PRODUCT_LIST` och den gamla versionen ligger kvar.
+
+Vid borttagning raderas den valda listans metadata och produkter i samma transaktion. Andra listor och sparade recept finns kvar. Receptfunktioner som läser katalogen använder den återstående katalogen. Om listan saknas eller tillhör ett annat konto gäller `404 PRODUCT_LIST_NOT_FOUND` enligt [felkontraktet](error.md).
 
 ## Regler
 

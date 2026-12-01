@@ -13,6 +13,8 @@ public class Product {
     private Long id;
     @Column(name = "owner_subject")
     private String ownerSubject;
+    @Column(name = "product_list_id", nullable = false, length = 36)
+    private String productListId;
     private String articleName;
     private String articleNumber;
     @Enumerated(EnumType.STRING)
@@ -56,6 +58,14 @@ public class Product {
 
     public void assignToOwner(String ownerSubject) {
         this.ownerSubject = ownerSubject;
+    }
+
+    public String getProductListId() {
+        return productListId;
+    }
+
+    public void assignToProductList(String productListId) {
+        this.productListId = productListId;
     }
 
     public String getArticleName() {

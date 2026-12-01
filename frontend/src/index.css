@@ -265,12 +265,12 @@ code {
   text-align: center;
 }
 
-.products-section button {
+.products-section button:where(:not(.product-list-toggle, .recipe-icon-button, .confirm-dialog button)) {
   display: block;
   margin: 1rem auto;
 }
 
-.products-section button,
+.products-section button:where(:not(.product-list-toggle, .recipe-icon-button, .confirm-dialog button)),
 .prompt-form button {
   padding: 0.65rem 1.25rem;
   border: 1px solid var(--title-depth);
@@ -283,7 +283,7 @@ code {
   transition: transform 0.15s ease, filter 0.15s ease;
 }
 
-.products-section button:hover:not(:disabled),
+.products-section button:where(:not(.product-list-toggle, .recipe-icon-button, .confirm-dialog button)):hover:not(:disabled),
 .prompt-form button:hover:not(:disabled) {
   filter: brightness(1.08);
   transform: translateY(-1px);
@@ -295,7 +295,7 @@ code {
   outline-offset: 2px;
 }
 
-.products-section button:disabled,
+.products-section button:where(:not(.product-list-toggle, .recipe-icon-button, .confirm-dialog button)):disabled,
 .prompt-form button:disabled {
   cursor: wait;
   opacity: 0.7;

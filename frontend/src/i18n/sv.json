@@ -165,14 +165,31 @@
       "price": "Pris (SEK)"
     }
   },
+  "productLists": {
+    "deleteLabel": "Ta bort avtalslistan för {{supplier}}",
+    "deleteTitle": "Ta bort avtalslistan?",
+    "deleteMessage_one": "Avtalslistan för {{supplier}} och dess {{rows}} produktrad tas bort permanent. Sparade recept finns kvar, men näringsvärden kan påverkas om en ingrediens försvinner.",
+    "deleteMessage_other": "Avtalslistan för {{supplier}} och dess {{rows}} produktrader tas bort permanent. Sparade recept finns kvar, men näringsvärden kan påverkas om en ingrediens försvinner.",
+    "heading": "Dina avtalslistor",
+    "supplier": "Leverantör",
+    "category": "Kategori",
+    "rowHeading": "Rader",
+    "editSupplier": "Redigera leverantör för {{supplier}}",
+    "editCategory": "Redigera kategori för {{supplier}}",
+    "save": "Spara ändringar",
+    "serverStatus": "Kunde inte hantera avtalslistan (status {{status}})."
+  },
   "productImport": {
+    "replaceOpen": "Ersätt CSV",
+    "replaceConfirm": "Den nya filen ersätter alla produkter i listan för {{supplier}}. Sparade recept finns kvar, men näringsvärden kan påverkas om en produkt ändras eller försvinner.",
+    "replaceYes": "Ja, ersätt listans produkter",
     "open": "Importera avtalslista",
     "close": "Stäng import",
     "pickFile": "Välj CSV-fil",
     "changeFile": "Byt fil",
     "start": "Importera",
-    "confirm": "Den nya listan ersätter <strong>hela</strong> avtalslistan. Sparade recept påverkas inte.",
-    "confirmYes": "Ja, ersätt listan",
+    "confirm": "CSV-filen läggs till som en <strong>ny avtalslista</strong>.",
+    "confirmYes": "Ja, lägg till listan",
     "cancel": "Avbryt",
     "uploading": "Läser in den nya avtalslistan…",
     "done_one": "{{count}} produkt importerades från {{file}}.",
