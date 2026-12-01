@@ -9,6 +9,7 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.web.client.RestClient;
 import se.edugrade.mealplanningservice.dto.AiRecipeResponse;
 
+import java.util.List;
 import java.util.Map;
 
 @Component
@@ -21,21 +22,35 @@ public class AiServiceClient {
         this.restClient = builder.baseUrl(baseUrl).build();
     }
 
-    // POST /api/ai/recipes tar emot { "message" } och svarar med ett Recipe
-    public AiRecipeResponse generateRecipe(String preferences, int portions) {
+    // POST /api/ai/recipes tar emot { "message", "preferences" } och svarar med ett Recipe.
+    // preferences styr vilka produkter ai-service filtrerar bort, enligt docs/contracts/recipe.md.
+    public AiRecipeResponse generateRecipe(String wish, List<String> preferences, int portions) {
         return restClient.post()
                 .uri("/api/ai/recipes")
                 .headers(headers -> headers.setBearerAuth(currentAccessToken()))
                 .contentType(MediaType.APPLICATION_JSON)
-                .body(Map.of("message", message(preferences, portions)))
+                .body(Map.of(
+                        "message", message(wish, preferences, portions),
+                        "preferences", preferences == null ? List.of() : preferences))
                 .retrieve()
                 .body(AiRecipeResponse.class);
     }
 
+    // Utan kostpreferenser, samma anrop som tidigare
+    public AiRecipeResponse generateRecipe(String wish, int portions) {
+        return generateRecipe(wish, List.of(), portions);
+    }
+
     // Samma format som frontendens buildPrompt, så att AI:n får likadana önskemål
-    private static String message(String preferences, int portions) {
-        String wish = preferences == null ? "" : preferences.trim();
-        return wish + "\nAntal portioner: " + portions;
+    private static String message(String wish, List<String> preferences, int portions) {
+        StringBuilder message = new StringBuilder(wish == null ? "" : wish.trim());
+        if (preferences != null && !preferences.isEmpty()) {
+            message.append("\nKostpreferenser: ").append(String.join(", ", preferences));
+        }
+        message.append("\nAntal portioner: ").append(portions);
+        // Den här vägen skickar alltid svenska, språkvalet finns bara i frontend
+        message.append("\nSvarsspråk: svenska");
+        return message.toString();
     }
 
     private String currentAccessToken() {
