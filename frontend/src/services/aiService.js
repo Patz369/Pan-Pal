@@ -6,6 +6,22 @@ const AI_SERVICE_URL = import.meta.env.VITE_AI_SERVICE_URL ?? 'http://localhost:
 
 const PROMPT_ENDPOINT = '/api/ai/chat';
 
+export async function fetchFoodTidbit(tab, previousText) {
+  const path = tab === 'facts' ? 'trivia' : 'jokes';
+  const headers = await authHeader();
+
+  async function getText() {
+    const response = await fetch(`${AI_SERVICE_URL}/api/food/${path}`, { headers, cache: 'no-store' });
+    if (!response.ok) throw new Error('Food content unavailable');
+    const { text } = await response.json();
+    if (typeof text !== 'string' || !text.trim()) throw new Error('Invalid food content');
+    return text;
+  }
+
+  const text = await getText();
+  return text === previousText ? getText() : text;
+}
+
 // preferences är de ikryssade kostpreferenserna. ai-service filtrerar avtalslistan efter dem
 // innan den skickas till AI-modellen (docs/contracts/recipe.md, Anrop till AI-tjänsten).
 export async function sendPrompt(text, preferences = [], studentOptions = null) {

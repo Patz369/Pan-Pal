@@ -10,14 +10,21 @@ const iconPaths = {
   save: 'M4 3h13l3 3v15H4zM8 3v6h8V3M8 21v-8h8v8',
   print: 'M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 12h1',
   download: 'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
+  dice: 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01',
 };
+
+export function RecipeIcon({ icon }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d={iconPaths[icon]} />
+    </svg>
+  );
+}
 
 function RecipeIconButton({ icon, label, className = '', ...props }) {
   return (
     <button type="button" className={`recipe-icon-button ${className}`} title={label} aria-label={label} {...props}>
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d={iconPaths[icon]} />
-      </svg>
+      <RecipeIcon icon={icon} />
     </button>
   );
 }

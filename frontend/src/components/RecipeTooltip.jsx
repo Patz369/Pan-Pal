@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from 'react';
 import './AllergenSymbols.css';
 
-export default function RecipeTooltip({ className, label, content, describe = false, allowAbove = false, children }) {
+export default function RecipeTooltip({ className, label, content, describe = false, allowAbove = false, onClick, ariaDisabled, children }) {
   const id = useId();
   const tooltip = useRef(null);
   const [pinned, setPinned] = useState(false);
@@ -33,12 +33,13 @@ export default function RecipeTooltip({ className, label, content, describe = fa
   return (
     <span className="recipe-tooltip" data-pinned={pinned} data-dismissed={dismissed} onPointerEnter={show}>
       <button type="button" className={className} aria-label={label} aria-describedby={describe ? id : undefined}
+        aria-disabled={ariaDisabled || undefined}
         onFocus={show} onBlur={dismiss}
-        onClick={() => {
+        onClick={ariaDisabled ? undefined : onClick ?? (() => {
           positionTooltip();
           setDismissed(pinned);
           setPinned(!pinned);
-        }}
+        })}
         onKeyDown={(event) => {
           if (event.key === 'Escape') dismiss();
         }}
