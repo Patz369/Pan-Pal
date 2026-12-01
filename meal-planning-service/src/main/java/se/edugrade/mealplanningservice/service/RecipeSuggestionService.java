@@ -8,30 +8,20 @@ import se.edugrade.mealplanningservice.dto.RecipeSuggestionRequest;
 import java.util.List;
 
 /**
- * Tar emot ett receptförslag, validerar kostpreferenserna och skickar vidare till ai-service.
+ * Tar emot ett receptförslag och skickar vidare önskemål, kostpreferenser och portioner till ai-service.
+ * Kostpreferenserna valideras i RecipeSuggestionRequest innan metoden nås.
  */
 @Service
 public class RecipeSuggestionService {
 
-    private final DietPreferenceValidator dietPreferenceValidator;
     private final AiServiceClient aiServiceClient;
 
-    public RecipeSuggestionService(DietPreferenceValidator dietPreferenceValidator, AiServiceClient aiServiceClient) {
-        this.dietPreferenceValidator = dietPreferenceValidator;
+    public RecipeSuggestionService(AiServiceClient aiServiceClient) {
         this.aiServiceClient = aiServiceClient;
     }
 
     public AiRecipeResponse suggestRecipe(RecipeSuggestionRequest request) {
-        List<String> preferences = dietPreferenceValidator.validate(request.preferences());
-        return aiServiceClient.generateRecipe(message(request.wish(), preferences), request.portions());
-    }
-
-    // Samma format som frontendens buildPrompt, så att AI:n får likadana önskemål
-    private static String message(String wish, List<String> preferences) {
-        String trimmedWish = wish.trim();
-        if (preferences.isEmpty()) {
-            return trimmedWish;
-        }
-        return trimmedWish + "\nKostpreferenser: " + String.join(", ", preferences);
+        List<String> preferences = request.preferences() == null ? List.of() : request.preferences();
+        return aiServiceClient.generateRecipe(request.message(), preferences, request.portions());
     }
 }

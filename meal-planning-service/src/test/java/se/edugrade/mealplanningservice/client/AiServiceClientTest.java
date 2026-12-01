@@ -51,7 +51,8 @@ public class AiServiceClientTest {
         server.expect(requestTo(BASE_URL + "/api/ai/recipes"))
                 .andExpect(header(HttpHeaders.AUTHORIZATION, "Bearer user-access-token"))
                 .andExpect(method(HttpMethod.POST))
-                .andExpect(jsonPath("$.message").value("köttfärssås\nAntal portioner: 8"))
+                .andExpect(jsonPath("$.message").value("köttfärssås\nAntal portioner: 8\nSvarsspråk: svenska"))
+                .andExpect(jsonPath("$.preferences").isEmpty())
                 .andRespond(withSuccess("""
                         {
                           "name": "Köttfärssås",
@@ -73,6 +74,27 @@ public class AiServiceClientTest {
         assertThat(result.ingredients().getFirst().articleName()).isEqualTo("Nötfärs 10 %, kyld");
         assertThat(result.ingredients().getFirst().amount()).isEqualByComparingTo("2.5");
         assertThat(result.ingredients().getFirst().unit()).isEqualTo("kg");
+        server.verify();
+    }
+
+    @Test
+    @DisplayName("Kostpreferenserna skickas både i meddelandet och som eget fält")
+    void generateRecipe_sendsPreferencesAsOwnField() {
+        var builder = RestClient.builder();
+        var server = MockRestServiceServer.bindTo(builder).build();
+        var client = new AiServiceClient(builder, BASE_URL);
+
+        server.expect(requestTo(BASE_URL + "/api/ai/recipes"))
+                .andExpect(jsonPath("$.message").value(
+                        "Gryta\nKostpreferenser: vegansk, glutenfri\nAntal portioner: 4\nSvarsspråk: svenska"))
+                .andExpect(jsonPath("$.preferences[0]").value("vegansk"))
+                .andExpect(jsonPath("$.preferences[1]").value("glutenfri"))
+                .andRespond(withSuccess("""
+                        {"name":"Gryta","portions":4,"instructions":"Koka.","ingredients":[]}
+                        """, MediaType.APPLICATION_JSON));
+
+        client.generateRecipe("Gryta", java.util.List.of("vegansk", "glutenfri"), 4);
+
         server.verify();
     }
 

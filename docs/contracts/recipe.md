@@ -13,6 +13,7 @@ Ett avtalsrecept som inte är sparat. Samma form gäller för AI:ns svar, för d
 | ai-service | `POST /api/ai/chat` | Receptet finns som JSON-text i `response`. Samma anropsfält som ovan. |
 | meal-planning-service | anropar `POST /api/ai/recipes` | Läser alla fält |
 | meal-planning-service | `POST /api/recipes` | Tar emot ett `Recipe` och sparar det |
+| meal-planning-service | `POST /api/recipes/suggest` | Tar emot `message`, `preferences` och `portions`, validerar kostpreferenserna och hämtar ett recept från `POST /api/ai/recipes` |
 | meal-planning-service | `POST /api/recipes/nutrition-estimate` | Beräknar [uppskattade näringsvärden](nutrition-estimate.md) för både osparade och sparade recept |
 | frontend | anropar `POST /api/ai/chat` och `POST /api/recipes` | Visar receptet och skickar det vidare för att sparas |
 
