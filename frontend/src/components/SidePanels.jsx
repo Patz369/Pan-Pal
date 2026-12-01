@@ -3,6 +3,8 @@ import FoodTidbits from './FoodTidbits';
 import ProductListGuide from './ProductListGuide';
 import './SidePanels.css';
 
+const CONTACT_EMAIL = 'patrik.wennerberg.java25@edu.edugrade.se';
+
 // Två kort på varje sida, mellan de gröna kilarna (SideArt).
 // Matbutiker i bokstavsordning, så att ingen kedja lyfts fram framför en annan.
 // Namnen är egennamn och översätts inte.
@@ -67,6 +69,13 @@ function SidePanels() {
                     <p className="side-panel__placeholder">{t(`sidePanels.${textKey}.text`)}</p>
                   )}
                   {textKey === 'guides' && <ProductListGuide />}
+                  {textKey === 'about' && (
+                    <div className="side-panel__contact">
+                      <p>{t('sidePanels.about.emailLabel')} <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></p>
+                      <p>{t('sidePanels.about.exampleAddress')}</p>
+                      <p>{t('sidePanels.about.examplePhone')}</p>
+                    </div>
+                  )}
                 </>
               )}
             </div>
