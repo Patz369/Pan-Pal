@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { sendPrompt } from './aiService';
+import { fetchFoodTidbit, sendPrompt } from './aiService';
 
 // Keycloak finns inte i testerna: ersätt inloggningen med en fast testtoken
 vi.mock('../auth/keycloak', () => ({
@@ -65,5 +65,35 @@ describe('sendPrompt', () => {
     const problem = { code: 'PRODUCT_LIST_REQUIRED', detail: 'Ladda upp en avtalslista i Produktlista först.' };
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json(problem, { status: 409 }));
     await expect(sendPrompt('Gör en gryta')).rejects.toMatchObject({ code: problem.code, message: problem.detail });
+  });
+});
+
+describe('fetchFoodTidbit', () => {
+  it('hämtar text från backend med autentisering och utan cache', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ text: 'Livefakta' }));
+
+    await expect(fetchFoodTidbit('facts')).resolves.toBe('Livefakta');
+    expect(fetchMock).toHaveBeenCalledOnce();
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringMatching(/\/api\/food\/trivia$/),
+      { headers: { Authorization: 'Bearer test-token' }, cache: 'no-store' },
+    );
+  });
+
+  it('försöker bara en gång till när samma text kommer tillbaka', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(Response.json({ text: 'Samma skämt' }))
+      .mockResolvedValueOnce(Response.json({ text: 'Samma skämt' }));
+
+    await expect(fetchFoodTidbit('jokes', 'Samma skämt')).resolves.toBe('Samma skämt');
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock.mock.calls.every(([url]) => url.endsWith('/api/food/jokes'))).toBe(true);
+  });
+
+  it('propagerar fel utan att försöka igen', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 502 }));
+
+    await expect(fetchFoodTidbit('jokes')).rejects.toThrow();
+    expect(fetchMock).toHaveBeenCalledOnce();
   });
 });

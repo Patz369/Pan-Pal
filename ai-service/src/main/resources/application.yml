@@ -10,7 +10,7 @@ spring:
           jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:http://localhost:8084/realms/meal-planner/protocol/openid-connect/certs}
           audiences: ai-service
   config:
-    import: optional:file:.env[.properties]
+    import: optional:file:../.env[.properties],optional:file:.env[.properties]
   application:
     name: aiservice
   ai:
@@ -41,3 +41,7 @@ openrouter:
   model: ${OPENROUTER_MODEL:nvidia/nemotron-3.5-super-vl:free}
   referer: ${OPENROUTER_REFERER:http://localhost:5173}
   title: ${OPENROUTER_TITLE:Grupp4-AI-Service}
+
+spoonacular:
+  base-url: https://api.spoonacular.com
+  api-key: ${SPOONACULAR_API_KEY:}

@@ -79,6 +79,7 @@ services:
       KEYCLOAK_ISSUER_URI: http://localhost:8084/realms/meal-planner
       KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/meal-planner/protocol/openid-connect/certs
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:?Set OPENROUTER_API_KEY in .env}
+      SPOONACULAR_API_KEY: ${SPOONACULAR_API_KEY:-}
       PRODUCT_SERVICE_URL: http://product-service:8080
     ports:
       - "127.0.0.1:8083:8080"

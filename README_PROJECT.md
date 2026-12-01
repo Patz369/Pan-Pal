@@ -29,6 +29,7 @@ Om `.env` redan finns, komplettera den i stället för att kopiera över den. Ö
 | `MEAL_PLANNING_DB_PASSWORD` | Lösenord för `meal_planning_user` i måltidsdatabasen |
 | `MYSQL_ROOT_PASSWORD` | Root-lösenord för båda MySQL-containrarna |
 | `OPENROUTER_API_KEY` | API-nyckel för riktiga anrop från AI-tjänsten |
+| `SPOONACULAR_API_KEY` | Valfri nyckel som ai-service använder för matfakta och skämt i sidopanelen |
 | `KEYCLOAK_ADMIN_PASSWORD` | Lokalt adminlösenord för Keycloak; standard `local-admin-password` om variabeln saknas |
 
 Rotens `.env.example` innehåller de fyra obligatoriska variablerna och ett exempel på Keycloaks adminlösenord. Övriga AI-inställningar, som modell och max antal svarstokens, använder standardvärden från `ai-service/src/main/resources/application.yml`. Frontendens backend-adresser anges direkt i `compose.yaml`.
@@ -184,6 +185,7 @@ Variablerna klistras enklast in via **Variables → RAW Editor**. `<keycloak-dom
 | --- | --- |
 | `PORT` | `8080` |
 | `OPENROUTER_API_KEY` | Nyckeln till OpenRouter. Skrivs bara in här, aldrig i repot. |
+| `SPOONACULAR_API_KEY` | Nyckeln till Spoonacular för matfakta och skämt i sidopanelen. Sätts bara i ai-service. |
 | `PRODUCT_SERVICE_URL` | `http://${{product-service.RAILWAY_PRIVATE_DOMAIN}}:8080`, intern adress till product-service |
 | `KEYCLOAK_ISSUER_URI` | Som för product-service |
 | `KEYCLOAK_JWK_SET_URI` | Som för product-service |

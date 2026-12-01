@@ -91,6 +91,151 @@
   color: var(--text);
 }
 
+.side-panel--food .side-panel__inner {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+  max-block-size: calc(50dvh - 0.375rem - 8px);
+  padding: 0.6rem clamp(0.65rem, 0.9vw, 1rem) 0.75rem;
+}
+
+.side-panel--food .side-panel__inner::after {
+  display: none;
+}
+
+.food-panel__tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.25rem;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.food-panel__tabs button {
+  min-width: 0;
+  padding: 0.4rem 0.12rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0.3rem 0.3rem 0 0;
+  background: transparent;
+  color: var(--text);
+  font: 650 clamp(0.68rem, 0.76vw, 0.84rem)/1.2 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.food-panel__tabs [aria-selected='true'] {
+  border-bottom-color: var(--title-color);
+  background: var(--code-bg);
+  color: var(--text-h);
+}
+
+.food-panel__tabs button:hover {
+  background: var(--code-bg);
+}
+
+.food-panel__tabs button:focus-visible,
+.food-panel__content:focus-visible {
+  outline: 2px solid var(--title-color);
+  outline-offset: -2px;
+}
+
+.food-panel__content {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  margin-top: 0.65rem;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.food-panel__content p {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.food-panel__content .food-panel__status:not(:first-child) {
+  margin-top: 0.45rem;
+  font-size: 0.78rem;
+}
+
+.food-panel__tools {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: flex-end;
+  margin-top: 0.55rem;
+  padding-inline-end: 0.5rem;
+}
+
+.food-panel__tools .food-panel__dice {
+  width: 1.65rem;
+  height: 1.65rem;
+}
+
+.food-panel__dice[aria-disabled='true'] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.food-panel__dice svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.food-panel__tools .recipe-tooltip-content {
+  box-sizing: border-box;
+  inset: auto 0 calc(100% + 0.28rem) auto;
+  max-inline-size: 100cqw;
+  translate: none;
+}
+
+.food-panel__tools .recipe-tooltip-content::before {
+  inset: auto 0.58rem -0.23rem auto;
+  transform: rotate(225deg);
+}
+
+/* Butikslänkar som små knappar i samma stil som Logga ut. Radbryts när raden är full, så att de får plats i alla bredder. */
+.side-panel__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.side-panel__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--title-depth);
+  border-radius: 999px;
+  background: var(--green-button-bg);
+  color: var(--green-button-text);
+  font-size: 0.7rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.side-panel__link:hover {
+  filter: brightness(1.08);
+}
+
+.side-panel__link:focus-visible {
+  outline: 2px solid var(--title-color);
+  outline-offset: 2px;
+}
+
+.side-panel__link svg {
+  inline-size: 0.9em;
+  block-size: 0.9em;
+  flex-shrink: 0;
+}
+
 .side-panel__contact {
   margin-top: 0.6rem;
   padding-bottom: 0.7rem;

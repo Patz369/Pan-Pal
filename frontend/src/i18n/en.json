@@ -116,16 +116,24 @@
   },
   "sidePanels": {
     "shortcuts": {
-      "title": "Shortcuts",
-      "text": "Space for shortcuts, e.g. to other pages or tools."
+      "title": "Out of ingredients?"
     },
     "guides": {
       "title": "Guides",
       "text": "All about your product list: how to upload it and what the file should look like."
     },
     "foodData": {
-      "title": "Food data",
-      "text": "Space for data from a food-related API, e.g. seasonal produce."
+      "title": "Food facts and jokes",
+      "loading": "Loading content …",
+      "error": "Could not load new content.",
+      "facts": {
+        "label": "Did you know?",
+        "roll": "Show a new food fact"
+      },
+      "jokes": {
+        "label": "Food Puns",
+        "roll": "Show a new joke"
+      }
     },
     "about": {
       "title": "About",
@@ -133,7 +141,8 @@
       "emailLabel": "Email",
       "exampleAddress": "Fictional address · 7 Ladle Lane, 000 00 Potwick",
       "examplePhone": "Example phone · 000-00 00 00"
-    }
+    },
+    "newTab": "opens in a new tab"
   },
   "products": {
     "heading": "Product list",
