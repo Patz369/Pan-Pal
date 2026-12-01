@@ -116,8 +116,7 @@
   },
   "sidePanels": {
     "shortcuts": {
-      "title": "Shortcuts",
-      "text": "Space for shortcuts, e.g. to other pages or tools."
+      "title": "Out of ingredients?"
     },
     "guides": {
       "title": "Guides",
@@ -139,7 +138,8 @@
     "about": {
       "title": "About",
       "text": "Space for information about Pot Patrol and contact details."
-    }
+    },
+    "newTab": "opens in a new tab"
   },
   "products": {
     "heading": "Product list",
