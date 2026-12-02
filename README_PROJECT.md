@@ -15,6 +15,8 @@ docker compose version
 
 ## Förbered din lokala konfiguration
 
+Alla variabler för lokal körning och driftsättning finns i [överlämningens miljövariabeltabeller](docs/overlamning.md#miljövariabler-och-hemligheter).
+
 Lösenord och API-nycklar läses från `.env` i repots rot. Skapa filen från mallen om du inte redan har en:
 
 ```powershell
