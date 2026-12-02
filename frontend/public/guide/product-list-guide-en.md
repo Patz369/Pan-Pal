@@ -13,15 +13,15 @@ Pot Patrol builds its recipes from **your product list** – the products and pr
 ## Your list is personal
 
 - **Only you can see your product list.** Other users have their own lists, and you cannot see theirs.
-- When you upload a new list, **only your own list is replaced**. Other users are not affected.
-- Two users can have products with the same article number – each list is separate.
+- Each new CSV import adds a separate product list to your account.
+- Article numbers must be unique across your own lists. Different accounts can use the same article number.
 
 ## How to upload
 
 1. Go to **Product list**.
 2. Click **Import product list**.
-3. Click **Choose CSV file** and select your file.
-4. Click **Import** and confirm with **Yes, replace the list**.
+3. Enter a supplier and category, then click **Choose CSV file**.
+4. Click **Import** and confirm with **Yes, add the list**.
 
 When the import is done, you will see how many products were imported.
 
@@ -48,10 +48,10 @@ Columns that Pot Patrol does not use can stay in the file. They are ignored.
 
 ## Good to know
 
-- **The new list replaces your entire product list.** Products that are not in the new file are removed from your list.
-- **If one row is wrong, nothing is imported.** Your previous list is kept unchanged. Fix the file and try again.
+- **To update a list**, click the supplier name and choose **Replace CSV**. This replaces the products in the selected list.
+- **If one row is wrong, nothing is imported.** Existing lists are kept. Fix the file and try again.
 
-## Your saved recipes when you upload a new list
+## Your saved recipes when you replace or delete a list
 
 - **Your saved recipes are kept.** They still show the products, amounts and prices from when they were saved.
 - **If a product is no longer in your list**, the recipe still shows it. The nutrition estimate says *"The article is not in the product list"* for that product.

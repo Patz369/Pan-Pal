@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import i18n from './index';
 import en from './en.json';
 import sv from './sv.json';
-import { fetchProducts, importProductList } from '../services/productService';
+import { createProductList, fetchProducts } from '../services/productService';
 import { buildEditedRecipe } from '../services/recipeEdits';
 import RecipeNutrition from '../components/RecipeNutrition';
 
@@ -50,9 +50,10 @@ describe('felmeddelanden på valt språk', () => {
     const problem = () => new Response(JSON.stringify({ detail, code: 'INVALID_PRODUCT_LIST' }), { status: 400 });
     vi.spyOn(globalThis, 'fetch').mockImplementation(async () => problem());
 
-    await expect(importProductList(file)).rejects.toThrow(detail);
+    const details = { supplier: 'Gården', category: 'Grönsaker' };
+    await expect(createProductList(file, details)).rejects.toThrow(detail);
     await i18n.changeLanguage('en');
-    await expect(importProductList(file)).rejects.toThrow('The product list could not be read.');
+    await expect(createProductList(file, details)).rejects.toThrow('The product list could not be read.');
   });
 });
 

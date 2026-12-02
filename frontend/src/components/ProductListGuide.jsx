@@ -92,7 +92,7 @@ function GuideDialog({ open, onClose }) {
   );
 }
 
-// Knapp som öppnar guiden om avtalslistan. Används i Guider-panelen, vid tom lista och i importpanelen.
+// Knapp som öppnar guiden om avtalslistan i Guider-panelen eller importpanelen.
 function ProductListGuide() {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);

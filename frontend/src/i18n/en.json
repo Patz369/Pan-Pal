@@ -168,14 +168,31 @@
       "price": "Price (SEK)"
     }
   },
+  "productLists": {
+    "deleteLabel": "Delete the product list for {{supplier}}",
+    "deleteTitle": "Delete the product list?",
+    "deleteMessage_one": "The product list for {{supplier}} and its {{rows}} product row will be permanently deleted. Saved recipes remain available, but nutrition estimates may change if an ingredient is removed.",
+    "deleteMessage_other": "The product list for {{supplier}} and its {{rows}} product rows will be permanently deleted. Saved recipes remain available, but nutrition estimates may change if an ingredient is removed.",
+    "heading": "Your product lists",
+    "supplier": "Supplier",
+    "category": "Category",
+    "rowHeading": "Rows",
+    "editSupplier": "Edit supplier for {{supplier}}",
+    "editCategory": "Edit category for {{supplier}}",
+    "save": "Save changes",
+    "serverStatus": "Could not process the product list (status {{status}})."
+  },
   "productImport": {
+    "replaceOpen": "Replace CSV",
+    "replaceConfirm": "The new file replaces all products in the list for {{supplier}}. Saved recipes remain available, but nutrition estimates may change if a product changes or disappears.",
+    "replaceYes": "Yes, replace the list’s products",
     "open": "Import product list",
     "close": "Close import",
     "pickFile": "Choose CSV file",
     "changeFile": "Change file",
     "start": "Import",
-    "confirm": "The new list replaces the <strong>entire</strong> product list. Saved recipes are not affected.",
-    "confirmYes": "Yes, replace the list",
+    "confirm": "The CSV file is added as a <strong>new product list</strong>.",
+    "confirmYes": "Yes, add the list",
     "cancel": "Cancel",
     "uploading": "Reading the new product list…",
     "done_one": "{{count}} product was imported from {{file}}.",
@@ -370,6 +387,7 @@
     "unknownExplanation": "Information missing or cannot be interpreted"
   },
   "errors": {
+    "PRODUCT_LIST_NOT_FOUND": "The product list was not found.",
     "INVALID_PRODUCT_LIST": "The product list could not be read. The previous list is kept.",
     "INVALID_PRODUCT_DATA": "The product list contains invalid product data.",
     "PRODUCT_LIST_REQUIRED": "Upload a product list before using this feature.",
