@@ -1,6 +1,6 @@
-﻿# Måltidsplaneraren
+﻿# Pan Pal
 
-Måltidsplaneraren består av en React-frontend och tre Spring Boot-tjänster för produkter, måltidsplanering och AI. Med Docker Compose kan du bygga och starta dem tillsammans med deras två MySQL-databaser och en lokal Keycloak-miljö. Den här guiden beskriver hur du kommer igång och löser vanliga problem vid lokal körning.
+Pan Pal består av en React-frontend och tre Spring Boot-tjänster för produkter, måltidsplanering och AI. Med Docker Compose kan du bygga och starta dem tillsammans med deras två MySQL-databaser och en lokal Keycloak-miljö. Den här guiden beskriver hur du kommer igång och löser vanliga problem vid lokal körning.
 
 ## Innan du börjar
 
@@ -83,7 +83,7 @@ docker compose ps -a
 
 De två MySQL-databaserna ska visa `healthy` och de fyra applikationscontainrarna samt Keycloak ska vara `Up`. Vänta även på att Keycloaks discovery-endpoint svarar innan inloggning testas. Om en tjänst visar `Exited` har den stannat; läs dess loggar enligt felsökningsavsnittet. Texten `Started` från uppstarten betyder bara att containern startades, inte att applikationen fortsatte fungera.
 
-Öppna [Måltidsplaneraren](http://localhost:5173) i webbläsaren. Frontend körs redan i Docker, så du behöver inte samtidigt starta den med `npm run dev`.
+Öppna [Pan Pal](http://localhost:5173) i webbläsaren. Frontend körs redan i Docker, så du behöver inte samtidigt starta den med `npm run dev`.
 
 På en ny installation, öppna **Produktlista** och ladda upp din avtalslista som CSV innan du börjar skapa recept. Den uppladdade listan finns kvar så länge produktdatabasen finns kvar.
 

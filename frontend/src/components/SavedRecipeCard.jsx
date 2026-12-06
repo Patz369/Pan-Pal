@@ -11,6 +11,7 @@ import ConfirmDialog from './ConfirmDialog';
 import RecipeDetails from './RecipeDetails';
 import RecipeEditor from './RecipeEditor';
 import RecipeIconButton from './RecipeIconButton';
+import { ProduceCrate } from './RecipeFeedback';
 import RecipeNutrition from './RecipeNutrition';
 import './RecipePrint.css';
 
@@ -48,6 +49,7 @@ function SavedRecipeCard({ recipe, allergensByArticle, onDeleted, onUpdated }) {
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
+  const [updated, setUpdated] = useState(false);
   const cardRef = useRef(null);
   const allergenText = printAllergenText(allergens.summary);
   const costText = recipe.totalCost == null ? '' : t('card.total', {
@@ -63,6 +65,7 @@ function SavedRecipeCard({ recipe, allergensByArticle, onDeleted, onUpdated }) {
     setSaveError('');
     try {
       const updated = await updateRecipe(recipe.id, editedRecipe);
+      setUpdated(true);
       setEditing(false);
       setPortionInput(String(updated.portions));
       onUpdated?.(updated);
@@ -110,16 +113,16 @@ function SavedRecipeCard({ recipe, allergensByArticle, onDeleted, onUpdated }) {
             <AllergenSymbols symbols={allergens.summary} label={t('recipe.allergenLabel')} />
           </div>
           <div className="saved-recipe-actions">
-            <RecipeIconButton icon="edit" label={t('card.edit')} onClick={() => setEditing(true)} disabled={editing || deleting} />
-            <RecipeIconButton icon="print" label={t('card.print')} onClick={() => printRecipe(cardRef.current)}
+            <RecipeIconButton showLabel icon="edit" label={t('card.edit')} onClick={() => { setUpdated(false); setEditing(true); }} disabled={editing || deleting} />
+            <RecipeIconButton showLabel icon="print" label={t('card.print')} onClick={() => printRecipe(cardRef.current)}
               disabled={editing || deleting} />
-            <RecipeIconButton
+            <RecipeIconButton showLabel
               icon="download"
-              label={t('card.download')}
+              label={t('card.downloadPdf')}
               onClick={handleDownload}
               disabled={editing || deleting}
             />
-            <RecipeIconButton
+            <RecipeIconButton showLabel
               icon="remove"
               label={deleting ? t('card.deleting') : t('card.delete')}
               className="recipe-icon-button--remove"
@@ -131,6 +134,7 @@ function SavedRecipeCard({ recipe, allergensByArticle, onDeleted, onUpdated }) {
         {deleteError && <p className="error-message" role="alert">{deleteError}</p>}
         {downloadError && <p className="error-message" role="alert">{downloadError}</p>}
         <p>{t('card.savedFor', { count: recipe.portions })}</p>
+        {portions !== recipe.portions && <p className="recipe-print-portions">{t('recipe.portions', { count: portions })}</p>}
         {allergenText && <p className="recipe-print-allergens">{allergenText}</p>}
         {recipe.ingredients?.length > 0 && (
           <RecipeNutrition {...nutrition} ingredients={recipe.ingredients} Heading="h4" />
@@ -155,12 +159,12 @@ function SavedRecipeCard({ recipe, allergensByArticle, onDeleted, onUpdated }) {
           </button>
         </div>
         {costText && <p>{costText}</p>}
+        <ProduceCrate pending={saving} message={saving ? t('card.savingChanges') : updated ? t('panPal.updated') : ''} />
       </header>
 
       {editing ? (
         <>
           <RecipeEditor recipe={recipe} onCancel={closeEditor} onApply={handleApply} />
-          {saving && <p className="saved-recipe-saving" role="status">{t('card.savingChanges')}</p>}
           {saveError && <p className="error-message" role="alert">{saveError}</p>}
         </>
       ) : (

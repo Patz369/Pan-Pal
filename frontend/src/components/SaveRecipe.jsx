@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { saveRecipe } from '../services/recipeService';
+import { ProduceCrate } from './RecipeFeedback';
 import RecipeIconButton from './RecipeIconButton';
 import './SaveRecipe.css';
 
 const SAVE_CONFIRMATION_MS = 3000;
 
-function SaveRecipe({ recipe, title, children, inspirationVisit, editing, onEdit, onRegenerate }) {
+function SaveRecipe({ recipe, title, applied, inspirationVisit, editing, onEdit, onRegenerate }) {
   const { t } = useTranslation();
   const [status, setStatus] = useState('idle');
   const [error, setError] = useState('');
@@ -45,20 +46,21 @@ function SaveRecipe({ recipe, title, children, inspirationVisit, editing, onEdit
         {recipe.name && (
           <div className="recipe-card-actions">
             {onEdit && !saved && (
-              <RecipeIconButton icon="edit" label={t('save.edit')} disabled={editing || status === 'saving'}
+              <RecipeIconButton showLabel icon="edit" label={t('save.edit')} disabled={editing || status === 'saving'}
                 onClick={() => {
                   setError('');
+                  setStatus('idle');
                   onEdit();
                 }} />
             )}
-            <RecipeIconButton
+            <RecipeIconButton showLabel
               icon="refresh"
               label={t('save.regenerate')}
               onClick={onRegenerate}
               disabled={editing || status === 'saving'}
             />
-            <RecipeIconButton
-              icon="check"
+            <RecipeIconButton showLabel
+              icon={saved ? "check" : "bookmark"}
               label={saveLabel}
               className={saved ? 'recipe-save-button recipe-save-button--saved' : 'recipe-save-button'}
               onClick={handleSave}
@@ -67,27 +69,10 @@ function SaveRecipe({ recipe, title, children, inspirationVisit, editing, onEdit
           </div>
         )}
       </div>
-      <div className="recipe-save-summary">
-        {children}
-        {showCelebration && (
-          <div className="save-celebration" aria-hidden="true">
-            <img
-              className="save-pot-lid"
-              src="/pot-patrol-polismossa.png"
-              alt=""
-            />
-            <span className="save-pot-vegetable save-pot-carrot">🥕</span>
-            <span className="save-pot-vegetable save-pot-tomato">🍅</span>
-            <span className="save-pot-vegetable save-pot-broccoli">🥦</span>
-            <img className="save-pot-body" src="/pot-patrol-polismossa.png" alt="" />
-            <span className="save-pot-tongue" />
-          </div>
-        )}
-      </div>
-      <div className="recipe-save-status" role="status" aria-live="polite">
-        {status === 'saving' && <p className="save-progress">{t('save.progress')}</p>}
-        {showCelebration && <span className="visually-hidden">{t('save.celebration')}</span>}
-      </div>
+      <ProduceCrate pending={status === 'saving'} message={
+        status === 'saving' ? t('save.progress') : showCelebration ? t('save.saved')
+          : applied && status === 'idle' ? t('panPal.applied') : ''
+      } />
       {error && <p className="error-message" role="alert">{error}</p>}
     </header>
   );

@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import './AllergenSymbols.css';
 
 export default function RecipeTooltip({ className, label, content, describe = false, allowAbove = false, onClick, ariaDisabled, children }) {
@@ -6,9 +6,21 @@ export default function RecipeTooltip({ className, label, content, describe = fa
   const tooltip = useRef(null);
   const [pinned, setPinned] = useState(false);
   const [dismissed, setDismissed] = useState(false);
+  const [hovered, setHovered] = useState(false);
+
+  useEffect(() => {
+    if (!hovered) return;
+    function dismissOnEscape(event) {
+      if (event.key === 'Escape') dismiss();
+    }
+    document.addEventListener('keydown', dismissOnEscape);
+    return () => document.removeEventListener('keydown', dismissOnEscape);
+  }, [hovered]);
 
   function positionTooltip() {
     const tip = tooltip.current;
+    // Measure before showing a pinned tip, including on touch-only devices.
+    tip.style.display = 'block';
     tip.style.removeProperty('--tip-shift');
     tip.removeAttribute('data-opens-up');
     const bounds = tip.getBoundingClientRect();
@@ -18,6 +30,7 @@ export default function RecipeTooltip({ className, label, content, describe = fa
         && tip.parentElement.getBoundingClientRect().top >= bounds.height + 8) {
       tip.dataset.opensUp = 'true';
     }
+    tip.style.removeProperty('display');
   }
 
   function show() {
@@ -31,7 +44,8 @@ export default function RecipeTooltip({ className, label, content, describe = fa
   }
 
   return (
-    <span className="recipe-tooltip" data-pinned={pinned} data-dismissed={dismissed} onPointerEnter={show}>
+    <span className="recipe-tooltip" data-pinned={pinned} data-dismissed={dismissed}
+      onPointerEnter={() => { setHovered(true); show(); }} onPointerLeave={() => setHovered(false)}>
       <button type="button" className={className} aria-label={label} aria-describedby={describe ? id : undefined}
         aria-disabled={ariaDisabled || undefined}
         onFocus={show} onBlur={dismiss}

@@ -1,0 +1,103 @@
+.thinking-chef {
+  display: block;
+  flex: 0 0 auto;
+  width: 8.25rem;
+  height: auto;
+  --thought-start: 1.15s;
+  --thought-slot: 2.6s;
+  --thought-cycle: calc(3 * var(--thought-slot));
+}
+
+.approved-chef .chef-ponder,
+.thought-food { opacity: 0; }
+.thought-onion { opacity: 1; }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  :root[data-motion='on'] {
+    .thinking-chef .chef-chin-arm {
+      transform-origin: 99px 77px;
+      animation: chef-hand-to-chin .48s ease-out both;
+    }
+    .thinking-chef .chef-index {
+      transform-origin: 87px 88px;
+      animation: chef-double-tap .82s .44s ease-in-out both;
+    }
+    .thought-dot {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: chef-thought-appear .2s .38s ease-out both;
+    }
+    .thought-dot:nth-child(2) { animation-delay: .53s; }
+    .thought-dot:nth-child(3) { animation-delay: .69s; }
+    .thought-bubble {
+      transform-origin: 121px 29px;
+      animation: chef-thought-appear .4s .85s ease-out both;
+    }
+    .thought-float { animation: chef-bubble-float 3.4s 1.25s ease-in-out infinite; }
+
+    /* Each ingredient gets one third of the cycle. Gaze and expression share its clock. */
+    .thought-food {
+      animation: chef-thought-food var(--thought-cycle) var(--thought-start) ease-in-out infinite both;
+    }
+    .thought-lemon { animation-delay: calc(var(--thought-start) + var(--thought-slot)); }
+    .thought-basil { animation-delay: calc(var(--thought-start) + 2 * var(--thought-slot)); }
+    .thinking-chef .chef-gaze {
+      animation: chef-look-up .55s ease-out, chef-follow-thought var(--thought-cycle) var(--thought-start) ease-in-out infinite;
+    }
+    .thinking-chef .chef-brow, .thinking-chef .chef-pout {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: chef-consider var(--thought-cycle) var(--thought-start) ease-in-out infinite;
+    }
+    [data-fresh-recipe='true'] .approved-chef {
+      .chef-ponder { animation: chef-relax .18s ease-out both; }
+      .chef-approval { animation: chef-smile .22s ease-out both; }
+      .chef-thumb {
+        transform-origin: 95px 77px;
+        animation: chef-raise-thumb .42s ease-out both;
+      }
+    }
+  }
+}
+
+@keyframes chef-hand-to-chin {
+  from { transform: rotate(-48deg); }
+  to { transform: rotate(0); }
+}
+@keyframes chef-double-tap {
+  0%, 49%, 100% { transform: rotate(-13deg); }
+  22%, 73% { transform: rotate(9deg); }
+}
+@keyframes chef-thought-appear {
+  from { opacity: 0; transform: scale(.35); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes chef-bubble-float {
+  50% { transform: translateY(-2.5px); }
+}
+@keyframes chef-thought-food {
+  0% { opacity: 0; transform: translate(3px, 2px); }
+  5%, 30% { opacity: 1; transform: translate(0, 0); }
+  36%, 100% { opacity: 0; transform: translate(-2px, -1px); }
+}
+@keyframes chef-look-up {
+  from { transform: translate(-2px, 2.7px); }
+  to { transform: translate(0, 0); }
+}
+@keyframes chef-follow-thought {
+  0%, 30%, 100% { transform: translate(0, 0); }
+  38%, 63% { transform: translate(1px, -.7px); }
+  71%, 96% { transform: translate(.3px, .7px); }
+}
+@keyframes chef-consider {
+  0%, 30%, 100% { transform: none; }
+  38%, 63% { transform: translateY(-1px) rotate(-5deg); }
+  71%, 96% { transform: translateY(.6px) scaleX(.9); }
+}
+@keyframes chef-relax { from { opacity: 1; } to { opacity: 0; } }
+@keyframes chef-smile { from { opacity: 0; } to { opacity: 1; } }
+@keyframes chef-raise-thumb {
+  from { transform: rotate(31deg); }
+  74% { transform: rotate(-5deg); }
+  to { transform: rotate(0); }
+}

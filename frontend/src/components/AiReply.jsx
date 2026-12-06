@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { PortionStub } from './RecipeFeedback';
 import SaveRecipe from './SaveRecipe';
 import RecipeDetails from './RecipeDetails';
 import RecipeNutrition from './RecipeNutrition';
@@ -27,18 +28,21 @@ function GeneratedRecipe({ recipe: generatedRecipe, inspirationVisit, onRegenera
   const { t } = useTranslation();
   const [recipe, setRecipe] = useState(generatedRecipe);
   const [editing, setEditing] = useState(false);
+  const [applied, setApplied] = useState(false);
   const nutrition = useRecipeNutrition(recipe);
   const ingredients = Array.isArray(recipe.ingredients) ? recipe.ingredients : [];
   const allergensByArticle = useAllergenCatalog(ingredients.length > 0);
   const allergens = getRecipeAllergens(ingredients, allergensByArticle);
 
   return (
-    <section className="ai-reply">
+    <section className="ai-reply receipt">
+      <PortionStub portions={recipe.portions} />
       <SaveRecipe
         recipe={recipe}
         inspirationVisit={inspirationVisit}
         editing={editing}
-        onEdit={ingredients.length > 0 ? () => setEditing(true) : undefined}
+        applied={applied}
+        onEdit={ingredients.length > 0 ? () => { setApplied(false); setEditing(true); } : undefined}
         onRegenerate={() => onRegenerate(generatedRecipe.name)}
         title={(
           <div className="recipe-title-with-allergens">
@@ -46,17 +50,11 @@ function GeneratedRecipe({ recipe: generatedRecipe, inspirationVisit, onRegenera
             <AllergenSymbols symbols={allergens.summary} label={t('recipe.allergenLabel')} />
           </div>
         )}
-      >
-        <div>
-          <p>{t('recipe.portions', { count: recipe.portions })}</p>
-          {ingredients.length > 0 && (
-            <RecipeNutrition {...nutrition} ingredients={ingredients} />
-          )}
-        </div>
-      </SaveRecipe>
+      />
       {editing ? (
         <RecipeEditor recipe={recipe} onCancel={() => setEditing(false)} onApply={(editedRecipe) => {
           setRecipe(editedRecipe);
+          setApplied(true);
           setEditing(false);
         }} />
       ) : (
@@ -66,13 +64,13 @@ function GeneratedRecipe({ recipe: generatedRecipe, inspirationVisit, onRegenera
           ingredientAllergens={allergens.byIngredient}
         />
       )}
+      {ingredients.length > 0 && <RecipeNutrition {...nutrition} ingredients={ingredients} />}
     </section>
   );
 }
 
 function HomeRecipe({ recipe, language, onRegenerate }) {
-  const { t, i18n } = useTranslation();
-  const recipeText = i18n.getFixedT(language ?? i18n.language);
+  const { t } = useTranslation();
   const cardRef = useRef(null);
   const [downloadError, setDownloadError] = useState(false);
 
@@ -86,17 +84,17 @@ function HomeRecipe({ recipe, language, onRegenerate }) {
   }
 
   return (
-    <section className="ai-reply student-recipe" ref={cardRef}>
+    <section className="ai-reply receipt student-recipe" ref={cardRef}>
+      <PortionStub portions={recipe.portions} language={language} />
       <header className="recipe-card-header">
         <h2 lang={language}>{recipe.name}</h2>
         <div className="recipe-card-actions">
-          <RecipeIconButton icon="refresh" label={t('save.regenerate')} onClick={() => onRegenerate(recipe.name)} />
-          <RecipeIconButton icon="print" label={t('card.print')} onClick={() => printRecipe(cardRef.current)} />
-          <RecipeIconButton icon="download" label={t('card.downloadPdf')} onClick={handleDownload} />
+          <RecipeIconButton showLabel icon="refresh" label={t('save.regenerate')} onClick={() => onRegenerate(recipe.name)} />
+          <RecipeIconButton showLabel icon="print" label={t('card.print')} onClick={() => printRecipe(cardRef.current)} />
+          <RecipeIconButton showLabel icon="download" label={t('card.downloadPdf')} onClick={handleDownload} />
         </div>
       </header>
       {downloadError && <p className="error-message" role="alert">{t('card.downloadError')}</p>}
-      <p lang={language}>{recipeText('recipe.portions', { count: recipe.portions })}</p>
       <RecipeDetails ingredients={recipe.ingredients} instructions={recipe.instructions} language={language} />
     </section>
   );

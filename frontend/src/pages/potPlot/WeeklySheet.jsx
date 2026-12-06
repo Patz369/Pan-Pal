@@ -118,7 +118,7 @@ export default function WeeklySheet({
               <path d="M7 11h22l-1.8 10.5Q26.5 25 23 25H13q-3.5 0-4.2-3.5Z" fill="currentColor" fillOpacity=".12" />
               <path d="M7 12H4a2 2 0 0 0 0 4h4m21-4h3a2 2 0 0 1 0 4h-4M5 11h26M7 10q2-5 11-5t11 5M15.5 5V3h5v2M12 16l.55 5" />
             </svg>
-            <span>Pot Patrol</span>
+            <span>Pan Pal</span>
           </div>
         )}
         <h2>

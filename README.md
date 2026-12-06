@@ -1,4 +1,10 @@
-# Grupprojekt: Projektledning och agila metoder
+# Pan Pal
+
+Pan Pal hjälper dig att ta fram och spara recept, hantera egna avtalslistor och planera veckans måltider med Pot Plot. Se [guiden för lokal körning](README_PROJECT.md) för installation och konfiguration.
+
+Det här är den fristående [publika projektkopian](https://github.com/Patz369/Pan-Pal). Projektet började som kursprojektet Pot Patrol. [requirements.md](requirements.md) innehåller den ursprungliga uppgiften.
+
+## Ursprungliga kursinstruktioner
 
 En i gruppen forkar det här repot som vanligt. Resten av gruppen arbetar i den forken. Allt ni behöver finns här.
 

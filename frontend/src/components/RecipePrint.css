@@ -6,6 +6,7 @@
  */
 
 /* Textversion av allergenerna, bara synlig på papper */
+.recipe-print-portions,
 .recipe-print-allergens {
   display: none;
 }
@@ -126,6 +127,7 @@
     font-size: 20pt;
   }
 
+  body.printing-recipe .recipe-print-portions,
   body.printing-recipe .recipe-print-allergens {
     display: block;
   }

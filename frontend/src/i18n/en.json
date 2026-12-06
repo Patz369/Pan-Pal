@@ -4,7 +4,7 @@
       "inspiration": "Inspiration",
       "saved": "Saved recipes",
       "potPlot": "Pot Plot",
-      "products": "Product list"
+      "products": "Product lists"
     },
     "navLabel": "Main menu",
     "authError": "Could not connect to the login service. Check that Keycloak is running.",
@@ -106,7 +106,7 @@
     "toggle": "Switch between light and dark mode"
   },
   "motion": {
-    "toggle": "Side animations"
+    "toggle": "Toggle animations"
   },
   "language": {
     "toggle": "English"
@@ -137,7 +137,7 @@
     },
     "about": {
       "title": "About",
-      "text": "Use Pot Patrol to find recipe ideas, save recipes, and plan your weekly menu.",
+      "text": "Use Pan Pal to find recipe ideas, save recipes, and plan your weekly menu.",
       "emailLabel": "Email",
       "exampleAddress": "Fictional address · 7 Ladle Lane, 000 00 Potwick",
       "examplePhone": "Example phone · 000-00 00 00"
@@ -204,12 +204,12 @@
     "label": "What do you want to cook?",
     "studentMode": "Student Mode",
     "studentHelpLabel": "About Student Mode",
-    "studentHelp": "Tell us what ingredients you have at home and we’ll suggest a recipe. No product list needed.",
+    "studentHelp": "Tell us what ingredients you have at home and we’ll suggest a recipe. No product list needed. In product list mode, Lactose-free excludes products with declared milk. Missing data cannot confirm lactose-free status. In Student Mode the preference guides the AI.",
     "studentPlaceholder": "Enter what you have at home, for example pasta, tomatoes and eggs.",
     "legend": "Dietary preferences and servings",
     "portions": "Servings",
     "submit": "Get inspiration",
-    "generating": "Generating recipe suggestion...",
+    "generating": "Preparing your recipe…",
     "aiError": "Could not reach the AI service: {{message}}",
     "serverStatus": "The AI service responded with status {{status}}",
     "diet": {
@@ -217,7 +217,8 @@
       "vegansk": "Vegan",
       "glutenfri": "Gluten-free",
       "laktosfri": "Lactose-free"
-    }
+    },
+    "placeholder": "A creamy pasta dish with tomato and basil."
   },
   "recipe": {
     "suggestion": "Recipe suggestion",
@@ -233,7 +234,7 @@
     }
   },
   "save": {
-    "regenerate": "Search again",
+    "regenerate": "Generate again",
     "edit": "Edit",
     "save": "Save recipe",
     "saving": "Saving…",
@@ -402,5 +403,14 @@
     "VALIDATION_FAILED": "Some fields are invalid. Check the recipe and try again.",
     "INVALID_JSON": "The request could not be read.",
     "INTERNAL_ERROR": "Something went wrong on the server. Please try again."
+  },
+  "panPal": {
+    "settings": "Settings and account",
+    "language": "Language",
+    "theme": "Dark mode",
+    "motion": "Animations",
+    "servings": "Servings",
+    "applied": "Changes applied",
+    "updated": "Changes saved"
   }
 }

@@ -1,6 +1,6 @@
 # Guide: Din avtalslista
 
-Pot Patrol bygger sina recept på **din avtalslista** – produkterna och priserna i ditt avtal med leverantören. Den här guiden förklarar hur listan fungerar och hur filen ska se ut.
+Pan Pal bygger sina recept på **din avtalslista** – produkterna och priserna i ditt avtal med leverantören. Den här guiden förklarar hur listan fungerar och hur filen ska se ut.
 
 ## Varför du behöver en avtalslista
 
@@ -37,14 +37,14 @@ Mallen har redan rätt kolumnnamn, så du behöver inte skriva dem själv.
 
 ## Använda din leverantörs lista
 
-En lista som du exporterar från din leverantör har oftast **andra kolumnnamn** än Pot Patrol förväntar sig, till exempel `Artnr` i stället för `Artikelnummer`. Då stoppas importen med ett meddelande om att en kolumn saknas.
+En lista som du exporterar från din leverantör har oftast **andra kolumnnamn** än Pan Pal förväntar sig, till exempel `Artnr` i stället för `Artikelnummer`. Då stoppas importen med ett meddelande om att en kolumn saknas.
 
 Det kan du lösa på två sätt:
 
 - **Byt namn på kolumnerna** i leverantörens fil så att de stämmer med kolumnnamnen i den här guiden, eller
 - **Kopiera in dina produkter** i mallen.
 
-Kolumner som Pot Patrol inte använder kan ligga kvar i filen. De ignoreras.
+Kolumner som Pan Pal inte använder kan ligga kvar i filen. De ignoreras.
 
 ## Bra att veta
 

@@ -72,6 +72,7 @@
 }
 
 .recipe-tooltip-content {
+  display: none;
   position: absolute;
   z-index: 2;
   inset-block-start: 100%;
@@ -106,11 +107,13 @@
 
 .recipe-tooltip[data-dismissed='false'] > button:focus-visible + .recipe-tooltip-content,
 .recipe-tooltip[data-pinned='true'] .recipe-tooltip-content {
+  display: block;
   visibility: visible;
 }
 
 @media (hover: hover) {
   .recipe-tooltip[data-dismissed='false']:hover .recipe-tooltip-content {
+    display: block;
     visibility: visible;
   }
 }

@@ -19,6 +19,8 @@ Vänta på `Realm 'meal-planner' imported` och att Keycloak har startat. Lämna 
 
 Detta är en lokal utvecklingsmiljö: Keycloak kör `start-dev`, använder en filbaserad H2-databas i en Docker-volym och tillåter HTTP. Produktionsdrift behöver separat konfiguration med bland annat HTTPS och produktionsdatabas.
 
+En ny installation visar Pan Pal via realmets visningsnamn. För en befintlig installation väljer du realmet `meal-planner` i administrationsgränssnittet och sätter **Realm settings → General → Display name** till **Pan Pal**. Det bevarar konton och data i den befintliga installationen.
+
 ## Gemensamma värden
 
 | Inställning | Värde |

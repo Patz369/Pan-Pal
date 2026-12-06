@@ -1,6 +1,6 @@
 # product-service
 
-Tjänsten som äger **avtalslistan**: de produkter, priser, näringsvärden och allergenuppgifter som recepten i Pot Patrol bygger på. Varje användare har en egen avtalslista som laddas upp som CSV.
+Tjänsten som äger **avtalslistan**: de produkter, priser, näringsvärden och allergenuppgifter som recepten i Pan Pal bygger på. Varje användare har en egen avtalslista som laddas upp som CSV.
 
 | | |
 |---|---|

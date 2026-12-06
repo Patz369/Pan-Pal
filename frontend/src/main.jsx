@@ -4,6 +4,7 @@ import './index.css'
 import i18n from './i18n'
 import App from './App.jsx'
 import { initAuth } from './auth/keycloak'
+import './pan-pal.css'
 
 // Logga in via Keycloak först, rita sedan appen
 initAuth()

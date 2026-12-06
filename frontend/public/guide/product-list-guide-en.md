@@ -1,6 +1,6 @@
 # Guide: Your product list
 
-Pot Patrol builds its recipes from **your product list** – the products and prices in your supplier agreement. This guide explains how the list works and what the file must look like.
+Pan Pal builds its recipes from **your product list** – the products and prices in your supplier agreement. This guide explains how the list works and what the file must look like.
 
 ## Why you need a product list
 
@@ -37,14 +37,14 @@ The template already has the correct column names, so you do not need to type th
 
 ## Using your supplier's list
 
-A list exported from your supplier usually has **other column names** than Pot Patrol expects, for example `Artnr` instead of `Artikelnummer`. Then the import stops with a message that a column is missing.
+A list exported from your supplier usually has **other column names** than Pan Pal expects, for example `Artnr` instead of `Artikelnummer`. Then the import stops with a message that a column is missing.
 
 You can solve this in two ways:
 
 - **Rename the columns** in your supplier's file so they match the column names in this guide, or
 - **Copy your products** into the template.
 
-Columns that Pot Patrol does not use can stay in the file. They are ignored.
+Columns that Pan Pal does not use can stay in the file. They are ignored.
 
 ## Good to know
 

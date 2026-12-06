@@ -65,7 +65,7 @@ class AiServiceTest {
         request.setLanguage("en");
         request.setMessage("Jag har pasta, tomater och ägg");
         request.setContext("AVT-0001;Avtalsvara;kg");
-        request.setPreferences(List.of("vegetarisk"));
+        request.setPreferences(List.of("vegetarisk", "laktosfri"));
 
         var response = service.chat(request);
         assertThat(parser.parseHomeRecipe(response.getResponse(), 2).ingredients()).hasSize(3);
@@ -75,7 +75,7 @@ class AiServiceTest {
         List<Message> messages = prompt.getValue().getInstructions();
         assertThat(messages).hasSize(2);
         assertThat(messages.getFirst().getText()).contains("Antal portioner: 2", "Svarsspråk: engelska",
-                "Kostpreferenser: vegetarisk", "REQUIRED_EXTRA", "OPTIONAL_EXTRA");
+                "Kostpreferenser: vegetarisk, laktosfri", "REQUIRED_EXTRA", "OPTIONAL_EXTRA");
         assertThat(messages.getLast().getText()).isEqualTo(request.getMessage());
         verify(contractValidator, never()).validate(any());
     }

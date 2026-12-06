@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { sendPrompt } from '../services/aiService';
 import { buildPrompt, DIET_PREFERENCES } from '../services/buildPrompt';
+import ChefMascot from './ChefMascot';
 import AiReply from './AiReply';
 import AllergenIcon from './AllergenIcon';
 import RecipeTooltip from './RecipeTooltip';
@@ -77,26 +78,14 @@ function PromptInput({ inspirationVisit }) {
             id="prompt"
             value={wish}
             onChange={(event) => setWish(event.target.value)}
-            placeholder={studentMode ? t('prompt.studentPlaceholder') : undefined}
+            placeholder={studentMode ? t('prompt.studentPlaceholder') : t('prompt.placeholder')}
             rows={3}
             maxLength={3800}
           />
         </div>
 
-        <fieldset className="diet-preferences">
-          <legend>{t('prompt.legend')}</legend>
-          <div className="diet-options">
-            {DIET_PREFERENCES.map((preference) => (
-              <label key={preference}>
-                <input
-                  type="checkbox"
-                  checked={preferences.includes(preference)}
-                  onChange={() => togglePreference(preference)}
-                />
-                {/* Värdet skickas på svenska till AI:n, bara etiketten översätts */}
-                {t(`prompt.diet.${preference}`)}
-              </label>
-            ))}
+        <div className="prompt-options">
+          <div className="prompt-controls">
             <div className="student-mode">
               <label>
                 <input type="checkbox" checked={studentMode} onChange={(event) => setStudentMode(event.target.checked)} />
@@ -111,7 +100,6 @@ function PromptInput({ inspirationVisit }) {
                 <AllergenIcon icon="unknown" />
               </RecipeTooltip>
             </div>
-          </div>
           <div className="portions-field">
             <label htmlFor="portions">{t('prompt.portions')}</label>
             <input
@@ -123,17 +111,29 @@ function PromptInput({ inspirationVisit }) {
               onChange={handlePortionsChange}
             />
           </div>
-        </fieldset>
-        <button className="prompt-submit" type="submit" disabled={isGenerating}>{t('prompt.submit')}</button>
-        <div role="status">
+            <button className="prompt-submit" type="submit" disabled={isGenerating}>{t('prompt.submit')}</button>
+          </div>
+          <fieldset className="diet-preferences">
+            <legend className="visually-hidden">{t('prompt.legend')}</legend>
+            <div className="diet-options">
+            {DIET_PREFERENCES.map((preference) => (
+              <label key={preference}>
+                <input
+                  type="checkbox"
+                  checked={preferences.includes(preference)}
+                  onChange={() => togglePreference(preference)}
+                />
+                {/* Värdet skickas på svenska till AI:n, bara etiketten översätts */}
+                {t(`prompt.diet.${preference}`)}
+              </label>
+            ))}
+            </div>
+          </fieldset>
+        </div>
+        <div className="generation-feedback" role="status">
           {isGenerating && (
             <p className="recipe-generation-status">
-              <span className="recipe-generation-pot" aria-hidden="true">
-                <img className="recipe-generation-pot-lid" src="/pot-patrol-polismossa.png" alt="" />
-                <span className="recipe-generation-pot-body">
-                  <img src="/pot-patrol-polismossa.png" alt="" />
-                </span>
-              </span>
+              <ChefMascot thinking />
               {t('prompt.generating')}
             </p>
           )}
@@ -141,7 +141,7 @@ function PromptInput({ inspirationVisit }) {
         </div>
       </form>
       {reply && (
-        <div hidden={isGenerating}>
+        <div hidden={isGenerating} data-fresh-recipe={!errorMessage}>
           <AiReply
             key={reply.id}
             text={reply.text}

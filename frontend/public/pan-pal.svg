@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 146 116">
+  <defs><linearGradient id="red" x2="85%" y2="100%"><stop stop-color="#ff7842"/><stop offset=".48" stop-color="#f34a28"/><stop offset="1" stop-color="#ba2618"/></linearGradient></defs>
+  <g stroke="#281017" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <g id="chef-body">
+    <g fill="none" stroke="#f6ce93" stroke-width="3.4"><path d="M56 23c7-8-6-9 0-17M65 19c6-6-4-9 2-15"/></g>
+    <path d="M23 51q-17-1-16 7 0 6 16 6m72-24q17-5 18 2 0 7-14 11" fill="none" stroke="#f06335" stroke-width="5"/>
+    <path d="M21 49q0 26 9 44 6 10 24 11l29-3q17-2 18-21l-1-44Z" fill="url(#red)"/>
+    <path d="M29 56q3 21 9 31" fill="none" stroke="#ff9662" stroke-width="4"/>
+    <path d="M28 75Q5 80 13 92q4 5 15 4" fill="none" stroke="#ef552e" stroke-width="6"/>
+    <path d="M25 92q4-6 10-3 6 1 7 6 0 4-3 5-1 6-5 4-3 4-6 0-4 2-5-3-4-1-1-6Z" fill="#ffebc5"/>
+    <g transform="rotate(-10 59 42)"><path d="M47 29v-5q0-5 6-5h7q5 0 5 5v4" fill="#d63420"/><path d="M17 40q9-15 33-15 31-4 49 12l5 4q-39 6-91 3Z" fill="url(#red)"/><path d="M13 44q42 3 90-4" fill="none" stroke-width="4"/></g>
+    </g>
+    <g id="chef-smile">
+      <path d="M103 20l5-11m2 17 10-9m-6 15 11-3" fill="none" stroke="#e94a29" stroke-width="4"/>
+      <g fill="#321116" stroke="none"><ellipse cx="57" cy="61" rx="3.1" ry="5.6"/><ellipse cx="78" cy="58" rx="3.1" ry="5.6"/></g>
+      <path d="M59 74q11 13 22-4" fill="none"/>
+    </g>
+    <g id="thumbs-up"><path d="M95 77q15 9 26-9" fill="none" stroke="#ef552e" stroke-width="7"/>
+      <g fill="#ffebc5"><path d="M115 69q-2-5 2-9l5-6 1-7q1-5 5-2 3 2 1 11l6-1q6 0 6 4l-2 3q4 4 0 7 1 4-4 5-9 3-17-1Z"/><path d="m134 62 5-1m-6 6 6-1" fill="none" stroke-width="1.7"/></g>
+    </g>
+  </g>
+</svg>

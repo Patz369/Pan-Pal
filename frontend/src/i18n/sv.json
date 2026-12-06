@@ -4,7 +4,7 @@
       "inspiration": "Inspiration",
       "saved": "Sparade recept",
       "potPlot": "Pot Plot",
-      "products": "Avtalslista"
+      "products": "Avtalslistor"
     },
     "navLabel": "Huvudmeny",
     "authError": "Kunde inte ansluta till inloggningen. Kontrollera att Keycloak körs.",
@@ -106,7 +106,7 @@
     "toggle": "Byt mellan ljust och mörkt läge"
   },
   "motion": {
-    "toggle": "Animationer på sidorna"
+    "toggle": "Slå på eller av animationer"
   },
   "language": {
     "toggle": "Engelska"
@@ -137,7 +137,7 @@
     },
     "about": {
       "title": "Om",
-      "text": "Med Pot Patrol kan du få receptidéer, spara recept och planera veckans matsedel.",
+      "text": "Med Pan Pal kan du få receptidéer, spara recept och planera veckans matsedel.",
       "emailLabel": "E-post",
       "exampleAddress": "Påhittad adress · Slevslingan 7, 000 00 Grytvik",
       "examplePhone": "Exempelnummer · 000-00 00 00"
@@ -204,12 +204,12 @@
     "label": "Vad vill du laga?",
     "studentMode": "Studentläge",
     "studentHelpLabel": "Om Studentläge",
-    "studentHelp": "Skriv vad du har hemma så föreslår vi ett recept. Du behöver ingen avtalslista.",
+    "studentHelp": "Skriv vad du har hemma så föreslår vi ett recept. Du behöver ingen avtalslista. I avtalsläget utesluter Laktosfri produkter med deklarerad mjölk. Saknade uppgifter bekräftar inte laktosfrihet. I Studentläge får AI:n valet som instruktion.",
     "studentPlaceholder": "Skriv vad du har hemma, till exempel pasta, tomater och ägg.",
     "legend": "Kostpreferenser och portioner",
     "portions": "Antal portioner",
     "submit": "Hämta inspiration",
-    "generating": "Genererar receptförslag...",
+    "generating": "Tar fram recept…",
     "aiError": "Kunde inte nå AI-tjänsten: {{message}}",
     "serverStatus": "AI-tjänsten svarade med status {{status}}",
     "diet": {
@@ -217,7 +217,8 @@
       "vegansk": "Vegansk",
       "glutenfri": "Glutenfri",
       "laktosfri": "Laktosfri"
-    }
+    },
+    "placeholder": "En krämig pastarätt med tomat och basilika."
   },
   "recipe": {
     "suggestion": "Receptförslag",
@@ -233,7 +234,7 @@
     }
   },
   "save": {
-    "regenerate": "Sök igen",
+    "regenerate": "Generera nytt",
     "edit": "Redigera",
     "save": "Spara recept",
     "saving": "Sparar…",
@@ -385,5 +386,14 @@
     "trace": "Kan innehålla spår",
     "unknownName": "Okänd allergeninformation",
     "unknownExplanation": "Uppgifter saknas eller kan inte tolkas"
+  },
+  "panPal": {
+    "settings": "Inställningar och konto",
+    "language": "Språk",
+    "theme": "Mörkt läge",
+    "motion": "Animationer",
+    "servings": "Portioner",
+    "applied": "Ändringar tillämpade",
+    "updated": "Ändringar sparade"
   }
 }
